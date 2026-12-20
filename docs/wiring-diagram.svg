@@ -1,0 +1,209 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1340" height="860" viewBox="0 0 1340 860" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
+<title id="t">myz-motor-controller wiring diagram</title>
+<desc id="d">WeAct STM32G473CEU6 board wired to an NVIDIA Jetson (UART), an ST-LINK/V2 (SWD and SWO), a Sabertooth 2x32 (Packet Serial and 5 V power) and two AMT102-V encoders. Animated dashes show signal direction.</desc>
+<style>
+  .box { fill: #f7f7f7; stroke: #333; stroke-width: 2; }
+  .board { fill: #1b3a6b; stroke: #0d1f3c; stroke-width: 2; }
+  .title { font-size: 15px; font-weight: bold; fill: #222; }
+  .sub { font-size: 11px; fill: #555; }
+  .pin { font-family: "DejaVu Sans Mono", Consolas, monospace; font-size: 11.5px; fill: #222; }
+  .bpin { font-family: "DejaVu Sans Mono", Consolas, monospace; font-size: 11.5px; fill: #ffffff; }
+  .bsub { font-size: 11px; fill: #c9d6ee; }
+  .w { fill: none; stroke-width: 2.5; stroke-linecap: round; }
+  .thick { stroke-width: 4.5; }
+  .flow { stroke-dasharray: 9 6; animation: flow 1.2s linear infinite; }
+  .fast { animation-duration: 0.5s; }
+  .bidir { animation: flow 0.9s linear infinite alternate; }
+  @keyframes flow { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -30; } }
+  @media (prefers-reduced-motion: reduce) { .flow, .bidir { animation: none; } }
+  .dot { stroke: none; }
+</style>
+<rect width="1340" height="860" fill="#ffffff"/>
+<text x="40" y="44" style="font-size:22px;font-weight:bold;fill:#222">myz-motor-controller: wiring</text>
+<text x="40" y="68" class="sub" style="font-size:13px">Prototype on perfboard. Animated dashes show signal direction.</text>
+<rect x="40" y="120" width="260" height="170" rx="8" class="box"/>
+<text x="60" y="142" class="title" text-anchor="start">NVIDIA Jetson</text>
+<text x="60" y="160" class="sub" text-anchor="start">40-pin header, 3.3 V logic</text>
+<rect x="40" y="380" width="260" height="270" rx="8" class="box"/>
+<text x="60" y="402" class="title" text-anchor="start">ST-LINK/V2</text>
+<text x="60" y="420" class="sub" text-anchor="start">20-pin JTAG/SWD connector</text>
+<rect x="470" y="110" width="320" height="680" rx="10" class="board"/>
+<text x="630" y="134" class="title" text-anchor="middle" style="fill:#fff">WeAct STM32G473CEU6</text>
+<text x="630" y="154" class="bsub" text-anchor="middle">Mini Core Board, 170 MHz</text>
+<rect x="595" y="340" width="70" height="70" rx="4" fill="#111" stroke="#666"/>
+<text x="630" y="372" text-anchor="middle" style="font-size:11px;fill:#ddd;font-weight:bold">STM32</text>
+<text x="630" y="387" text-anchor="middle" style="font-size:11px;fill:#ddd;font-weight:bold">G473</text>
+<text x="630" y="749" class="bsub" text-anchor="middle">USB-C not used</text>
+<text x="630" y="766" class="bsub" text-anchor="middle">(PA11/PA12 = encoder 2)</text>
+<rect x="940" y="110" width="240" height="260" rx="8" class="box"/>
+<text x="1060" y="136" class="title" text-anchor="middle">Sabertooth 2x32</text>
+<text x="1060" y="154" class="sub" text-anchor="middle">Packet Serial, 5 V BEC (1 A)</text>
+<rect x="1220" y="160" width="95" height="130" rx="6" class="box"/>
+<rect x="1252" y="152" width="30" height="8" fill="#333"/>
+<text x="1267" y="219" class="title" text-anchor="middle">Battery</text>
+<text x="1267" y="239" class="sub" text-anchor="middle">12 V</text>
+<rect x="1080" y="430" width="130" height="100" rx="10" fill="#cfd4da" stroke="#333" stroke-width="2"/>
+<rect x="1210" y="445" width="45" height="70" rx="4" fill="#aab2bb" stroke="#333" stroke-width="2"/>
+<rect x="1255" y="474" width="16" height="12" fill="#777" stroke="#333"/>
+<text x="1145" y="484" class="title" text-anchor="middle">Motor 1</text>
+<text x="1145" y="504" class="sub" text-anchor="middle">E192 12 V</text>
+<text x="1232" y="484" class="sub" text-anchor="middle">gear</text>
+<rect x="940" y="410" width="110" height="140" rx="6" fill="#e8f5e9" stroke="#333" stroke-width="2"/>
+<text x="950" y="434" class="pin" text-anchor="start">B</text>
+<text x="950" y="459" class="pin" text-anchor="start">5V</text>
+<text x="950" y="484" class="pin" text-anchor="start">A</text>
+<text x="950" y="509" class="pin" text-anchor="start">X</text>
+<text x="950" y="534" class="pin" text-anchor="start">G</text>
+<text x="1008" y="476" class="sub" text-anchor="middle">AMT102-V</text>
+<text x="1008" y="494" class="title" text-anchor="middle">#1</text>
+<rect x="1080" y="620" width="130" height="100" rx="10" fill="#cfd4da" stroke="#333" stroke-width="2"/>
+<rect x="1210" y="635" width="45" height="70" rx="4" fill="#aab2bb" stroke="#333" stroke-width="2"/>
+<rect x="1255" y="664" width="16" height="12" fill="#777" stroke="#333"/>
+<text x="1145" y="674" class="title" text-anchor="middle">Motor 2</text>
+<text x="1145" y="694" class="sub" text-anchor="middle">E192 12 V</text>
+<text x="1232" y="674" class="sub" text-anchor="middle">gear</text>
+<rect x="940" y="600" width="110" height="140" rx="6" fill="#e8f5e9" stroke="#333" stroke-width="2"/>
+<text x="950" y="624" class="pin" text-anchor="start">B</text>
+<text x="950" y="649" class="pin" text-anchor="start">5V</text>
+<text x="950" y="674" class="pin" text-anchor="start">A</text>
+<text x="950" y="699" class="pin" text-anchor="start">X</text>
+<text x="950" y="724" class="pin" text-anchor="start">G</text>
+<text x="1008" y="666" class="sub" text-anchor="middle">AMT102-V</text>
+<text x="1008" y="684" class="title" text-anchor="middle">#2</text>
+<text x="290" y="174" class="pin" text-anchor="end">10 · UART RXD</text>
+<text x="290" y="214" class="pin" text-anchor="end">8 · UART TXD</text>
+<text x="290" y="254" class="pin" text-anchor="end">6 · GND</text>
+<text x="290" y="444" class="pin" text-anchor="end">1 · VAPP</text>
+<text x="290" y="484" class="pin" text-anchor="end">7 · SWDIO</text>
+<text x="290" y="524" class="pin" text-anchor="end">9 · SWCLK</text>
+<text x="290" y="564" class="pin" text-anchor="end">13 · SWO</text>
+<text x="290" y="604" class="pin" text-anchor="end">15 · NRST</text>
+<text x="290" y="634" class="pin" text-anchor="end">20 · GND</text>
+<text x="480" y="174" class="bpin" text-anchor="start">PB10 USART3_TX</text>
+<text x="480" y="214" class="bpin" text-anchor="start">PB11 USART3_RX</text>
+<text x="480" y="254" class="bpin" text-anchor="start">GND</text>
+<text x="480" y="444" class="bpin" text-anchor="start">3V3</text>
+<text x="480" y="484" class="bpin" text-anchor="start">PA13 SWDIO</text>
+<text x="480" y="524" class="bpin" text-anchor="start">PA14 SWCLK</text>
+<text x="480" y="564" class="bpin" text-anchor="start">PB3 SWO</text>
+<text x="480" y="604" class="bpin" text-anchor="start">NRST</text>
+<text x="480" y="634" class="bpin" text-anchor="start">GND</text>
+<text x="780" y="184" class="bpin" text-anchor="end">5V</text>
+<text x="780" y="224" class="bpin" text-anchor="end">GND</text>
+<text x="780" y="274" class="bpin" text-anchor="end">PA2 USART2_TX</text>
+<text x="780" y="314" class="bpin" text-anchor="end">PA15 USART2_RX</text>
+<text x="780" y="434" class="bpin" text-anchor="end">PA9 TIM1_CH2</text>
+<text x="780" y="484" class="bpin" text-anchor="end">PA8 TIM1_CH1</text>
+<text x="780" y="509" class="bpin" text-anchor="end">PA10 TIM1_CH3</text>
+<text x="780" y="624" class="bpin" text-anchor="end">PA12 TIM4_CH2</text>
+<text x="780" y="674" class="bpin" text-anchor="end">PA11 TIM4_CH1</text>
+<text x="780" y="699" class="bpin" text-anchor="end">PB9 TIM4_CH4</text>
+<text x="950" y="184" class="pin" text-anchor="start">5V</text>
+<text x="950" y="224" class="pin" text-anchor="start">0V</text>
+<text x="950" y="274" class="pin" text-anchor="start">S1</text>
+<text x="950" y="314" class="pin" text-anchor="start">S2</text>
+<text x="1170" y="204" class="pin" text-anchor="end">B+</text>
+<text x="1170" y="254" class="pin" text-anchor="end">B−</text>
+<text x="1090" y="358" class="pin" text-anchor="middle" style="font-size:9.5px">M1A</text>
+<text x="1120" y="358" class="pin" text-anchor="middle" style="font-size:9.5px">M1B</text>
+<text x="1145" y="358" class="pin" text-anchor="middle" style="font-size:9.5px">M2A</text>
+<text x="1170" y="358" class="pin" text-anchor="middle" style="font-size:9.5px">M2B</text>
+<path d="M1220,200 H1180" class="w thick" stroke="#d62728" />
+<path d="M1220,250 H1180" class="w thick" stroke="#444444" />
+<path d="M1090,370 V430" class="w thick" stroke="#8c564b" />
+<path d="M1120,370 V430" class="w thick" stroke="#8c564b" />
+<path d="M1145,370 V405 H1300 V580 H1090 V620" class="w thick" stroke="#8c564b" stroke-linejoin="round"/>
+<path d="M1170,370 V395 H1315 V590 H1120 V620" class="w thick" stroke="#8c564b" stroke-linejoin="round"/>
+<path d="M940,180 H790" class="w " stroke="#d62728" />
+<path d="M870,180 V645" class="w " stroke="#d62728" />
+<path d="M940,455 H870" class="w " stroke="#d62728" />
+<path d="M940,645 H870" class="w " stroke="#d62728" />
+<circle cx="870" cy="180" r="5" fill="#d62728" class="dot"/>
+<circle cx="870" cy="455" r="5" fill="#d62728" class="dot"/>
+<circle cx="870" cy="645" r="5" fill="#d62728" class="dot"/>
+<path d="M940,220 H790" class="w " stroke="#444444" />
+<path d="M890,220 V720" class="w " stroke="#444444" />
+<path d="M940,530 H890" class="w " stroke="#444444" />
+<path d="M940,720 H890" class="w " stroke="#444444" />
+<circle cx="890" cy="220" r="5" fill="#444444" class="dot"/>
+<circle cx="890" cy="530" r="5" fill="#444444" class="dot"/>
+<circle cx="890" cy="720" r="5" fill="#444444" class="dot"/>
+<path d="M790,270 H940" class="w flow" stroke="#ff7f0e" />
+<path d="M940,310 H790" class="w flow" stroke="#ff7f0e" />
+<path d="M940,430 H790" class="w flow fast" stroke="#2ca02c" />
+<path d="M940,480 H790" class="w flow fast" stroke="#2ca02c" />
+<path d="M940,505 H790" class="w flow fast" stroke="#2ca02c" />
+<path d="M940,620 H790" class="w flow fast" stroke="#2ca02c" />
+<path d="M940,670 H790" class="w flow fast" stroke="#2ca02c" />
+<path d="M940,695 H790" class="w flow fast" stroke="#2ca02c" />
+<path d="M470,170 H300" class="w flow" stroke="#1f77b4" />
+<path d="M300,210 H470" class="w flow" stroke="#1f77b4" />
+<path d="M300,250 H470" class="w " stroke="#444444" />
+<path d="M470,440 H300" class="w " stroke="#e377c2" />
+<path d="M300,480 H470" class="w bidir" stroke="#9467bd" />
+<path d="M300,520 H470" class="w flow" stroke="#9467bd" />
+<path d="M470,560 H300" class="w flow" stroke="#9467bd" />
+<path d="M300,600 H470" class="w flow" stroke="#9467bd" />
+<path d="M300,630 H470" class="w " stroke="#444444" />
+<circle cx="300" cy="170" r="3.5" fill="#333" class="dot"/>
+<circle cx="300" cy="210" r="3.5" fill="#333" class="dot"/>
+<circle cx="300" cy="250" r="3.5" fill="#333" class="dot"/>
+<circle cx="300" cy="440" r="3.5" fill="#333" class="dot"/>
+<circle cx="300" cy="480" r="3.5" fill="#333" class="dot"/>
+<circle cx="300" cy="520" r="3.5" fill="#333" class="dot"/>
+<circle cx="300" cy="560" r="3.5" fill="#333" class="dot"/>
+<circle cx="300" cy="600" r="3.5" fill="#333" class="dot"/>
+<circle cx="300" cy="630" r="3.5" fill="#333" class="dot"/>
+<circle cx="470" cy="170" r="3.5" fill="#333" class="dot"/>
+<circle cx="470" cy="210" r="3.5" fill="#333" class="dot"/>
+<circle cx="470" cy="250" r="3.5" fill="#333" class="dot"/>
+<circle cx="470" cy="440" r="3.5" fill="#333" class="dot"/>
+<circle cx="470" cy="480" r="3.5" fill="#333" class="dot"/>
+<circle cx="470" cy="520" r="3.5" fill="#333" class="dot"/>
+<circle cx="470" cy="560" r="3.5" fill="#333" class="dot"/>
+<circle cx="470" cy="600" r="3.5" fill="#333" class="dot"/>
+<circle cx="470" cy="630" r="3.5" fill="#333" class="dot"/>
+<circle cx="790" cy="180" r="3.5" fill="#333" class="dot"/>
+<circle cx="790" cy="220" r="3.5" fill="#333" class="dot"/>
+<circle cx="790" cy="270" r="3.5" fill="#333" class="dot"/>
+<circle cx="790" cy="310" r="3.5" fill="#333" class="dot"/>
+<circle cx="790" cy="430" r="3.5" fill="#333" class="dot"/>
+<circle cx="790" cy="480" r="3.5" fill="#333" class="dot"/>
+<circle cx="790" cy="505" r="3.5" fill="#333" class="dot"/>
+<circle cx="790" cy="620" r="3.5" fill="#333" class="dot"/>
+<circle cx="790" cy="670" r="3.5" fill="#333" class="dot"/>
+<circle cx="790" cy="695" r="3.5" fill="#333" class="dot"/>
+<circle cx="940" cy="180" r="3.5" fill="#333" class="dot"/>
+<circle cx="940" cy="220" r="3.5" fill="#333" class="dot"/>
+<circle cx="940" cy="270" r="3.5" fill="#333" class="dot"/>
+<circle cx="940" cy="310" r="3.5" fill="#333" class="dot"/>
+<circle cx="940" cy="430" r="3.5" fill="#333" class="dot"/>
+<circle cx="940" cy="455" r="3.5" fill="#333" class="dot"/>
+<circle cx="940" cy="480" r="3.5" fill="#333" class="dot"/>
+<circle cx="940" cy="505" r="3.5" fill="#333" class="dot"/>
+<circle cx="940" cy="530" r="3.5" fill="#333" class="dot"/>
+<circle cx="940" cy="620" r="3.5" fill="#333" class="dot"/>
+<circle cx="940" cy="645" r="3.5" fill="#333" class="dot"/>
+<circle cx="940" cy="670" r="3.5" fill="#333" class="dot"/>
+<circle cx="940" cy="695" r="3.5" fill="#333" class="dot"/>
+<circle cx="940" cy="720" r="3.5" fill="#333" class="dot"/>
+<rect x="40" y="680" width="415" height="125" rx="6" fill="#fafafa" stroke="#bbb"/>
+<text x="55" y="701" class="title" text-anchor="start">Legend</text>
+<path d="M55,720 H89" class="w " stroke="#d62728" />
+<text x="97" y="724" class="sub" text-anchor="start">5 V rail (Sabertooth BEC)</text>
+<path d="M260,720 H294" class="w " stroke="#444444" />
+<text x="302" y="724" class="sub" text-anchor="start">GND</text>
+<path d="M55,742 H89" class="w thick" stroke="#8c564b" />
+<text x="97" y="746" class="sub" text-anchor="start">Battery / motor power</text>
+<path d="M260,742 H294" class="w flow" stroke="#1f77b4" />
+<text x="302" y="746" class="sub" text-anchor="start">UART to Jetson (3.3 V)</text>
+<path d="M55,764 H89" class="w flow" stroke="#ff7f0e" />
+<text x="97" y="768" class="sub" text-anchor="start">Packet Serial (Sabertooth)</text>
+<path d="M260,764 H294" class="w flow fast" stroke="#2ca02c" />
+<text x="302" y="768" class="sub" text-anchor="start">Encoder A/B/X, 5 V</text>
+<path d="M55,786 H89" class="w flow" stroke="#9467bd" />
+<text x="97" y="790" class="sub" text-anchor="start">SWD / SWO debug</text>
+<path d="M260,786 H294" class="w " stroke="#e377c2" />
+<text x="302" y="790" class="sub" text-anchor="start">3V3 target sense</text>
+<text x="40" y="836" class="sub" style="font-size:12px">5 V encoder signals land on 5 V tolerant (FT) pins, no level shifter; encoders and MCU share the Sabertooth 5 V rail. Sabertooth S1 accepts 3.3 V logic, S2 outputs 3.5 V max.</text>
+</svg>
