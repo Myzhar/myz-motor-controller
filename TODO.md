@@ -8,7 +8,7 @@ STM32G473 board that reads two motor encoders, drives a Sabertooth 2x32 over ser
                  UART (3.3 V, 921600 or 1 Mbaud)          Packet Serial (TTL, max 115200 baud)
  +-----------+   COBS + CRC16 frames    +------------------+   S1 (RX) / S2 (TX)   +-------------------+
  |  Jetson   | <----------------------> |  WeAct G473CEU6  | <-------------------> | Sabertooth 2x32   |
- |  ROS 2    |   setpoints / odometry   |  RTOS firmware   |   cmds / telemetry    | 2x E192 motors    |
+ |  ROS 2    |   setpoints / odometry   |  FreeRTOS fw     |   cmds / telemetry    | 2x E192 motors    |
  +-----------+                          +------------------+                       +-------------------+
                                            ^            ^
                                            | A, B, X    | A, B, X (5 V, FT pins via 330 ohm + 100 pF)
@@ -55,7 +55,7 @@ STM32G473 board that reads two motor encoders, drives a Sabertooth 2x32 over ser
 - [ ] Prepare a 12 V bench supply with current limit for the first motor tests
 - [ ] Update ST-LINK/V2 firmware with STM32CubeProgrammer
 
-## Phase 1: Toolchain and RTOS decision
+## Phase 1: Toolchain and RTOS (decided: FreeRTOS)
 
 ### FreeRTOS vs Zephyr
 
@@ -70,15 +70,15 @@ STM32G473 board that reads two motor encoders, drives a Sabertooth 2x32 over ser
 | Footprint / determinism | Smaller, very predictable | Larger, more abstraction |
 | Portability to future boards | Tied to ST tooling | Change the board, keep the app |
 
-Decision criteria:
-- [ ] Do I need low-level timer features (index, ETR, input capture for M/T speed) that the Zephyr QDEC driver does not expose? If yes, FreeRTOS, or Zephyr with direct LL calls.
-- [ ] Do I want the same firmware to run on other MCUs later? If yes, Zephyr.
-- [ ] Prototype both quickly: blink + UART echo + encoder count on each, compare effort
-- [ ] **Decide RTOS** and record the reason in the decision log below
+Decision criteria (kept for reference):
+- Do I need low-level timer features (index, ETR, input capture for M/T speed) that the Zephyr QDEC driver does not expose? If yes, FreeRTOS, or Zephyr with direct LL calls.
+- Do I want the same firmware to run on other MCUs later? If yes, Zephyr.
+- [x] **Decide RTOS**: FreeRTOS (2026-12-22, see the decision log)
 
 Setup tasks:
 - [ ] Create the VS Code project structure (`firmware/`, `ros2/`, `hardware/`, `docs/`)
-- [ ] Toolchain: arm-none-eabi-gcc, CMake/Ninja (or west), OpenOCD or STM32CubeProgrammer
+- [ ] STM32CubeMX project for the G473CEU6: FreeRTOS middleware (CMSIS-RTOS2 interface), HAL/LL drivers, CMake toolchain output
+- [ ] Toolchain: arm-none-eabi-gcc, CMake/Ninja, OpenOCD or STM32CubeProgrammer
 - [ ] Debug config: Cortex-Debug with ST-LINK, SWO at 170 MHz core clock (or RTT)
 - [ ] Add `.clang-format`, CI build (GitHub Actions) for the firmware
 
@@ -140,7 +140,7 @@ The ST-LINK/V2 does not power the board: power it from the Sabertooth or the mod
 - [ ] Software extension of both 16-bit counters to int64 (read at 1 kHz or faster: 16 bits wrap in about 160 ms at 410 k counts/s)
 - [ ] Index pulse: encoder 1 on TIM4_ETR (hardware); encoder 2 on PC11 EXTI (JP1 SWO, latch the count in the ISR) or TIM3_ETR (JP1 IDX2). Check exactly 8192 counts per motor revolution, flag errors
 - [ ] Velocity estimation: fixed-period delta at high speed, M/T method (input capture) at low speed
-- [ ] Unit conversion: counts to wheel rad and rad/s (8192 x gear ratio per output rev)
+- [ ] Unit conversion: counts to wheel rad and rad/s (8192 x gear ratio per output rev). Gear ratio is a parameter (18 for E192.12.18, 25 for E192.12.25), stored in flash and settable from the Jetson
 - [ ] Test by hand rotation, then with motors at known speed
 - [ ] Verify the AMT102-V index works next to the motor magnets
 
@@ -163,7 +163,7 @@ The ST-LINK/V2 does not power the board: power it from the Sabertooth or the mod
 - [ ] Wiring (J5): USART1 TX (PA9) to Jetson pin 10, RX (PA10) from Jetson pin 8, GND to pin 6; never connect the Jetson to 5 V signals
 - [ ] Jetson: identify the `/dev/ttyTHS*` device, disable any serial console on it
 - [ ] Framing: COBS + CRC16, sequence number, protocol version
-- [ ] Messages Jetson to MCU: wheel velocity setpoints, enable/disable, config (PID gains, limits)
+- [ ] Messages Jetson to MCU: wheel velocity setpoints, enable/disable, config (PID gains, limits, gear ratio)
 - [ ] Messages MCU to Jetson: encoder positions (int64), velocities, MCU timestamp, status flags at 100 to 200 Hz
 - [ ] Messages MCU to Jetson: Sabertooth telemetry at lower rate
 - [ ] Error counters: CRC errors, dropped frames, timeouts
@@ -172,8 +172,8 @@ The ST-LINK/V2 does not power the board: power it from the Sabertooth or the mod
 
 ## Phase 6: Control and safety
 
-- [ ] RTOS task layout and priorities: control loop (highest), Sabertooth comms, Jetson comms, telemetry/housekeeping
-- [ ] Wheel velocity PID on the MCU at fixed rate (start at 200 Hz to 1 kHz), anti-windup, output limits
+- [ ] FreeRTOS task layout and priorities: control loop (highest), Sabertooth comms, Jetson comms, telemetry/housekeeping; enable stack overflow checks and `configASSERT`
+- [ ] Wheel velocity PID on the MCU at fixed rate (start at 200 Hz to 1 kHz), anti-windup, output limits. The Jetson only sends setpoints and gains
 - [ ] Acceleration limits / ramps
 - [ ] Watchdog: no setpoint from the Jetson within 100 ms, command zero to the Sabertooth
 - [ ] Independent hardware watchdog (IWDG) on the MCU
@@ -227,13 +227,14 @@ The ST-LINK/V2 does not power the board: power it from the Sabertooth or the mod
 | 2026-12-22 | Encoders on TIM4 (PB6/PB7, PA8 ETR) and TIM3 (PB4/PB5, index on PC11 or PB3 via JP1); Jetson on USART1 PA9/PA10 | Keeps the module's USB-C (PA11/PA12) free; PB4/PB6 FT_c stay under 5.0 V thanks to D1 |
 | 2026-12-22 | Dedicated LOG UART (USART3, J9) for logs when SWO is off | Logs from reset and in fault handlers, independent of the USB stack |
 | 2026-12-22 | Encoder connectors in the AMT102-V order (B, 5V, A, X, G) | Straight-through cables |
-| TBD | RTOS: FreeRTOS or Zephyr | See Phase 1 |
+| 2026-12-22 | Motors: support both E192.12.18 and E192.12.25, gear ratio selectable by a parameter | Same firmware for either gearbox |
+| 2026-12-22 | Vertical JST-XH connectors on the carrier | Confirmed; the v1.1 board already uses vertical B?B-XH-A headers |
+| 2026-12-22 | Velocity PID on the MCU | Determinism: fixed-rate loop next to the encoders, Jetson sends setpoints only |
+| 2026-12-22 | RTOS: FreeRTOS (STM32CubeMX, CMSIS-RTOS2, HAL/LL) | Decided by Walter; full HAL/LL access to the timers (ETR index, input capture), see Phase 1 |
 
 ## Open questions
 
-- [ ] E192.12.18 or E192.12.25 on the final robot?
 - [ ] Is the AMT102-V index reliable next to the motor magnets?
 - [ ] Packet Serial command and telemetry rate achievable at 115200 baud (the Sabertooth maximum)
-- [ ] Velocity PID on the MCU or on the Jetson (MCU recommended for determinism)
 - [ ] Logging: USB CDC as the main channel (or log frames to the Jetson), LOG UART for early boot and faults?
 - [ ] Is a Schmitt buffer needed on the encoder lines (rev B), after measuring noise on the real robot?
