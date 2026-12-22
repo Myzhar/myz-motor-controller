@@ -73,7 +73,7 @@ SWDIO (PA13) and SWCLK (PA14) are not on the module's 2x12 rows: they are only o
 1. Upload `carrier_gerbers_jlcpcb.zip`: 2 layers, 1.6 mm, any colour, HASL lead-free.
 2. Enable PCB Assembly, **Economic**, top side.
 3. Upload `carrier_bom_jlcpcb.csv` and `carrier_cpl_jlcpcb.csv`.
-4. In the placement preview, check **D1 polarity** (cathode bar toward C1, the +5V side) and **D2 polarity** (power LED: cathode on the GND pad, the end away from R15). Rotate in the viewer if needed.
+4. In the placement preview, check **D1 polarity** (cathode bar toward C1, the +5V side) and **D2 polarity** (power LED: anode "+" toward the PWR label, cathode toward R15). Rotate in the viewer if needed.
 5. Accept JLCPCB adding edge rails / tooling holes if they ask.
 
 ## Hand-soldered parts
@@ -115,6 +115,7 @@ Also:
 - AUX J7 pins 3/4 now PB13/PB14 (USART3 moved to LOG)
 - MyzharBot logo on the front silkscreen
 - Reference designators for all SMD parts on the front silkscreen
+- Pin map table (MCU pin : function) on the back silkscreen, inside the module footprint
 - Encoder connectors J2/J3 in the AMT102-V order (B, 5V, A, X, G) for straight-through cables
 - Red power LED D2 (KT-0603R, C2286) with R15 1k (C21190) on +5V, labelled PWR: about 2.5 mA, on whenever the board is powered (Sabertooth or USB-C)
 

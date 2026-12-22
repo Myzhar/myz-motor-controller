@@ -243,11 +243,30 @@ print("logo polygons", n_logo, "size", round(logo["w"], 2), "x", logo["h"], "mm"
 
 # back side: full legends for soldering
 for txt, x, y in (("ENC1: B 5V A X G", 17.0, 42.0), ("ENC2: B 5V A X G", 33.0, 42.0), ("E-STOP: IN G", 47.3, 42.0),
-                  ("SABERTOOTH: 5V 0V S1 S2", 16.25, 10.2), ("JETSON: G TX RX", 30.0, 10.2),
+                  ("SABERTOOTH: 5V 0V S1 S2", 14.6, 10.2), ("JETSON: G TX RX", 31.0, 10.2),
                   ("AUX: 3V3 G B13 B14 C4 B9", 45.35, 8.5), ("DEBUG: SWO RST G", 59.5, 41.8),
                   ("LOG: TX RX G", 60.5, 43.6),
-                  ("Motor IO Carrier v1.1", 35.0, 25.0)):
+                  ("Motor IO Carrier v1.1", 56.5, 24.0)):
     silk_text(txt, x, y, 0.8, layer=pcbnew.B_SilkS)
+
+# back side: pin map table inside the module footprint (free on the rear).
+# Positions are given as seen from the back (xb), board x = BOARD_W - xb.
+PINMAP = [
+    [("PB6", "ENC1 A  TIM4 CH1"), ("PB7", "ENC1 B  TIM4 CH2"), ("PA8", "ENC1 X  TIM4 ETR"),
+     ("PB4", "ENC2 A  TIM3 CH1"), ("PB5", "ENC2 B  TIM3 CH2"), ("PC11", "ENC2 X  JP1 SWO"),
+     ("PB3", "SWO / ENC2 X"), ("PC10", "E-STOP  pull-up"), ("PC4", "AUX  5V tol")],
+    [("PA2", "SABER S1  U2 TX"), ("PA15", "SABER S2  U2 RX"), ("PA9", "JETSON TX  U1"),
+     ("PA10", "JETSON RX  U1"), ("PB10", "LOG TX  U3"), ("PB11", "LOG RX  U3"),
+     ("PB13", "AUX  3V3 only"), ("PB14", "AUX  3V3 only"), ("PB9", "AUX  5V tol")],
+]
+TB_X0, TB_Y0, TB_DY, COL_W, FN_DX = 27.6, 19.0, 1.6, 14.2, 4.0
+bw = lambda xb: D.BOARD_W - xb
+silk_text("PIN MAP  MCU pin : function", bw(TB_X0 + COL_W), 17.25, 0.8, layer=pcbnew.B_SilkS, bold=True)
+for ci, col in enumerate(PINMAP):
+    for ri, (pin, fn) in enumerate(col):
+        xb, y = TB_X0 + ci * COL_W, TB_Y0 + ri * TB_DY
+        silk_text(pin, bw(xb), y, 0.8, layer=pcbnew.B_SilkS, just="left", width=0.72)
+        silk_text(fn, bw(xb + FN_DX), y, 0.8, layer=pcbnew.B_SilkS, just="left", width=0.62)
 
 board.SetFileName("carrier_unrouted.kicad_pcb")
 pcbnew.SaveBoard("carrier_unrouted.kicad_pcb", board)

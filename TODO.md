@@ -42,8 +42,8 @@ STM32G473 board that reads two motor encoders, drives a Sabertooth 2x32 over ser
 - [x] Order WeAct STM32G473CEU6 Mini Core Board (delivery 31 Dec to 11 Jan)
 - [x] Design the Motor IO Carrier v1.1 (KiCad 7, [hardware/carrier](hardware/carrier)): DRC clean, netlist and pin checks pass
 - [ ] Open the project in the KiCad editor, run ERC and DRC there, review the 3D view
-- [ ] Order at JLCPCB: upload `carrier_gerbers_jlcpcb.zip`, Economic PCBA top side, `carrier_bom_jlcpcb.csv` + `carrier_cpl_jlcpcb.csv`. All 28 SMD parts are basic parts
-  - [ ] In the placement preview, check D1 (cathode toward C1) and D2 (power LED, cathode on the GND pad) polarity
+- [ ] Order at JLCPCB (quote checked on 2026-12-22: about EUR 14 for 5 boards assembled, plus shipping): upload `carrier_gerbers_jlcpcb.zip`, 1.6 mm FR-4, LeadFree HASL (the quote page defaults to OSP), Economic PCBA top side, `carrier_bom_jlcpcb.csv` + `carrier_cpl_jlcpcb.csv`. All 28 SMD parts are basic parts
+  - [ ] In the placement preview, check D1 (cathode toward C1) and D2 (power LED, anode "+" toward the PWR label, cathode toward R15) polarity
 - [ ] Order the hand-soldered parts:
   - [ ] 2x 2x12 female headers, 2.54 mm, 8.5 mm high (module sockets)
   - [ ] JST-XH vertical headers: 2x B5B-XH-A (encoders), 1x B4B-XH-A (Sabertooth), 1x B3B-XH-A (Jetson), 1x B2B-XH-A (E-stop)
