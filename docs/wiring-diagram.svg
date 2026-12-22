@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1340" height="860" viewBox="0 0 1340 860" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" width="1340" height="1010" viewBox="0 0 1340 1010" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
 <title id="t">myz-motor-controller wiring diagram</title>
-<desc id="d">WeAct STM32G473CEU6 board wired to an NVIDIA Jetson (UART), an ST-LINK/V2 (SWD and SWO), a Sabertooth 2x32 (Packet Serial and 5 V power) and two AMT102-V encoders. Animated dashes show signal direction.</desc>
+<desc id="d">WeAct STM32G473CEU6 board wired to an NVIDIA Jetson (UART), an ST-LINK/V2 (SWD and SWO), a Sabertooth 2x32 (Packet Serial and 5 V power), two AMT102-V encoders and an RC receiver (4 PWM channels through a 74LVC125A buffer). Animated dashes show signal direction.</desc>
 <style>
   .box { fill: #f7f7f7; stroke: #333; stroke-width: 2; }
   .board { fill: #1b3a6b; stroke: #0d1f3c; stroke-width: 2; }
@@ -18,9 +18,9 @@
   @media (prefers-reduced-motion: reduce) { .flow, .bidir { animation: none; } }
   .dot { stroke: none; }
 </style>
-<rect width="1340" height="860" fill="#ffffff"/>
+<rect width="1340" height="1010" fill="#ffffff"/>
 <text x="40" y="44" style="font-size:22px;font-weight:bold;fill:#222">myz-motor-controller: wiring</text>
-<text x="40" y="68" class="sub" style="font-size:13px">WeAct module on the Motor IO Carrier v1.1 (hardware/carrier). Animated dashes show signal direction.</text>
+<text x="40" y="68" class="sub" style="font-size:13px">WeAct module on the Motor IO Carrier v1.2 (hardware/carrier). Animated dashes show signal direction.</text>
 <rect x="40" y="120" width="260" height="170" rx="8" class="box"/>
 <text x="60" y="142" class="title" text-anchor="start">NVIDIA Jetson</text>
 <text x="60" y="160" class="sub" text-anchor="start">40-pin header, 3.3 V logic</text>
@@ -34,8 +34,8 @@
 <rect x="595" y="340" width="70" height="70" rx="4" fill="#111" stroke="#666"/>
 <text x="630" y="372" text-anchor="middle" style="font-size:11px;fill:#ddd;font-weight:bold">STM32</text>
 <text x="630" y="387" text-anchor="middle" style="font-size:11px;fill:#ddd;font-weight:bold">G473</text>
-<text x="630" y="749" class="bsub" text-anchor="middle">USB-C free (PA11/PA12):</text>
-<text x="630" y="766" class="bsub" text-anchor="middle">power, DFU, USB CDC logs</text>
+<text x="560" y="669" class="bsub" text-anchor="middle">USB-C free (PA11/PA12):</text>
+<text x="560" y="686" class="bsub" text-anchor="middle">power, DFU, CDC logs</text>
 <rect x="940" y="110" width="240" height="260" rx="8" class="box"/>
 <text x="1060" y="136" class="title" text-anchor="middle">Sabertooth 2x32</text>
 <text x="1060" y="154" class="sub" text-anchor="middle">Packet Serial, 5 V BEC (1 A)</text>
@@ -188,7 +188,40 @@
 <circle cx="940" cy="670" r="3.5" fill="#333" class="dot"/>
 <circle cx="940" cy="695" r="3.5" fill="#333" class="dot"/>
 <circle cx="940" cy="720" r="3.5" fill="#333" class="dot"/>
-<rect x="40" y="680" width="415" height="125" rx="6" fill="#fafafa" stroke="#bbb"/>
+<rect x="480" y="850" width="300" height="120" rx="8" class="box"/>
+<text x="630" y="929" class="title" text-anchor="middle">RC receiver (Eachine TX6)</text>
+<text x="630" y="949" class="sub" text-anchor="middle">PWM, CH1-CH4 S + -, powered from +5V</text>
+<text x="530" y="874" class="pin" text-anchor="middle">CH1</text>
+<text x="570" y="874" class="pin" text-anchor="middle">CH2</text>
+<text x="610" y="874" class="pin" text-anchor="middle">CH3</text>
+<text x="650" y="874" class="pin" text-anchor="middle">CH4</text>
+<text x="690" y="874" class="pin" text-anchor="middle">+</text>
+<text x="730" y="874" class="pin" text-anchor="middle">−</text>
+<rect x="498" y="742" width="184" height="22" rx="4" fill="#0d1f3c" stroke="#c9d6ee"/>
+<text x="590" y="754" class="bsub" text-anchor="middle">U2 74LVC125A (5 V tol.)</text>
+<text x="530" y="782" class="bpin" text-anchor="middle">PA3</text>
+<path d="M530,852 V790" class="w flow" stroke="#17becf" />
+<circle cx="530" cy="852" r="3.5" fill="#333" class="dot"/>
+<circle cx="530" cy="790" r="3.5" fill="#333" class="dot"/>
+<text x="570" y="782" class="bpin" text-anchor="middle">PA1</text>
+<path d="M570,852 V790" class="w flow" stroke="#17becf" />
+<circle cx="570" cy="852" r="3.5" fill="#333" class="dot"/>
+<circle cx="570" cy="790" r="3.5" fill="#333" class="dot"/>
+<text x="610" y="782" class="bpin" text-anchor="middle">PA0</text>
+<path d="M610,852 V790" class="w flow" stroke="#17becf" />
+<circle cx="610" cy="852" r="3.5" fill="#333" class="dot"/>
+<circle cx="610" cy="790" r="3.5" fill="#333" class="dot"/>
+<text x="650" y="782" class="bpin" text-anchor="middle">PB2</text>
+<path d="M650,852 V790" class="w flow" stroke="#17becf" />
+<circle cx="650" cy="852" r="3.5" fill="#333" class="dot"/>
+<circle cx="650" cy="790" r="3.5" fill="#333" class="dot"/>
+<path d="M870,645 V820 H690 V852" class="w " stroke="#d62728" />
+<path d="M890,720 V830 H730 V852" class="w " stroke="#444444" />
+<circle cx="690" cy="852" r="3.5" fill="#333" class="dot"/>
+<circle cx="730" cy="852" r="3.5" fill="#333" class="dot"/>
+<text x="800" y="909" class="sub" text-anchor="start">RC overrides the Jetson:</text>
+<text x="800" y="926" class="sub" text-anchor="start">takeover switch on CH3</text>
+<rect x="40" y="680" width="415" height="147" rx="6" fill="#fafafa" stroke="#bbb"/>
 <text x="55" y="701" class="title" text-anchor="start">Legend</text>
 <path d="M55,720 H89" class="w " stroke="#d62728" />
 <text x="97" y="724" class="sub" text-anchor="start">5 V rail (Sabertooth BEC)</text>
@@ -206,5 +239,7 @@
 <text x="97" y="790" class="sub" text-anchor="start">SWD / SWO debug</text>
 <path d="M260,786 H294" class="w " stroke="#e377c2" />
 <text x="302" y="790" class="sub" text-anchor="start">3V3 target sense</text>
-<text x="40" y="836" class="sub" style="font-size:12px">5 V inputs reach 5 V tolerant (FT) pins through 330 ohm + 100 pF, no level shifter; encoders and MCU share the 5 V rail (after diode D1). Sabertooth S1 accepts 3.3 V logic, S2 outputs 3.5 V max.</text>
+<path d="M55,808 H89" class="w flow" stroke="#17becf" />
+<text x="97" y="812" class="sub" text-anchor="start">RC PWM, via 74LVC125A</text>
+<text x="40" y="996" class="sub" style="font-size:12px">5 V inputs reach 5 V tolerant (FT) pins through 330 ohm + 100 pF, no level shifter; encoders and MCU share the 5 V rail (after diode D1). Sabertooth S1 accepts 3.3 V logic, S2 outputs 3.5 V max.</text>
 </svg>

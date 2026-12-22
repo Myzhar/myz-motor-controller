@@ -8,13 +8,13 @@ Edit the pin labels and wires below when the pin map changes, then rerun.
 import os
 import sys
 
-W, H = 1340, 860
+W, H = 1340, 1010
 out = []
 a = out.append
 
 C = {
     "5v": "#d62728", "gnd": "#444444", "pwr": "#8c564b", "uart": "#1f77b4",
-    "sabre": "#ff7f0e", "enc": "#2ca02c", "dbg": "#9467bd", "3v3": "#e377c2",
+    "sabre": "#ff7f0e", "enc": "#2ca02c", "dbg": "#9467bd", "3v3": "#e377c2", "rc": "#17becf",
 }
 
 a(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
@@ -22,7 +22,7 @@ a(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 
   'aria-labelledby="t d">')
 a('<title id="t">myz-motor-controller wiring diagram</title>')
 a('<desc id="d">WeAct STM32G473CEU6 board wired to an NVIDIA Jetson (UART), an ST-LINK/V2 (SWD and SWO), '
-  'a Sabertooth 2x32 (Packet Serial and 5 V power) and two AMT102-V encoders. Animated dashes show signal direction.</desc>')
+  'a Sabertooth 2x32 (Packet Serial and 5 V power), two AMT102-V encoders and an RC receiver (4 PWM channels through a 74LVC125A buffer). Animated dashes show signal direction.</desc>')
 a('''<style>
   .box { fill: #f7f7f7; stroke: #333; stroke-width: 2; }
   .board { fill: #1b3a6b; stroke: #0d1f3c; stroke-width: 2; }
@@ -42,7 +42,7 @@ a('''<style>
 </style>''')
 a(f'<rect width="{W}" height="{H}" fill="#ffffff"/>')
 a('<text x="40" y="44" style="font-size:22px;font-weight:bold;fill:#222">myz-motor-controller: wiring</text>')
-a('<text x="40" y="68" class="sub" style="font-size:13px">WeAct module on the Motor IO Carrier v1.1 (hardware/carrier). Animated dashes show signal direction.</text>')
+a('<text x="40" y="68" class="sub" style="font-size:13px">WeAct module on the Motor IO Carrier v1.2 (hardware/carrier). Animated dashes show signal direction.</text>')
 
 
 def wire(d, color, cls="", extra=""):
@@ -78,8 +78,8 @@ text(630, 150, "Mini Core Board, 170 MHz", "bsub", "middle")
 a('<rect x="595" y="340" width="70" height="70" rx="4" fill="#111" stroke="#666"/>')
 a('<text x="630" y="372" text-anchor="middle" style="font-size:11px;fill:#ddd;font-weight:bold">STM32</text>')
 a('<text x="630" y="387" text-anchor="middle" style="font-size:11px;fill:#ddd;font-weight:bold">G473</text>')
-text(630, 745, "USB-C free (PA11/PA12):", "bsub", "middle")
-text(630, 762, "power, DFU, USB CDC logs", "bsub", "middle")
+text(560, 665, "USB-C free (PA11/PA12):", "bsub", "middle")
+text(560, 682, "power, DFU, CDC logs", "bsub", "middle")
 # Sabertooth
 a('<rect x="940" y="110" width="240" height="260" rx="8" class="box"/>')
 text(1060, 132, "Sabertooth 2x32", "title", "middle")
@@ -190,8 +190,31 @@ for x, ys in [(300, [170, 210, 250, 440, 480, 520, 560, 600, 630]),
     for y in ys:
         term(x, y)
 
+
+# ---------------------------------------------------------------- RC receiver (v1.2)
+a('<rect x="480" y="850" width="300" height="120" rx="8" class="box"/>')
+text(630, 925, "RC receiver (Eachine TX6)", "title", "middle")
+text(630, 945, "PWM, CH1-CH4 S + -, powered from +5V", "sub", "middle")
+for i, s in enumerate(["CH1", "CH2", "CH3", "CH4"]):
+    text(530 + 40 * i, 870, s, "pin", "middle")
+text(690, 870, "+", "pin", "middle")
+text(730, 870, "−", "pin", "middle")
+a('<rect x="498" y="742" width="184" height="22" rx="4" fill="#0d1f3c" stroke="#c9d6ee"/>')
+text(590, 750, "U2 74LVC125A (5 V tol.)", "bsub", "middle")
+for i, s in enumerate(["PA3", "PA1", "PA0", "PB2"]):
+    text(530 + 40 * i, 778, s, "bpin", "middle")
+    wire(f"M{530 + 40 * i},852 V790", C["rc"], "flow")
+    term(530 + 40 * i, 852)
+    term(530 + 40 * i, 790)
+wire("M870,645 V820 H690 V852", C["5v"])
+wire("M890,720 V830 H730 V852", C["gnd"])
+term(690, 852)
+term(730, 852)
+text(800, 905, "RC overrides the Jetson:", "sub")
+text(800, 922, "takeover switch on CH3", "sub")
+
 # ---------------------------------------------------------------- legend
-a('<rect x="40" y="680" width="415" height="125" rx="6" fill="#fafafa" stroke="#bbb"/>')
+a('<rect x="40" y="680" width="415" height="147" rx="6" fill="#fafafa" stroke="#bbb"/>')
 text(55, 697, "Legend", "title")
 leg = [
     (C["5v"], "", "5 V rail (Sabertooth BEC)"),
@@ -202,6 +225,7 @@ leg = [
     (C["enc"], "flow fast", "Encoder A/B/X, 5 V"),
     (C["dbg"], "flow", "SWD / SWO debug"),
     (C["3v3"], "", "3V3 target sense"),
+    (C["rc"], "flow", "RC PWM, via 74LVC125A"),
 ]
 for i, (col, cls, label) in enumerate(leg):
     cx = 55 + (i % 2) * 205
@@ -209,7 +233,7 @@ for i, (col, cls, label) in enumerate(leg):
     wire(f"M{cx},{cy} H{cx + 34}", col, cls)
     text(cx + 42, cy, label, "sub")
 
-a('<text x="40" y="836" class="sub" style="font-size:12px">5 V inputs reach 5 V tolerant (FT) pins through 330 ohm + 100 pF, no level shifter; encoders and MCU share the 5 V rail (after diode D1). '
+a('<text x="40" y="996" class="sub" style="font-size:12px">5 V inputs reach 5 V tolerant (FT) pins through 330 ohm + 100 pF, no level shifter; encoders and MCU share the 5 V rail (after diode D1). '
   'Sabertooth S1 accepts 3.3 V logic, S2 outputs 3.5 V max.</text>')
 a('</svg>')
 

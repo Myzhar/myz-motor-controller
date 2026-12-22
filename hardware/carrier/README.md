@@ -1,9 +1,9 @@
-# Motor IO Carrier v1.1
+# Motor IO Carrier v1.2
 
-Carrier board for the **WeAct STM32G473CEU6 Mini Core Board**: 2x AMT102-V encoders, Sabertooth 2x32 (Packet Serial), Jetson UART, E-stop, AUX, ST-LINK extras.
+Carrier board for the **WeAct STM32G473CEU6 Mini Core Board**: 2x AMT102-V encoders, Sabertooth 2x32 (Packet Serial), Jetson UART, RC receiver input (4 channels, overrides the Jetson), E-stop, AUX, ST-LINK extras.
 
-- Board: 70 x 50 mm, 2 layers, 1.6 mm, 4x M3 NPTH holes (62 x 42 mm pattern, 4 mm from the edges)
-- SMD parts: assembled by JLCPCB (all basic parts, top side only)
+- Board: 80 x 50 mm, 2 layers, 1.6 mm, 4x M3 NPTH holes (72 x 42 mm pattern, 4 mm from the edges)
+- SMD parts: assembled by JLCPCB, top side only (all basic parts except U2 74LVC125A, one extended part)
 - Connectors and module sockets: through-hole, hand-soldered
 
 ## Files
@@ -15,6 +15,7 @@ Carrier board for the **WeAct STM32G473CEU6 Mini Core Board**: 2x AMT102-V encod
 | `manufacturing/carrier_gerbers_jlcpcb.zip` | Gerbers + drill files: upload this to JLCPCB |
 | `manufacturing/carrier_bom_jlcpcb.csv` | BOM for JLCPCB assembly (SMD only, LCSC part numbers) |
 | `manufacturing/carrier_cpl_jlcpcb.csv` | Placement file for JLCPCB assembly |
+| `manufacturing/carrier_bom_jlcpcb_all.csv`, `carrier_cpl_jlcpcb_all.csv` | BOM and placement with the through-hole parts too, for a fully soldered JLCPCB order |
 | `manufacturing/carrier_bom_full.csv` | Full BOM including the hand-soldered parts |
 | `manufacturing/carrier_board.step` | Board outline, holes and pads for Onshape (no component 3D models) |
 | `generator/` | Python sources that generated everything (`design.py` is the single source of truth) |
@@ -23,10 +24,10 @@ Carrier board for the **WeAct STM32G473CEU6 Mini Core Board**: 2x AMT102-V encod
 
 | Function | MCU pin | Peripheral | Carrier |
 |---|---|---|---|
-| Encoder 1 A / B | PB6 / PB7 | TIM4_CH1 / CH2 (AF2) | J2 pins 3 / 4 |
-| Encoder 1 index | PA8 | TIM4_ETR (AF10), hardware index | J2 pin 5 |
-| Encoder 2 A / B | PB4 / PB5 | TIM3_CH1 / CH2 (AF2) | J3 pins 3 / 4 |
-| Encoder 2 index | PC11 (EXTI11) or PB3 (TIM3_ETR, AF10) | JP1 selects | J3 pin 5 |
+| Encoder 1 A / B | PB6 / PB7 | TIM4_CH1 / CH2 (AF2) | J2 pins 3 / 1 |
+| Encoder 1 index | PA8 | TIM4_ETR (AF10), hardware index | J2 pin 4 |
+| Encoder 2 A / B | PB4 / PB5 | TIM3_CH1 / CH2 (AF2) | J3 pins 3 / 1 |
+| Encoder 2 index | PC11 (EXTI11) or PB3 (TIM3_ETR, AF10) | JP1 selects | J3 pin 4 |
 | Sabertooth S1 (TX) | PA2 | USART2_TX (AF7) | J4 pin 3 |
 | Sabertooth S2 (RX) | PA15 | USART2_RX (AF7) | J4 pin 4 |
 | Jetson TX / RX | PA9 / PA10 | USART1 (AF7) | J5 pins 2 / 3 |
@@ -34,8 +35,12 @@ Carrier board for the **WeAct STM32G473CEU6 Mini Core Board**: 2x AMT102-V encod
 | LOG UART TX / RX | PB10 / PB11 | USART3_TX / RX (AF7), **3.3 V only**, 100 ohm series | J9 pins 1 / 2 |
 | AUX | PB13 / PB14 (**3.3 V only**), PC4, PB9 (5 V tolerant) | | J7 |
 | Debug | PB3 (SWO), NRST | | J8 (SWDIO/SWCLK on the module's own 4-pin header) |
+| RC 1 | PA3 | TIM2_CH4 (PWM, PPM) or LPUART1_RX (SBUS with RX inversion, iBUS), via U2 | J10 row 1 |
+| RC 2 | PA1 | TIM2_CH2, via U2 | J10 row 2 |
+| RC 3 | PA0 | TIM2_CH1, via U2 | J10 row 3 |
+| RC 4 | PB2 | TIM5_CH1 (or TIM20_CH1), via U2 | J10 row 4 |
 
-All 5 V inputs (encoders, S2, E-stop) go to 5 V tolerant (FT) pins through 330 ohm + 100 pF.
+All 5 V inputs (encoders, S2, E-stop) go to 5 V tolerant (FT) pins through 330 ohm + 100 pF. The RC inputs go through U2, a 74LVC125A powered at 3.3 V with 5 V tolerant inputs, because the free MCU pins (PA0, PA1, PA3, PB2) are only 3.6 V tolerant (TT); 100k pull-downs (R16 to R19) keep the inputs low when the receiver is unplugged.
 
 Connector pinouts (pin 1 = square pad):
 - J2/J3 ENC1/ENC2 (JST XH 5): 1 B, 2 +5V, 3 A, 4 X, 5 GND. Same order as the AMT102-V header, so the cable is wired straight through (pin 1 to pin 1)
@@ -45,9 +50,31 @@ Connector pinouts (pin 1 = square pad):
 - J7 AUX (2.54 mm 1x6): 3V3, GND, PB13, PB14, PC4, PB9
 - J9 LOG (2.54 mm 1x3): 1 TX (board out, to the adapter RX), 2 RX (board in, from the adapter TX), 3 GND. 3.3 V USB-UART adapter only; it is the log output when SWO is off (JP1 on 2-3), and a spare UART otherwise
 - J8 DEBUG (2.54 mm 1x3): SWO, NRST, GND
+- J10 RC IN (2.54 mm 3x4): one row per channel, standard servo order S, +, - (signal, +5V, GND), rows 1 to 4 from the top. Plug the receiver with female-female servo leads; the receiver is powered from the carrier +5V
 - JP1 (2.54 mm 1x3 + shunt), silkscreen SWO / IDX2:
   - 1-2 **SWO** (default): encoder 2 index on PC11 (EXTI, latched in software), PB3 free for SWO trace
   - 2-3 **IDX2**: encoder 2 index on PB3 (TIM3_ETR, hardware index like encoder 1), no SWO: log through J9 LOG
+
+## RC receiver input and override
+
+The Kangaroo x2 can't take RC and serial commands together: the Motor IO Carrier can, and the RC transmitter always wins. Designed for a standard PWM receiver such as the one of the **Eachine TX6** (2.4 GHz, 6 channels, receiver supply 4 to 14 V): plug its channels 1 to 4 into J10.
+
+| J10 row | Default use (TX6) | MCU |
+|---|---|---|
+| 1 | CH1 steering wheel | PA3, TIM2_CH4 |
+| 2 | CH2 throttle trigger | PA1, TIM2_CH2 |
+| 3 | CH3 takeover switch (RC override) | PA0, TIM2_CH1 |
+| 4 | CH4 spare, e.g. RC kill switch | PB2, TIM5_CH1 |
+
+The channel use is a firmware parameter. Row 1 can also read a PPM or serial (SBUS, iBUS) receiver on its own, because PA3 is also LPUART1_RX.
+
+Override rules (firmware, planned):
+- The timers measure every pulse (1000 to 2000 us at 50 Hz or faster). A channel is valid when its pulses are in 800 to 2200 us and the last one is less than 100 ms old.
+- RC mode: when the receiver is valid and the takeover switch is on, the steering and throttle (arcade mix for the tracks) drive the motors and the Jetson setpoints are ignored. The Jetson keeps receiving odometry, with a status flag that says RC override is active.
+- Losing the RC link while in RC mode stops the motors: control does not jump back to the Jetson by itself. Turning the takeover switch off, with a valid link, gives control back to the Jetson after an explicit enable.
+- Optional stick takeover: moving the throttle out of its dead band takes control even with the switch off (parameter, off by default).
+- Optional RC kill switch on row 4: forces the FAULT state, like the E-stop.
+- Receiver failsafe: set it to "no pulses" (the firmware sees the link lost) or to takeover on with throttle at zero; both keep the robot stopped.
 
 ## Programming and debugging with the ST-LINK/V2
 
@@ -72,8 +99,8 @@ SWDIO (PA13) and SWCLK (PA14) are not on the module's 2x12 rows: they are only o
 
 1. Upload `carrier_gerbers_jlcpcb.zip`: 2 layers, 1.6 mm, any colour, HASL lead-free.
 2. Enable PCB Assembly, **Economic**, top side.
-3. Upload `carrier_bom_jlcpcb.csv` and `carrier_cpl_jlcpcb.csv`.
-4. In the placement preview, check **D1 polarity** (cathode bar toward C1, the +5V side) and **D2 polarity** (power LED: anode "+" toward the PWR label, cathode toward R15). Rotate in the viewer if needed.
+3. Upload `carrier_bom_jlcpcb.csv` and `carrier_cpl_jlcpcb.csv` (or the `_all` files to have the through-hole parts soldered too). U2 (74LVC125A, C6057) is an extended part: JLCPCB adds a small one-time fee for it.
+4. In the placement preview, check **U2 pin 1** (bottom-left corner of the chip, toward the LOG header), **D1 polarity** (cathode bar toward C1, the +5V side) and **D2 polarity** (power LED: anode "+" toward the PWR label, cathode toward R15). Rotate in the viewer if needed.
 5. Accept JLCPCB adding edge rails / tooling holes if they ask.
 
 ## Hand-soldered parts
@@ -88,6 +115,7 @@ SWDIO (PA13) and SWCLK (PA14) are not on the module's 2x12 rows: they are only o
 | 1 | 1x6 pin header 2.54 mm (AUX) |
 | 3 | 1x3 pin header 2.54 mm (DEBUG, JP1, LOG) |
 | 1 | 2.54 mm jumper shunt |
+| 1 | 3x4 male pin header 2.54 mm (RC IN, e.g. Samtec TSW-104-07-G-T, LCSC C6723878, or cut from a 3x40 strip) |
 
 ## Before plugging the module in (important)
 
@@ -100,6 +128,8 @@ Also:
 - D1 drops about 0.3 to 0.4 V: the encoders and the module see about 4.6 V from the Sabertooth 5 V output, inside the AMT102-V supply range. When the module is powered from its USB-C, the encoders are powered too and nothing flows back into the Sabertooth.
 - The E-stop input reads high (STOP) when nothing is connected: plug the switch or a jumper wire to GND to run.
 - LOG (USART3, PB10/PB11) and AUX PB13/PB14 are **not** 5 V tolerant: use a 3.3 V USB-UART adapter.
+- On the WeAct board, also check that **SB4** (PB2 to the VBUS divider) is open, since PB2 is RC channel 4.
+- The RC receiver takes its supply from the +5V rail (Sabertooth 5V BEC, 1 A max): a PWM receiver draws well under 100 mA.
 
 ## Design checks done
 
@@ -108,6 +138,13 @@ Also:
 - Schematic netlist vs PCB: all connected pads match
 - DRC: 0 errors, 0 unconnected pads (only "library not configured" warnings from the headless build)
 - Tracks: 0.3 mm signals, 0.5 mm power, 0.2 mm clearance, 0.6/0.3 mm vias; GND pour both layers
+
+## Changes in v1.2
+
+- RC receiver input J10 (3x4 servo header, 4 channels S + -), buffered by U2 74LVC125A (C6057) to PA3, PA1, PA0, PB2 (TIM2 and TIM5 capture, LPUART1_RX on channel 1), 100k pull-downs R16 to R19 (C25803), decoupling C12
+- Board widened from 70 x 50 to 80 x 50 mm for the RC section; M3 holes now on a 72 x 42 mm pattern
+- Back pin map table extended with the RC pins
+- README pin map fixed: encoder A is on connector pin 3, B on pin 1, X on pin 4
 
 ## Changes in v1.1
 
@@ -121,4 +158,4 @@ Also:
 
 ## Generator scripts
 
-The board is generated by the Python scripts in `generator/` (KiCad 7 `pcbnew` API, Freerouting 1.9 for routing): `gen_sch.py`, `gen_pcb.py`, `route.py`, `export.py`, `verify.py`, with `design.py` as the single source of truth for parts, nets and placement. `route.py` and `verify.py` contain absolute paths to `freerouting.jar` and to the ST/WeAct reference files: adjust them before running. `make_logo.py` turns `myzharbot-logo.svg` into the silkscreen polygons in `logo_polys.json`.
+The board is generated by the Python scripts in `generator/` (KiCad 7 `pcbnew` API, Freerouting 1.9 for routing): `gen_sch.py`, `gen_pcb.py`, `route.py`, `export.py`, `export_tht.py`, `verify.py`, `render_board.py`, with `design.py` as the single source of truth for parts, nets and placement. `route.py` and `verify.py` contain absolute paths to `freerouting.jar` and to the ST/WeAct reference files: adjust them before running. `make_logo.py` turns `myzharbot-logo.svg` into the silkscreen polygons in `logo_polys.json`.

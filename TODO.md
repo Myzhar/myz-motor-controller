@@ -25,15 +25,16 @@ STM32G473 board that reads two motor encoders, drives a Sabertooth 2x32 over ser
 | Driver | Dimension Engineering Sabertooth 2x32 | Packet Serial (max 115200 baud), telemetry readback, 5 V BEC 4.85 to 5.15 V / 1 A max |
 | Host | NVIDIA Jetson | 40-pin header UART, 3.3 V logic |
 | Debugger | ST-LINK/V2 (original) | SWD + SWO |
-| Carrier board | Motor IO Carrier v1.1, custom 2-layer 70 x 50 mm PCB ([hardware/carrier](hardware/carrier)) | WeAct module on female headers, JST-XH connectors, 330 ohm + 100 pF on every 5 V input, E-stop, LOG UART, power LED, M3 corner holes. SMD assembled by JLCPCB, THT hand-soldered |
+| Carrier board | Motor IO Carrier v1.2, custom 2-layer 80 x 50 mm PCB ([hardware/carrier](hardware/carrier)) | WeAct module on female headers, JST-XH connectors, 330 ohm + 100 pF on every 5 V input, RC receiver input (4 ch, 74LVC125A buffer), E-stop, LOG UART, power LED, M3 corner holes. SMD assembled by JLCPCB, THT hand-soldered |
+| RC radio | Eachine TX6 (2.4 GHz, 6 channels, pistol grip) and its PWM receiver (4 to 14 V) | Manual override: RC commands beat the Jetson setpoints. Receiver CH1-CH4 on carrier J10 |
 | Level shifting | None | 5 V signals go to 5 V tolerant (FT) pins through the carrier's series resistors, see Phase 2. Sabertooth S2 outputs 3.5 V max and S1 accepts 3.3 V logic |
 
 ### Key numbers
 
 | | E192.12.18 | E192.12.25 |
 |---|---|---|
-| Counts per output revolution (8192 x ratio) | 147,456 | 204,800 |
-| Max encoder count rate (about 3000 rpm motor) | about 410 k counts/s | about 410 k counts/s |
+| Counts per output revolution (8192 x ratio, 18.33 or 25) | about 150,160 | 204,800 |
+| Max encoder count rate (E192.12.18: 218 rpm no load at the output, about 4000 rpm at the encoder) | about 546 k counts/s | check the E192.12.25 no-load speed |
 
 ---
 
@@ -41,13 +42,15 @@ STM32G473 board that reads two motor encoders, drives a Sabertooth 2x32 over ser
 
 - [x] Order WeAct STM32G473CEU6 Mini Core Board (delivery 31 Dec to 11 Jan)
 - [x] Design the Motor IO Carrier v1.1 (KiCad 7, [hardware/carrier](hardware/carrier)): DRC clean, netlist and pin checks pass
+- [x] Motor IO Carrier v1.2: RC receiver input J10 (4 PWM channels through a 74LVC125A), board 80 x 50 mm; DRC clean, netlist and pin checks pass
 - [ ] Open the project in the KiCad editor, run ERC and DRC there, review the 3D view
-- [ ] Order at JLCPCB (quote checked on 2026-12-22: about EUR 14 for 5 boards assembled, plus shipping): upload `carrier_gerbers_jlcpcb.zip`, 1.6 mm FR-4, LeadFree HASL (the quote page defaults to OSP), Economic PCBA top side, `carrier_bom_jlcpcb.csv` + `carrier_cpl_jlcpcb.csv`. All 28 SMD parts are basic parts
+- [ ] Order at JLCPCB (quote checked on 2026-12-22: about EUR 14 for 5 boards assembled, plus shipping): upload `carrier_gerbers_jlcpcb.zip`, 1.6 mm FR-4, LeadFree HASL (the quote page defaults to OSP), Economic PCBA top side, `carrier_bom_jlcpcb.csv` + `carrier_cpl_jlcpcb.csv`. v1.2 has 34 SMD parts: all basic except U2 74LVC125A (C6057, extended part fee); re-check the quote with the v1.2 files
   - [ ] In the placement preview, check D1 (cathode toward C1) and D2 (power LED, anode "+" toward the PWR label, cathode toward R15) polarity
 - [ ] Order the hand-soldered parts:
   - [ ] 2x 2x12 female headers, 2.54 mm, 8.5 mm high (module sockets)
   - [ ] JST-XH vertical headers: 2x B5B-XH-A (encoders), 1x B4B-XH-A (Sabertooth), 1x B3B-XH-A (Jetson), 1x B2B-XH-A (E-stop)
-  - [ ] Pin headers 2.54 mm: 1x 1x6 (AUX), 3x 1x3 (DEBUG, JP1, LOG), 1 jumper shunt
+  - [ ] Pin headers 2.54 mm: 1x 1x6 (AUX), 3x 1x3 (DEBUG, JP1, LOG), 1x 3x4 (RC IN, e.g. Samtec TSW-104-07-G-T C6723878), 1 jumper shunt
+  - [ ] 4 female-female servo leads for the RC receiver
   - [ ] JST-XH housings and crimped wires (or pre-crimped XH wires) for every cable
 - [ ] Encoder-side mating connectors (AMT102 header, 2.54 mm): 2 x Molex 50-57-9405 housing + Molex 16-02-0086 terminals, or a ready-made AMT cable. Carrier J2/J3 use the AMT102 order (B, 5V, A, X, G), so the cable is wired straight through
 - [ ] 3.3 V USB-UART adapter for the LOG header
@@ -99,7 +102,7 @@ Setup tasks:
   - PA9/PA10 (Jetson UART) are UCPD dead-battery pins: a high level on them enables a 5.1 kOhm pull-down on PB6/PB4. Disable it at boot (`HAL_PWREx_DisableUCPDDeadBattery()`)
   - AMT102-V outputs are CMOS push-pull (high at least VDD - 0.8 V, low at most 0.4 V, 2 mA): no pull-up needed, checked in the datasheet
 
-### Pin map (Motor IO Carrier v1.1)
+### Pin map (Motor IO Carrier v1.2)
 
 | Function | Peripheral | Pins | Carrier connector | 5 V? |
 |---|---|---|---|---|
@@ -110,6 +113,7 @@ Setup tasks:
 | E-stop | GPIO/EXTI | PC10, 10k pull-up, 330 ohm + 100 pF | J6 E-STOP | NC switch to GND |
 | LOG / spare UART | USART3 | PB10 TX, PB11 RX (100 ohm each) | J9 LOG | No, 3.3 V only (TT) |
 | AUX | GPIO | PB13, PB14 (3.3 V only), PC4, PB9 (FT) | J7 AUX | PC4/PB9 only |
+| RC receiver | TIM2 capture (+ LPUART1_RX), TIM5 capture | PA3 RC1 (TIM2_CH4 or LPUART1_RX), PA1 RC2 (TIM2_CH2), PA0 RC3 (TIM2_CH1), PB2 RC4 (TIM5_CH1) | J10 RC IN (S + - per row) | Via U2 74LVC125A, 5 V tolerant |
 | Debug | SWD + SWO | PA13, PA14 (module SWD header), NRST and PB3 SWO (J8) | J8 DEBUG | No |
 | Power LED | | D2 + R15 on +5V | | |
 
@@ -137,7 +141,7 @@ The ST-LINK/V2 does not power the board: power it from the Sabertooth or the mod
 ## Phase 3: Encoder subsystem
 
 - [ ] Configure timers in encoder mode x4, input filter around fDTS/8 N=8 (about 380 ns)
-- [ ] Software extension of both 16-bit counters to int64 (read at 1 kHz or faster: 16 bits wrap in about 160 ms at 410 k counts/s)
+- [ ] Software extension of both 16-bit counters to int64 (read at 1 kHz or faster: 16 bits wrap in about 120 ms at 546 k counts/s)
 - [ ] Index pulse: encoder 1 on TIM4_ETR (hardware); encoder 2 on PC11 EXTI (JP1 SWO, latch the count in the ISR) or TIM3_ETR (JP1 IDX2). Check exactly 8192 counts per motor revolution, flag errors
 - [ ] Velocity estimation: fixed-period delta at high speed, M/T method (input capture) at low speed
 - [ ] Unit conversion: counts to wheel rad and rad/s (8192 x gear ratio per output rev). Gear ratio is a parameter (18 for E192.12.18, 25 for E192.12.25), stored in flash and settable from the Jetson
@@ -181,6 +185,18 @@ The ST-LINK/V2 does not power the board: power it from the Sabertooth or the mod
 - [ ] Fault handling: encoder errors, Sabertooth not responding, overtemperature, low battery
 - [ ] E-stop input (J6, PC10, open = STOP): EXTI forces zero commands and the FAULT state; also poll it in the control loop
 
+## Phase 6b: RC override (Eachine TX6)
+
+- [ ] Bind the TX6 receiver, check its PWM levels (3.3 V or VCC) and frame rate on the scope; both work through U2
+- [ ] Assign the channels: CH1 steering wheel (row 1), CH2 throttle trigger (row 2), CH3 takeover switch (row 3), CH4 spare or RC kill switch (row 4); channel roles as parameters
+- [ ] Pulse capture: TIM2 CH1/CH2/CH4 and TIM5 CH1 in input capture on both edges at 1 MHz; a channel is valid with pulses of 800 to 2200 us, the last one less than 100 ms old
+- [ ] Optional: PPM or serial receiver (SBUS with RX inversion, iBUS) on row 1 through LPUART1_RX on PA3
+- [ ] Arbitration: RC valid + takeover switch on = RC mode, Jetson setpoints ignored, arcade mix of steering and throttle to the two tracks
+- [ ] RC link lost in RC mode = stop (no automatic fallback to the Jetson); takeover off + explicit enable from the Jetson gives control back
+- [ ] Optional stick takeover (throttle out of the dead band takes control even with the switch off), off by default
+- [ ] Report the control source (JETSON, RC, NONE) and the RC channel values to the Jetson; publish them in ROS 2
+- [ ] Set the receiver failsafe to "no pulses" (or takeover on with zero throttle) and test it by switching the transmitter off
+
 ## Phase 7: ROS 2 integration
 
 - [ ] Create a `ros2_control` hardware interface (C++) for the serial protocol
@@ -193,7 +209,7 @@ The ST-LINK/V2 does not power the board: power it from the Sabertooth or the mod
 
 ## Phase 8: Mechanical integration
 
-- [ ] Mount the carrier with 4x M3 at the corners (holes at 4 mm from each edge, 62 x 42 mm pattern); the 3D-printed cradle is no longer needed
+- [ ] Mount the carrier with 4x M3 at the corners (holes at 4 mm from each edge, 72 x 42 mm pattern since v1.2); the 3D-printed cradle is no longer needed
 - [ ] Import `hardware/carrier/manufacturing/carrier_board.step` in Onshape for the robot frame (board, holes and pads; no component models)
 - [ ] Cable routing: encoder cables away from motor leads, star ground at the power distribution
 - [ ] Strain relief and locking connectors on all cables
@@ -208,7 +224,7 @@ The ST-LINK/V2 does not power the board: power it from the Sabertooth or the mod
 
 ## Phase 10: Carrier rev B and full custom board (optional)
 
-- [ ] Collect bring-up findings on the v1.1 carrier (fit, connector positions, noise on encoder lines)
+- [ ] Collect bring-up findings on the v1.2 carrier (fit, connector positions, noise on encoder lines)
 - [ ] Optional: 74LVC14 Schmitt buffer (3.3 V supply, 5 V tolerant inputs) on the six encoder lines for hysteresis and protection
 - [ ] Optional: full custom board with the G473/G474CEU6 on board (crystal, LDO from 5 V, SWD+SWO header, ESD), single-sided SMT for JLCPCB economic assembly
 
@@ -231,6 +247,10 @@ The ST-LINK/V2 does not power the board: power it from the Sabertooth or the mod
 | 2026-12-22 | Vertical JST-XH connectors on the carrier | Confirmed; the v1.1 board already uses vertical B?B-XH-A headers |
 | 2026-12-22 | Velocity PID on the MCU | Determinism: fixed-rate loop next to the encoders, Jetson sends setpoints only |
 | 2026-12-22 | RTOS: FreeRTOS (STM32CubeMX, CMSIS-RTOS2, HAL/LL) | Decided by Walter; full HAL/LL access to the timers (ETR index, input capture), see Phase 1 |
+| 2026-12-22 | RC receiver input with priority over the Jetson (carrier v1.2), for the Eachine TX6 | The Kangaroo x2 can't use RC and serial together (Dimension Engineering support, 2020); manual takeover at any time is a safety need |
+| 2026-12-22 | RC signals through a 74LVC125A to PA3/PA1/PA0/PB2 | The free module pins are TT (3.6 V): the buffer accepts 3.3 V and 5 V receivers; TIM2/TIM5 are 32-bit and free; PA3 also has LPUART1_RX for PPM/SBUS/iBUS |
+| 2026-12-22 | Motor speed for the encoder budget: about 4000 rpm at the encoder (218 rpm no load x 18.33) | Measured on MyzharBot (Dimension Engineering ticket, Feb 2024); with the Kangaroo this capped the AMT102-V at 150 PPR (100 PPR used) |
+| 2026-12-22 | Carrier widened to 80 x 50 mm | Room for the RC header and buffer without losing the logo; holes now 72 x 42 mm |
 
 ## Open questions
 
