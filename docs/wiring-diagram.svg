@@ -20,21 +20,22 @@
 </style>
 <rect width="1340" height="860" fill="#ffffff"/>
 <text x="40" y="44" style="font-size:22px;font-weight:bold;fill:#222">myz-motor-controller: wiring</text>
-<text x="40" y="68" class="sub" style="font-size:13px">Prototype on perfboard. Animated dashes show signal direction.</text>
+<text x="40" y="68" class="sub" style="font-size:13px">WeAct module on the Motor IO Carrier v1.1 (hardware/carrier). Animated dashes show signal direction.</text>
 <rect x="40" y="120" width="260" height="170" rx="8" class="box"/>
 <text x="60" y="142" class="title" text-anchor="start">NVIDIA Jetson</text>
 <text x="60" y="160" class="sub" text-anchor="start">40-pin header, 3.3 V logic</text>
 <rect x="40" y="380" width="260" height="270" rx="8" class="box"/>
 <text x="60" y="402" class="title" text-anchor="start">ST-LINK/V2</text>
 <text x="60" y="420" class="sub" text-anchor="start">20-pin JTAG/SWD connector</text>
+<text x="60" y="670" class="sub" text-anchor="start">3V3/SWDIO/SWCLK/GND: module SWD header; SWO, NRST: carrier J8</text>
 <rect x="470" y="110" width="320" height="680" rx="10" class="board"/>
 <text x="630" y="134" class="title" text-anchor="middle" style="fill:#fff">WeAct STM32G473CEU6</text>
 <text x="630" y="154" class="bsub" text-anchor="middle">Mini Core Board, 170 MHz</text>
 <rect x="595" y="340" width="70" height="70" rx="4" fill="#111" stroke="#666"/>
 <text x="630" y="372" text-anchor="middle" style="font-size:11px;fill:#ddd;font-weight:bold">STM32</text>
 <text x="630" y="387" text-anchor="middle" style="font-size:11px;fill:#ddd;font-weight:bold">G473</text>
-<text x="630" y="749" class="bsub" text-anchor="middle">USB-C not used</text>
-<text x="630" y="766" class="bsub" text-anchor="middle">(PA11/PA12 = encoder 2)</text>
+<text x="630" y="749" class="bsub" text-anchor="middle">USB-C free (PA11/PA12):</text>
+<text x="630" y="766" class="bsub" text-anchor="middle">power, DFU, USB CDC logs</text>
 <rect x="940" y="110" width="240" height="260" rx="8" class="box"/>
 <text x="1060" y="136" class="title" text-anchor="middle">Sabertooth 2x32</text>
 <text x="1060" y="154" class="sub" text-anchor="middle">Packet Serial, 5 V BEC (1 A)</text>
@@ -79,8 +80,8 @@
 <text x="290" y="564" class="pin" text-anchor="end">13 · SWO</text>
 <text x="290" y="604" class="pin" text-anchor="end">15 · NRST</text>
 <text x="290" y="634" class="pin" text-anchor="end">20 · GND</text>
-<text x="480" y="174" class="bpin" text-anchor="start">PB10 USART3_TX</text>
-<text x="480" y="214" class="bpin" text-anchor="start">PB11 USART3_RX</text>
+<text x="480" y="174" class="bpin" text-anchor="start">PA9 USART1_TX</text>
+<text x="480" y="214" class="bpin" text-anchor="start">PA10 USART1_RX</text>
 <text x="480" y="254" class="bpin" text-anchor="start">GND</text>
 <text x="480" y="444" class="bpin" text-anchor="start">3V3</text>
 <text x="480" y="484" class="bpin" text-anchor="start">PA13 SWDIO</text>
@@ -92,12 +93,12 @@
 <text x="780" y="224" class="bpin" text-anchor="end">GND</text>
 <text x="780" y="274" class="bpin" text-anchor="end">PA2 USART2_TX</text>
 <text x="780" y="314" class="bpin" text-anchor="end">PA15 USART2_RX</text>
-<text x="780" y="434" class="bpin" text-anchor="end">PA9 TIM1_CH2</text>
-<text x="780" y="484" class="bpin" text-anchor="end">PA8 TIM1_CH1</text>
-<text x="780" y="509" class="bpin" text-anchor="end">PA10 TIM1_CH3</text>
-<text x="780" y="624" class="bpin" text-anchor="end">PA12 TIM4_CH2</text>
-<text x="780" y="674" class="bpin" text-anchor="end">PA11 TIM4_CH1</text>
-<text x="780" y="699" class="bpin" text-anchor="end">PB9 TIM4_CH4</text>
+<text x="780" y="434" class="bpin" text-anchor="end">PB7 TIM4_CH2</text>
+<text x="780" y="484" class="bpin" text-anchor="end">PB6 TIM4_CH1</text>
+<text x="780" y="509" class="bpin" text-anchor="end">PA8 TIM4_ETR</text>
+<text x="780" y="624" class="bpin" text-anchor="end">PB5 TIM3_CH2</text>
+<text x="780" y="674" class="bpin" text-anchor="end">PB4 TIM3_CH1</text>
+<text x="780" y="699" class="bpin" text-anchor="end">PC11 or PB3 (JP1)</text>
 <text x="950" y="184" class="pin" text-anchor="start">5V</text>
 <text x="950" y="224" class="pin" text-anchor="start">0V</text>
 <text x="950" y="274" class="pin" text-anchor="start">S1</text>
@@ -205,5 +206,5 @@
 <text x="97" y="790" class="sub" text-anchor="start">SWD / SWO debug</text>
 <path d="M260,786 H294" class="w " stroke="#e377c2" />
 <text x="302" y="790" class="sub" text-anchor="start">3V3 target sense</text>
-<text x="40" y="836" class="sub" style="font-size:12px">5 V encoder signals land on 5 V tolerant (FT) pins, no level shifter; encoders and MCU share the Sabertooth 5 V rail. Sabertooth S1 accepts 3.3 V logic, S2 outputs 3.5 V max.</text>
+<text x="40" y="836" class="sub" style="font-size:12px">5 V inputs reach 5 V tolerant (FT) pins through 330 ohm + 100 pF, no level shifter; encoders and MCU share the 5 V rail (after diode D1). Sabertooth S1 accepts 3.3 V logic, S2 outputs 3.5 V max.</text>
 </svg>

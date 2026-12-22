@@ -1,0 +1,40 @@
+Ref,Value,Footprint,Assembly,Part,Description
+U1,WeAct STM32G473CEU6 Mini,2x 2x12 female header 2.54 mm,hand-solder,"2x 2x12 2.54 mm female header, 8.5 mm",WeAct STM32G473CEU6 Mini Core Board on 2x 2x12 2.54 mm female headers
+J2,ENC1,JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical,hand-solder,JST B5B-XH-A,"Encoder 1 (AMT102-V order, straight-through cable): B 5V A X G"
+J3,ENC2,JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical,hand-solder,JST B5B-XH-A,"Encoder 2 (AMT102-V order, straight-through cable): B 5V A X G"
+J6,E-STOP,JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical,hand-solder,JST B2B-XH-A,E-stop NC switch to GND (open = stop)
+J4,SABERTOOTH,JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical,hand-solder,JST B4B-XH-A,Sabertooth 2x32: 5V 0V S1 S2
+J5,JETSON,JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical,hand-solder,JST B3B-XH-A,"Jetson UART: GND, TX (to Jetson RX pin 10), RX (from Jetson TX pin 8)"
+J7,AUX,PinHeader_1x06_P2.54mm_Vertical,hand-solder,2.54 mm 1x6 header,"AUX: 3V3 GND PB13 PB14 (3.3 V only), PC4, PB9 (5 V tolerant)"
+J9,LOG,PinHeader_1x03_P2.54mm_Vertical,hand-solder,2.54 mm 1x3 header,"LOG UART (USART3, 3.3 V only): TX out, RX in, GND; use when SWO is disabled"
+J8,DEBUG,PinHeader_1x03_P2.54mm_Vertical,hand-solder,2.54 mm 1x3 header,"ST-LINK extras: SWO, NRST, GND (SWDIO/SWCLK on the module header)"
+JP1,ENC2_IDX,PinHeader_1x03_P2.54mm_Vertical,hand-solder,2.54 mm 1x3 header + shunt,"Encoder 2 index mode: 1-2 SWO = index on PC11 (EXTI), SWO available; 2-3 IDX2 = index on PB3 (TIM3_ETR hardware), no SWO"
+D1,B5819W,D_SOD-123,JLCPCB SMT,C8598,"Schottky: Sabertooth 5V to +5V, blocks USB backfeed"
+C1,10uF,C_0805_2012Metric,JLCPCB SMT,C15850,"Bulk +5V, 25 V X5R"
+C2,100nF,C_0603_1608Metric,JLCPCB SMT,C14663,Decoupling +5V
+C3,100nF,C_0603_1608Metric,JLCPCB SMT,C14663,Decoupling +3V3 (AUX)
+R1,330,R_0603_1608Metric,JLCPCB SMT,C23138,"Series 330 ohm, ENC1_A to PB6_TIM4_CH1"
+C4,100pF,C_0603_1608Metric,JLCPCB SMT,C14858,Filter 100 pF on PB6_TIM4_CH1
+R2,330,R_0603_1608Metric,JLCPCB SMT,C23138,"Series 330 ohm, ENC1_B to PB7_TIM4_CH2"
+C5,100pF,C_0603_1608Metric,JLCPCB SMT,C14858,Filter 100 pF on PB7_TIM4_CH2
+R3,330,R_0603_1608Metric,JLCPCB SMT,C23138,"Series 330 ohm, ENC1_X to PA8_TIM4_ETR"
+C6,100pF,C_0603_1608Metric,JLCPCB SMT,C14858,Filter 100 pF on PA8_TIM4_ETR
+R4,330,R_0603_1608Metric,JLCPCB SMT,C23138,"Series 330 ohm, ENC2_A to PB4_TIM3_CH1"
+C7,100pF,C_0603_1608Metric,JLCPCB SMT,C14858,Filter 100 pF on PB4_TIM3_CH1
+R5,330,R_0603_1608Metric,JLCPCB SMT,C23138,"Series 330 ohm, ENC2_B to PB5_TIM3_CH2"
+C8,100pF,C_0603_1608Metric,JLCPCB SMT,C14858,Filter 100 pF on PB5_TIM3_CH2
+R6,330,R_0603_1608Metric,JLCPCB SMT,C23138,"Series 330 ohm, ENC2_X to ENC2_X_F"
+C9,100pF,C_0603_1608Metric,JLCPCB SMT,C14858,Filter 100 pF on ENC2_X_F
+R7,330,R_0603_1608Metric,JLCPCB SMT,C23138,"Series 330 ohm, SAB_S2 to PA15_USART2_RX"
+C10,100pF,C_0603_1608Metric,JLCPCB SMT,C14858,Filter 100 pF on PA15_USART2_RX
+R8,330,R_0603_1608Metric,JLCPCB SMT,C23138,"Series 330 ohm, ESTOP_IN to PC10_ESTOP"
+C11,100pF,C_0603_1608Metric,JLCPCB SMT,C14858,Filter 100 pF on PC10_ESTOP
+R9,100,R_0603_1608Metric,JLCPCB SMT,C22775,"Series 100 ohm, USART2 TX to Sabertooth S1"
+R10,100,R_0603_1608Metric,JLCPCB SMT,C22775,"Series 100 ohm, USART1 TX to Jetson"
+R11,100,R_0603_1608Metric,JLCPCB SMT,C22775,"Series 100 ohm, Jetson TX to USART1 RX"
+R12,10k,R_0603_1608Metric,JLCPCB SMT,C25804,E-stop pull-up 10k to 3V3
+R13,100,R_0603_1608Metric,JLCPCB SMT,C22775,"Series 100 ohm, USART3 TX to LOG header"
+R14,100,R_0603_1608Metric,JLCPCB SMT,C22775,"Series 100 ohm, LOG header RX to USART3 RX"
+R15,1k,R_0603_1608Metric,JLCPCB SMT,C21190,"Power LED resistor, about 2.5 mA from +5V"
+D2,RED,LED_0603_1608Metric,JLCPCB SMT,C2286,"Power LED (red, KT-0603R): on when the +5V rail is up"
+JP1 shunt,jumper,2.54 mm shunt,hand,2.54 mm jumper cap,"Default on pins 1-2 (PC11, keeps SWO)"

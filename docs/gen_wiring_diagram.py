@@ -42,7 +42,7 @@ a('''<style>
 </style>''')
 a(f'<rect width="{W}" height="{H}" fill="#ffffff"/>')
 a('<text x="40" y="44" style="font-size:22px;font-weight:bold;fill:#222">myz-motor-controller: wiring</text>')
-a('<text x="40" y="68" class="sub" style="font-size:13px">Prototype on perfboard. Animated dashes show signal direction.</text>')
+a('<text x="40" y="68" class="sub" style="font-size:13px">WeAct module on the Motor IO Carrier v1.1 (hardware/carrier). Animated dashes show signal direction.</text>')
 
 
 def wire(d, color, cls="", extra=""):
@@ -70,6 +70,7 @@ text(60, 156, "40-pin header, 3.3 V logic", "sub")
 a('<rect x="40" y="380" width="260" height="270" rx="8" class="box"/>')
 text(60, 398, "ST-LINK/V2", "title")
 text(60, 416, "20-pin JTAG/SWD connector", "sub")
+text(60, 666, "3V3/SWDIO/SWCLK/GND: module SWD header; SWO, NRST: carrier J8", "sub")
 # Board
 a('<rect x="470" y="110" width="320" height="680" rx="10" class="board"/>')
 a('<text x="630" y="134" class="title" text-anchor="middle" style="fill:#fff">WeAct STM32G473CEU6</text>')
@@ -77,8 +78,8 @@ text(630, 150, "Mini Core Board, 170 MHz", "bsub", "middle")
 a('<rect x="595" y="340" width="70" height="70" rx="4" fill="#111" stroke="#666"/>')
 a('<text x="630" y="372" text-anchor="middle" style="font-size:11px;fill:#ddd;font-weight:bold">STM32</text>')
 a('<text x="630" y="387" text-anchor="middle" style="font-size:11px;fill:#ddd;font-weight:bold">G473</text>')
-text(630, 745, "USB-C not used", "bsub", "middle")
-text(630, 762, "(PA11/PA12 = encoder 2)", "bsub", "middle")
+text(630, 745, "USB-C free (PA11/PA12):", "bsub", "middle")
+text(630, 762, "power, DFU, USB CDC logs", "bsub", "middle")
 # Sabertooth
 a('<rect x="940" y="110" width="240" height="260" rx="8" class="box"/>')
 text(1060, 132, "Sabertooth 2x32", "title", "middle")
@@ -120,13 +121,13 @@ stl = [(440, "1 · VAPP"), (480, "7 · SWDIO"), (520, "9 · SWCLK"), (560, "13 �
        (600, "15 · NRST"), (630, "20 · GND")]
 for y, s in stl:
     text(290, y, s, "pin", "end")
-bl = [(170, "PB10 USART3_TX"), (210, "PB11 USART3_RX"), (250, "GND"), (440, "3V3"),
+bl = [(170, "PA9 USART1_TX"), (210, "PA10 USART1_RX"), (250, "GND"), (440, "3V3"),
       (480, "PA13 SWDIO"), (520, "PA14 SWCLK"), (560, "PB3 SWO"), (600, "NRST"), (630, "GND")]
 for y, s in bl:
     text(480, y, s, "bpin")
 br = [(180, "5V"), (220, "GND"), (270, "PA2 USART2_TX"), (310, "PA15 USART2_RX"),
-      (430, "PA9 TIM1_CH2"), (480, "PA8 TIM1_CH1"), (505, "PA10 TIM1_CH3"),
-      (620, "PA12 TIM4_CH2"), (670, "PA11 TIM4_CH1"), (695, "PB9 TIM4_CH4")]
+      (430, "PB7 TIM4_CH2"), (480, "PB6 TIM4_CH1"), (505, "PA8 TIM4_ETR"),
+      (620, "PB5 TIM3_CH2"), (670, "PB4 TIM3_CH1"), (695, "PC11 or PB3 (JP1)")]
 for y, s in br:
     text(780, y, s, "bpin", "end")
 for y, s in [(180, "5V"), (220, "0V"), (270, "S1"), (310, "S2")]:
@@ -169,8 +170,8 @@ for y in (430, 480, 505, 620, 670, 695):
     wire(f"M940,{y} H790", C["enc"], "flow fast")
 
 # Jetson UART
-wire("M470,170 H300", C["uart"], "flow")     # PB10 TX -> Jetson RXD
-wire("M300,210 H470", C["uart"], "flow")     # Jetson TXD -> PB11 RX
+wire("M470,170 H300", C["uart"], "flow")     # PA9 TX -> Jetson RXD
+wire("M300,210 H470", C["uart"], "flow")     # Jetson TXD -> PA10 RX
 wire("M300,250 H470", C["gnd"])
 
 # ST-LINK
@@ -208,7 +209,7 @@ for i, (col, cls, label) in enumerate(leg):
     wire(f"M{cx},{cy} H{cx + 34}", col, cls)
     text(cx + 42, cy, label, "sub")
 
-a('<text x="40" y="836" class="sub" style="font-size:12px">5 V encoder signals land on 5 V tolerant (FT) pins, no level shifter; encoders and MCU share the Sabertooth 5 V rail. '
+a('<text x="40" y="836" class="sub" style="font-size:12px">5 V inputs reach 5 V tolerant (FT) pins through 330 ohm + 100 pF, no level shifter; encoders and MCU share the 5 V rail (after diode D1). '
   'Sabertooth S1 accepts 3.3 V logic, S2 outputs 3.5 V max.</text>')
 a('</svg>')
 
