@@ -73,6 +73,29 @@ def module_symbol():
     return "\n".join(out)
 
 
+def lvc125_symbol():
+    left = [("1", "~{1OE}"), ("2", "1A"), ("4", "~{2OE}"), ("5", "2A"), ("10", "~{3OE}"), ("9", "3A"),
+            ("13", "~{4OE}"), ("12", "4A"), ("7", "GND")]
+    right = [("14", "VCC"), ("3", "1Y"), ("6", "2Y"), ("8", "3Y"), ("11", "4Y")]
+    top = (len(left) - 1) * 2.54 / 2
+    out = ['(symbol "Carrier:74LVC125A" (pin_names (offset 1.016)) (in_bom yes) (on_board yes)',
+           '  (property "Reference" "U" (at 0 %.2f 0) (effects (font (size 1.27 1.27))))' % (top + 3.81),
+           '  (property "Value" "74LVC125A" (at 0 %.2f 0) (effects (font (size 1.27 1.27))))' % (-top - 3.81),
+           '  (property "Footprint" "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))',
+           '  (property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74LVC125A.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))',
+           '  (symbol "74LVC125A_0_1"',
+           '    (rectangle (start -7.62 %.2f) (end 7.62 %.2f) (stroke (width 0.254) (type default)) (fill (type background)))' % (top + 2.54, -top - 2.54),
+           '  )', '  (symbol "74LVC125A_1_1"']
+    for lst, x, ang in ((left, -12.7, 0), (right, 12.7, 180)):
+        for k, (num, name) in enumerate(lst):
+            y = top - k * 2.54
+            kind = "power_in" if name in ("VCC", "GND") else ("output" if name.endswith("Y") else "input")
+            out.append('    (pin %s line (at %.2f %.2f %d) (length 5.08) (name "%s" (effects (font (size 1.27 1.27)))) '
+                       '(number "%s" (effects (font (size 1.27 1.27)))))' % (kind, x, y, ang, name, num))
+    out += ['  )', ')']
+    return "\n".join(out)
+
+
 # ---------------------------------------------------------------- placement on the sheet
 ROOT = uid()
 items, libs = [], {}
@@ -102,7 +125,8 @@ def label(net, x, y, pin_angle):
 
 
 def place(ref, lib_id, value, fp, pins_net, at, desc=""):
-    block = libs.get(lib_id) or (module_symbol() if lib_id.startswith("Carrier:") else lib_symbol(lib_id))
+    block = libs.get(lib_id) or (lvc125_symbol() if lib_id == "Carrier:74LVC125A" else
+                                 module_symbol() if lib_id.startswith("Carrier:") else lib_symbol(lib_id))
     libs[lib_id] = block
     pins = pins_of(block)
     x, y, rot = at
@@ -138,10 +162,11 @@ place(D.MODULE_REF, "Carrier:WeAct_G473_Mini", "WeAct STM32G473CEU6 Mini", "Carr
 
 # Other parts on a grid by group
 grid = {
-    "J": [(40.64, 53.34 + 25.4 * i) for i in range(9)],
-    "R": [(101.6 + 50.8 * (i % 2), 53.34 + 15.24 * (i // 2)) for i in range(16)],
+    "J": [(40.64, 53.34 + 25.4 * i) for i in range(9)] + [(340.36, 238.76)],
+    "R": [(101.6 + 50.8 * (i % 2), 53.34 + 15.24 * (i // 2)) for i in range(16)] +
+         [(203.2, 53.34 + 15.24 * k) for k in range(4)],
     "C": [(101.6 + 50.8 * (i % 2), 177.8 + 15.24 * (i // 2)) for i in range(12)],
-    "D": [(330.2, 101.6), (330.2, 127.0)], "H": [(320.04 + 12.7 * i, 205.74) for i in range(4)],
+    "D": [(330.2, 101.6), (330.2, 127.0)], "U": [(345.44, 165.1)], "H": [(320.04 + 12.7 * i, 205.74) for i in range(4)],
 }
 used = {k: 0 for k in grid}
 for p in D.PARTS:
@@ -151,14 +176,15 @@ for p in D.PARTS:
     rot = 90 if key in "RCD" else 0
     place(p["ref"], p["sym"], p["value"], p["fp"], p["pins"], (gx, gy, rot), p["desc"])
 
-text("Motor IO Carrier v1.1 for WeAct STM32G473CEU6 Mini Core Board", 30.48, 22.86, 3)
+text("RC receiver (J10, 4 ch, S + -): U2 74LVC125A (3.3 V, 5 V tolerant inputs) to PA3 TIM2_CH4 / LPUART1_RX (PWM, PPM, SBUS, iBUS), PA1 TIM2_CH2, PA0 TIM2_CH1, PB2 TIM5_CH1. RC overrides the Jetson in firmware.", 30.48, 43.18, 1.5)
+text("Motor IO Carrier v1.2 for WeAct STM32G473CEU6 Mini Core Board", 30.48, 22.86, 3)
 text("Encoder 1 = TIM4 (PB6 CH1, PB7 CH2, PA8 ETR index). Encoder 2 = TIM3 (PB4 CH1, PB5 CH2), index via JP1: 1-2 PC11 EXTI (keeps SWO), 2-3 PB3 TIM3_ETR.", 30.48, 27.94, 1.5)
 text("Sabertooth = USART2 (PA2 TX to S1, PA15 RX from S2). Jetson = USART1 (PA9 TX, PA10 RX). LOG = USART3 (PB10 TX, PB11 RX), 3.3 V only, for logs when SWO is off. AUX PB13/PB14 3.3 V only.", 30.48, 31.75, 1.5)
 text("All 5 V inputs land on FT pins through 330 ohm + 100 pF. D1 keeps USB power from the module off the Sabertooth 5 V output.", 30.48, 35.56, 1.5)
 text("Firmware: disable UCPD dead-battery pull-downs on PB4/PB6 at boot. Check module solder bridges SB3, SB5, SB6, SB7 are open.", 30.48, 39.37, 1.5)
 
 sch = ["(kicad_sch (version 20230121) (generator eeschema)", f"  (uuid {ROOT})", '  (paper "A3")',
-       '  (title_block (title "Motor IO Carrier") (rev "1.1") (comment 1 "Carrier for WeAct STM32G473CEU6 Mini Core Board"))',
+       '  (title_block (title "Motor IO Carrier") (rev "1.2") (comment 1 "Carrier for WeAct STM32G473CEU6 Mini Core Board"))',
        "  (lib_symbols"] + ["    " + b.replace("\n", "\n    ") for b in libs.values()] + ["  )"] + items + \
       ['  (sheet_instances (path "/" (page "1")))', ")"]
 open("carrier.kicad_sch", "w").write("\n".join(sch) + "\n")

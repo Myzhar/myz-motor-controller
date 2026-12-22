@@ -52,7 +52,10 @@ for i in range(72, 79):
                 af[pins[0]] = {c for c in cells[2:] if c}
 NEED = {"PB6": "TIM4_CH1", "PB7": "TIM4_CH2", "PA8": "TIM4_ETR", "PB4": "TIM3_CH1", "PB5": "TIM3_CH2",
         "PB3": "TIM3_ETR", "PA2": "USART2_TX", "PA15": "USART2_RX", "PA9": "USART1_TX", "PA10": "USART1_RX",
-        "PB10": "USART3_TX", "PB11": "USART3_RX"}
+        "PB10": "USART3_TX", "PB11": "USART3_RX",
+        "PA3": "TIM2_CH4", "PA1": "TIM2_CH2", "PA0": "TIM2_CH1", "PB2": "TIM5_CH1"}
+if "LPUART1_RX" not in af.get("PA3", set()):
+    fails.append("PA3 has no LPUART1_RX (SBUS/iBUS on RC1)")
 for pin, fn in NEED.items():
     if fn not in af.get(pin, set()):
         fails.append(f"{pin} has no {fn}")

@@ -7,8 +7,8 @@ outline: top view, USB-C on the left, pads numbered left to right.
 5 V tolerance (FT) and alternate functions checked against ST DS12288 tables 12 and 13.
 """
 
-BOARD_W, BOARD_H = 70.0, 50.0
-HOLES = [(4, 4), (66, 4), (4, 46), (66, 46)]
+BOARD_W, BOARD_H = 68.0, 50.0
+HOLES = [(4, 4), (64, 4), (4, 46), (64, 46)]
 
 # Module placement: top-left corner of the WeAct board on the carrier (mm)
 MOD_X, MOD_Y = 8.0, 11.0
@@ -41,6 +41,10 @@ MODULE_NETS = {
     "PB10": "PB10_LOG_TX", "PB11": "PB11_LOG_RX",
     # AUX header
     "PB13": "PB13_AUX", "PB14": "PB14_AUX", "PC4": "PC4_AUX", "PB9": "PB9_AUX",
+    # RC receiver inputs (3.3 V side of the 74LVC125A buffer)
+    #   RC1 PA3: TIM2_CH4 (PWM/PPM) or LPUART1_RX (SBUS/iBUS); RC2 PA1: TIM2_CH2;
+    #   RC3 PA0: TIM2_CH1; RC4 PB2: TIM5_CH1 (or TIM20_CH1)
+    "PA3": "PA3_RC1", "PA1": "PA1_RC2", "PA0": "PA0_RC3", "PB2": "PB2_RC4",
     # Debug
     "NRST": "NRST",
 }
@@ -69,6 +73,8 @@ FP = {
     "H3": "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical",
     "H6": "Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical",
     "HOLE": "MountingHole:MountingHole_3.2mm_M3",
+    "RC": "Carrier:RC_Header_3x04_P2.54mm",
+    "SOIC14": "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
 }
 
 # Each part: ref, symbol, value, footprint, {pin: net}, (x, y, rot), smd(assembled), description
@@ -101,20 +107,20 @@ part("J7", "Connector_Generic:Conn_01x06", "AUX", FP["H6"],
      (39.0, 5.5, 90), False, "AUX: 3V3 GND PB13 PB14 (3.3 V only), PC4, PB9 (5 V tolerant)", "2.54 mm 1x6 header")
 part("J9", "Connector_Generic:Conn_01x03", "LOG", FP["H3"],
      {"1": "LOG_TX", "2": "LOG_RX", "3": "GND"},
-     (64.0, 34.0, 0), False, "LOG UART (USART3, 3.3 V only): TX out, RX in, GND; use when SWO is disabled", "2.54 mm 1x3 header")
+     (53.5, 46.5, 90), False, "LOG UART (USART3, 3.3 V only): TX out, RX in, GND; use when SWO is disabled", "2.54 mm 1x3 header")
 part("J8", "Connector_Generic:Conn_01x03", "DEBUG", FP["H3"],
      {"1": "PB3_SWO", "2": "NRST", "3": "GND"},
-     (57.0, 34.0, 0), False, "ST-LINK extras: SWO, NRST, GND (SWDIO/SWCLK on the module header)", "2.54 mm 1x3 header")
+     (48.6, 34.0, 90), False, "ST-LINK extras: SWO, NRST, GND (SWDIO/SWCLK on the module header)", "2.54 mm 1x3 header")
 part("JP1", "Connector_Generic:Conn_01x03", "ENC2_IDX", FP["H3"],
      {"1": "PC11_ENC2_X", "2": "ENC2_X_F", "3": "PB3_SWO"},
-     (52.0, 34.0, 0), False, "Encoder 2 index mode: 1-2 SWO = index on PC11 (EXTI), SWO available; 2-3 IDX2 = index on PB3 (TIM3_ETR hardware), no SWO", "2.54 mm 1x3 header + shunt")
+     (3.0, 33.5, 0), False, "Encoder 2 index mode: 1-2 SWO = index on PC11 (EXTI), SWO available; 2-3 IDX2 = index on PB3 (TIM3_ETR hardware), no SWO", "2.54 mm 1x3 header + shunt")
 
 # --- Power ----------------------------------------------------------------------------
 part("D1", "Device:D_Schottky", "B5819W", FP["D"], {"1": "+5V", "2": "SAB_5V"},
-     (4.5, 22.0, 90), True, "Schottky: Sabertooth 5V to +5V, blocks USB backfeed", "B5819W")
-part("C1", "Device:C", "10uF", FP["C0805"], {"1": "+5V", "2": "GND"}, (4.5, 28.0, 90), True,
+     (4.5, 21.5, 90), True, "Schottky: Sabertooth 5V to +5V, blocks USB backfeed", "B5819W")
+part("C1", "Device:C", "10uF", FP["C0805"], {"1": "+5V", "2": "GND"}, (4.5, 26.0, 90), True,
      "Bulk +5V, 25 V X5R", "10uF 25V 0805")
-part("C2", "Device:C", "100nF", FP["C"], {"1": "+5V", "2": "GND"}, (4.5, 33.0, 90), True, "Decoupling +5V")
+part("C2", "Device:C", "100nF", FP["C"], {"1": "+5V", "2": "GND"}, (4.5, 30.0, 90), True, "Decoupling +5V")
 part("C3", "Device:C", "100nF", FP["C"], {"1": "+3V3", "2": "GND"}, (39.0, 9.6, 0), True, "Decoupling +3V3 (AUX)")
 
 # --- 5 V inputs: series resistor + filter cap at the MCU side ---------------------------
@@ -139,16 +145,38 @@ part("R11", "Device:R", "100", FP["R"], {"1": "JET_RX", "2": "PA10_USART1_RX"}, 
      "Series 100 ohm, Jetson TX to USART1 RX")
 part("R12", "Device:R", "10k", FP["R"], {"1": "+3V3", "2": "PC10_ESTOP"}, (30.0, 29.5, 90), True,
      "E-stop pull-up 10k to 3V3")
-part("R13", "Device:R", "100", FP["R"], {"1": "PB10_LOG_TX", "2": "LOG_TX"}, (57.6, 43.0, 0), True,
+part("R13", "Device:R", "100", FP["R"], {"1": "PB10_LOG_TX", "2": "LOG_TX"}, (54.8, 42.6, 0), True,
      "Series 100 ohm, USART3 TX to LOG header")
-part("R14", "Device:R", "100", FP["R"], {"1": "LOG_RX", "2": "PB11_LOG_RX"}, (60.8, 43.0, 0), True,
+part("R14", "Device:R", "100", FP["R"], {"1": "LOG_RX", "2": "PB11_LOG_RX"}, (57.8, 42.6, 0), True,
      "Series 100 ohm, LOG header RX to USART3 RX")
 
 # --- Power indicator ------------------------------------------------------------------
-part("R15", "Device:R", "1k", FP["R"], {"1": "+5V", "2": "PWR_LED_A"}, (67.6, 13.5, 90), True,
+part("R15", "Device:R", "1k", FP["R"], {"1": "+5V", "2": "PWR_LED_A"}, (65.0, 13.5, 90), True,
      "Power LED resistor, about 2.5 mA from +5V")
-part("D2", "Device:LED", "RED", FP["LED"], {"1": "GND", "2": "PWR_LED_A"}, (67.6, 10.5, 90), True,
+part("D2", "Device:LED", "RED", FP["LED"], {"1": "GND", "2": "PWR_LED_A"}, (65.0, 10.5, 90), True,
      "Power LED (red, KT-0603R): on when the +5V rail is up", "KT-0603R")
+
+# --- RC receiver input (v1.2) ------------------------------------------------------------
+# Four servo-style channels (S + -, Futaba/JR order) from a standard PWM receiver, e.g. the
+# Eachine TX6 receiver (4 to 14 V supply). The receiver is powered from +5V. Its signals
+# (3.3 V or 5 V) go through a 74LVC125A (3.3 V supply, 5 V tolerant inputs) to TIM2/TIM5
+# capture pins; 100k pull-downs keep the inputs quiet when the receiver is unplugged.
+RC_PINS = {}
+for c in range(4):
+    RC_PINS[str(3 * c + 1)] = f"RC{c + 1}_IN"
+    RC_PINS[str(3 * c + 2)] = "+5V"
+    RC_PINS[str(3 * c + 3)] = "GND"
+part("J10", "Connector_Generic:Conn_01x12", "RC_IN", FP["RC"], RC_PINS, (48.6, 21.6, 0), False,
+     "RC receiver, 4 channels, each S + - (pin 3n+1 signal, 3n+2 +5V, 3n+3 GND)", "Samtec TSW-104-07-G-T 3x4")
+for c in range(4):
+    part(f"R{16 + c}", "Device:R", "100k", FP["R"], {"1": f"RC{c + 1}_IN", "2": "GND"},
+         (57.0, 21.6 + 2.54 * c, 0), True, f"Pull-down 100k on RC channel {c + 1}")
+part("U2", "Carrier:74LVC125A", "74LVC125A", FP["SOIC14"],
+     {"1": "GND", "2": "RC1_IN", "3": "PA3_RC1", "4": "GND", "5": "RC2_IN", "6": "PA1_RC2", "7": "GND",
+      "8": "PA0_RC3", "9": "RC3_IN", "10": "GND", "11": "PB2_RC4", "12": "RC4_IN", "13": "GND", "14": "+3V3"},
+     (62.6, 25.4, 0), True, "Quad buffer, 3.3 V supply, 5 V tolerant inputs: RC signals to 3.3 V", "74LVC125AD,118")
+part("C12", "Device:C", "100nF", FP["C"], {"1": "+3V3", "2": "GND"}, (65.2, 19.0, 0), True,
+     "Decoupling U2")
 
 # --- Mounting holes (non-plated, not connected) -------------------------------------------
 for i, (x, y) in enumerate(HOLES):

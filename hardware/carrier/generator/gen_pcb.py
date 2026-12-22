@@ -137,9 +137,39 @@ mod.Reference().SetVisible(False)
 mod.Value().SetVisible(False)
 
 # ------------------------------------------------------------------ library footprints
+def rc_header(name):
+    """3 x 4 servo header: 4 channel rows (y) of S, +, - (x), pad number 3*row + col + 1."""
+    f = pcbnew.FOOTPRINT(board)
+    f.SetAttributes(pcbnew.FP_THROUGH_HOLE)
+    for r in range(4):
+        for c in range(3):
+            p = pcbnew.PAD(f)
+            num = 3 * r + c + 1
+            p.SetNumber(str(num))
+            p.SetAttribute(pcbnew.PAD_ATTRIB_PTH)
+            p.SetShape(pcbnew.PAD_SHAPE_RECT if num == 1 else pcbnew.PAD_SHAPE_CIRCLE)
+            p.SetSize(pcbnew.VECTOR2I(mm(1.7), mm(1.7)))
+            p.SetDrillSize(pcbnew.VECTOR2I(mm(1.0), mm(1.0)))
+            p.SetLayerSet(p.PTHMask())
+            p.SetPos0(Vrel(2.54 * c, 2.54 * r))
+            p.SetPosition(Vrel(2.54 * c, 2.54 * r))
+            f.Add(p)
+    for layer, m, w in ((pcbnew.F_SilkS, 1.33, 0.12), (pcbnew.F_Fab, 1.27, 0.1), (pcbnew.F_CrtYd, 1.8, 0.05)):
+        x1, y1, x2, y2 = -m, -m, 5.08 + m, 7.62 + m
+        for a, b, c2, d in ((x1, y1, x2, y1), (x2, y1, x2, y2), (x2, y2, x1, y2), (x1, y2, x1, y1)):
+            g = pcbnew.FP_SHAPE(f)
+            g.SetShape(pcbnew.SHAPE_T_SEGMENT)
+            g.SetLayer(layer)
+            g.SetWidth(mm(w))
+            g.SetStart0(Vrel(a, b)); g.SetEnd0(Vrel(c2, d))
+            f.Add(g)
+            g.SetDrawCoord()
+    return f
+
+
 for prt in D.PARTS:
     lib, name = prt["fp"].split(":")
-    fp = pcbnew.FootprintLoad(f"{FPLIB}/{lib}.pretty", name)
+    fp = rc_header(name) if lib == "Carrier" else pcbnew.FootprintLoad(f"{FPLIB}/{lib}.pretty", name)
     fp.SetFPID(pcbnew.LIB_ID(lib, name))
     fp.SetReference(prt["ref"])
     fp.SetValue(prt["value"])
@@ -163,18 +193,27 @@ for prt in D.PARTS:
         elif r in ("R9", "R10", "R11", "R12"):
             lx, ly, la = x, 31.3, 0
         elif r in ("D2", "R15"):
-            lx, ly, la = 66.1, y, 90
+            lx, ly, la = 63.5, y, 90
         elif r in ("D1", "C1", "C2"):
             lx, ly, la = 6.4, y, 90
         elif r == "C3":
             lx, ly, la = 41.6, y, 0
+        elif r in ("R16", "R17", "R18", "R19"):
+            lx, ly, la = None, None, 0        # one shared label "R16-R19" below the column
+        elif r == "U2":
+            lx, ly, la = 62.6, 30.9, 0
+        elif r == "C12":
+            lx, ly, la = 62.4, 19.0, 0
         else:                                 # R13, R14
-            lx, ly, la = x, 41.7, 0
+            lx, ly, la = x, 41.3, 0
         ref.SetTextSize(pcbnew.VECTOR2I(mm(0.8), mm(0.8)))
         ref.SetTextThickness(mm(0.16))
-        ref.SetPosition(V(lx, ly))
-        ref.SetTextAngle(pcbnew.EDA_ANGLE(la - rot, pcbnew.DEGREES_T))  # angle is relative to the footprint
-        ref.SetVisible(True)
+        if lx is None:
+            ref.SetVisible(False)
+        else:
+            ref.SetPosition(V(lx, ly))
+            ref.SetTextAngle(pcbnew.EDA_ANGLE(la - rot, pcbnew.DEGREES_T))  # angle is relative to the footprint
+            ref.SetVisible(True)
     elif prt["ref"].startswith("H"):
         ref.SetVisible(False)
     else:
@@ -192,41 +231,50 @@ for txt, x, y in (("B", 12.0, 42.5), ("5V", 14.5, 42.5), ("A", 17.0, 42.5), ("X"
 for txt, i in (("3V3", 0), ("G", 1), ("B13", 2), ("B14", 3), ("C4", 4), ("B9", 5)):
     silk_text(txt, 39.0 + 2.54 * i, 7.7, 0.8, width=0.62)
 for txt, i in (("SWO", 0), ("RST", 1), ("G", 2)):
-    silk_text(txt, 58.6, 34.0 + 2.54 * i, 0.8, just="left")
+    silk_text(txt, 48.6 + 2.54 * i, 35.95, 0.8, width=0.6)
 for txt, i in (("TX", 0), ("RX", 1), ("G", 2)):
-    silk_text(txt, 66.0, 34.0 + 2.54 * i, 0.8, just="left")
-silk_text("LOG", 64.0, 31.0, 0.9, bold=True)
-silk_text("PWR", 67.6, 8.3, 0.8, bold=True)
-silk_text("SWO", 50.4, 34.0, 0.8, just="right")
-silk_text("IDX2", 50.4, 39.08, 0.8, just="right")
-silk_text("JP1", 52.0, 31.0, 0.9, bold=True)
+    silk_text(txt, 53.5 + 2.54 * i, 44.55, 0.8)
+silk_text("LOG", 56.04, 48.6, 0.9, bold=True)
+silk_text("PWR", 65.0, 8.3, 0.8, bold=True)
+silk_text("SWO", 4.6, 33.5, 0.8, just="left")
+silk_text("IDX2", 4.6, 38.58, 0.8, just="left")
+silk_text("JP1", 3.0, 31.35, 0.9, bold=True)
+silk_text("1-2 SWO", 1.0, 40.9, 0.8, just="left")
+silk_text("2-3 IDX2", 1.0, 42.1, 0.8, just="left")
+silk_text("R16-R19", 57.9, 31.0, 0.8)
 silk_text("ENC1", 17.0, 40.6, 1.0, bold=True)
 silk_text("ENC2", 33.0, 40.6, 1.0, bold=True)
 silk_text("E-STOP", 47.3, 40.95, 1.0, bold=True)
 silk_text("SABERTOOTH", 16.25, 1.6, 1.0, bold=True)
 silk_text("JETSON", 30.0, 1.6, 1.0, bold=True)
 silk_text("AUX", 45.35, 1.9, 1.0, bold=True)
-silk_text("DEBUG", 57.0, 31.0, 0.9, bold=True)
+silk_text("DEBUG", 51.14, 31.85, 0.9, bold=True)
 silk_text("USB-C", 6.6, 15.5, 0.8, rot=90)
-silk_text("SWD", 46.2, 27.0, 0.8, rot=90)
-silk_text("Motor IO Carrier", 57.5, 14.0, 1.2, bold=True)
-silk_text("v1.1  WeAct G473", 57.5, 16.2, 0.9)
-silk_text("JP1: 1-2 SWO | 2-3 IDX2", 57.5, 18.2, 0.8)
+silk_text("SWD", 45.6, 33.0, 0.8, rot=90)
+silk_text("Motor IO Carrier", 53.4, 14.0, 1.2, bold=True)
+silk_text("v1.2  WeAct G473", 53.4, 16.2, 0.9)
+# RC receiver input
+silk_text("RC IN", 51.14, 17.95, 0.9, bold=True)
+for txt, i in (("S", 0), ("+", 1), ("-", 2)):
+    silk_text(txt, 48.6 + 2.54 * i, 19.35, 0.8)
+for i in range(4):
+    silk_text(str(i + 1), 46.55, 21.6 + 2.54 * i, 0.8)
 
 # MyzharBot logo (front silk), polygons from logo_polys.json (made by make_logo.py)
 import json
-LOGO_C = (57.5, 24.3)
+LOGO_C = (61.3, 36.2)
+LS = 0.7  # logo scale
 logo = json.load(open("logo_polys.json"))
 n_logo = 0
 for pg in logo["polys"]:
     ps = pcbnew.SHAPE_POLY_SET()
     ps.NewOutline()
     for x, y in pg["outline"]:
-        v = V(LOGO_C[0] + x, LOGO_C[1] + y); ps.Append(v.x, v.y)
+        v = V(LOGO_C[0] + LS * x, LOGO_C[1] + LS * y); ps.Append(v.x, v.y)
     for h in pg["holes"]:
         hi = ps.NewHole(0)
         for x, y in h:
-            v = V(LOGO_C[0] + x, LOGO_C[1] + y); ps.Append(v.x, v.y, 0, hi)
+            v = V(LOGO_C[0] + LS * x, LOGO_C[1] + LS * y); ps.Append(v.x, v.y, 0, hi)
     ps.Fracture(pcbnew.SHAPE_POLY_SET.PM_FAST)
     for oi in range(ps.OutlineCount()):
         one = pcbnew.SHAPE_POLY_SET()
@@ -239,14 +287,15 @@ for pg in logo["polys"]:
         sh.SetLayer(pcbnew.F_SilkS)
         board.Add(sh)
         n_logo += 1
-print("logo polygons", n_logo, "size", round(logo["w"], 2), "x", logo["h"], "mm")
+print("logo polygons", n_logo, "size", round(LS * logo["w"], 2), "x", round(LS * logo["h"], 2), "mm")
 
 # back side: full legends for soldering
 for txt, x, y in (("ENC1: B 5V A X G", 17.0, 42.0), ("ENC2: B 5V A X G", 33.0, 42.0), ("E-STOP: IN G", 47.3, 42.0),
                   ("SABERTOOTH: 5V 0V S1 S2", 14.6, 10.2), ("JETSON: G TX RX", 31.0, 10.2),
-                  ("AUX: 3V3 G B13 B14 C4 B9", 45.35, 8.5), ("DEBUG: SWO RST G", 59.5, 41.8),
-                  ("LOG: TX RX G", 60.5, 43.6),
-                  ("Motor IO Carrier v1.1", 56.5, 24.0)):
+                  ("AUX: 3V3 G B13 B14 C4 B9", 45.35, 8.5), ("DEBUG: SWO RST G", 51.14, 35.95),
+                  ("LOG: TX RX G", 56.04, 44.55),
+                  ("RC: S + -", 51.14, 19.35),
+                  ("Motor IO Carrier v1.2", 58.5, 31.9)):
     silk_text(txt, x, y, 0.8, layer=pcbnew.B_SilkS)
 
 # back side: pin map table inside the module footprint (free on the rear).
@@ -254,12 +303,14 @@ for txt, x, y in (("ENC1: B 5V A X G", 17.0, 42.0), ("ENC2: B 5V A X G", 33.0, 4
 PINMAP = [
     [("PB6", "ENC1 A  TIM4 CH1"), ("PB7", "ENC1 B  TIM4 CH2"), ("PA8", "ENC1 X  TIM4 ETR"),
      ("PB4", "ENC2 A  TIM3 CH1"), ("PB5", "ENC2 B  TIM3 CH2"), ("PC11", "ENC2 X  JP1 SWO"),
-     ("PB3", "SWO / ENC2 X"), ("PC10", "E-STOP  pull-up"), ("PC4", "AUX  5V tol")],
+     ("PB3", "SWO / ENC2 X"), ("PC10", "E-STOP  pull-up"), ("PC4", "AUX  5V tol"),
+     ("PA3", "RC1  TIM2 CH4"), ("PA1", "RC2  TIM2 CH2")],
     [("PA2", "SABER S1  U2 TX"), ("PA15", "SABER S2  U2 RX"), ("PA9", "JETSON TX  U1"),
      ("PA10", "JETSON RX  U1"), ("PB10", "LOG TX  U3"), ("PB11", "LOG RX  U3"),
-     ("PB13", "AUX  3V3 only"), ("PB14", "AUX  3V3 only"), ("PB9", "AUX  5V tol")],
+     ("PB13", "AUX  3V3 only"), ("PB14", "AUX  3V3 only"), ("PB9", "AUX  5V tol"),
+     ("PA0", "RC3  TIM2 CH1"), ("PB2", "RC4  TIM5 CH1")],
 ]
-TB_X0, TB_Y0, TB_DY, COL_W, FN_DX = 27.6, 19.0, 1.6, 14.2, 4.0
+TB_X0, TB_Y0, TB_DY, COL_W, FN_DX = 25.6, 18.7, 1.45, 14.2, 4.0
 bw = lambda xb: D.BOARD_W - xb
 silk_text("PIN MAP  MCU pin : function", bw(TB_X0 + COL_W), 17.25, 0.8, layer=pcbnew.B_SilkS, bold=True)
 for ci, col in enumerate(PINMAP):

@@ -74,7 +74,7 @@ print("tracks", ntracks, "vias", nvias)
 for fp in board.GetFootprints():
     for p in fp.Pads():
         # module GND pad squeezed between tracks, and the J8/J9 GND pins hemmed in by the LOG routing
-        if (fp.GetReference(), p.GetNumber()) in {("U1", "A2"), ("U1", "B2"), ("U1", "C2"), ("U1", "D2"), ("J8", "3"), ("J9", "3")}:
+        if (fp.GetReference(), p.GetNumber()) in {("U1", "A2"), ("U1", "B2"), ("U1", "C2"), ("U1", "D2"), ("J8", "3"), ("J9", "3"), ("J10", "3"), ("J10", "6"), ("J10", "9"), ("J10", "12")}:
             p.SetZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
 
 # 4. GND pours on both layers

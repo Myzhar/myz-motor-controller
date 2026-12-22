@@ -37,4 +37,11 @@ R13,100,R_0603_1608Metric,JLCPCB SMT,C22775,"Series 100 ohm, USART3 TX to LOG he
 R14,100,R_0603_1608Metric,JLCPCB SMT,C22775,"Series 100 ohm, LOG header RX to USART3 RX"
 R15,1k,R_0603_1608Metric,JLCPCB SMT,C21190,"Power LED resistor, about 2.5 mA from +5V"
 D2,RED,LED_0603_1608Metric,JLCPCB SMT,C2286,"Power LED (red, KT-0603R): on when the +5V rail is up"
+J10,RC_IN,RC_Header_3x04_P2.54mm,hand-solder,Samtec TSW-104-07-G-T 3x4,"RC receiver, 4 channels, each S + - (pin 3n+1 signal, 3n+2 +5V, 3n+3 GND)"
+R16,100k,R_0603_1608Metric,JLCPCB SMT,C25803,Pull-down 100k on RC channel 1
+R17,100k,R_0603_1608Metric,JLCPCB SMT,C25803,Pull-down 100k on RC channel 2
+R18,100k,R_0603_1608Metric,JLCPCB SMT,C25803,Pull-down 100k on RC channel 3
+R19,100k,R_0603_1608Metric,JLCPCB SMT,C25803,Pull-down 100k on RC channel 4
+U2,74LVC125A,SOIC-14_3.9x8.7mm_P1.27mm,JLCPCB SMT,C6057,"Quad buffer, 3.3 V supply, 5 V tolerant inputs: RC signals to 3.3 V"
+C12,100nF,C_0603_1608Metric,JLCPCB SMT,C14663,Decoupling U2
 JP1 shunt,jumper,2.54 mm shunt,hand,2.54 mm jumper cap,"Default on pins 1-2 (PC11, keeps SWO)"
