@@ -2,7 +2,7 @@
 
 Carrier board for the **WeAct STM32G473CEU6 Mini Core Board**: 2x AMT102-V encoders, Sabertooth 2x32 (Packet Serial), Jetson UART, RC receiver input (4 channels, overrides the Jetson), E-stop, AUX, ST-LINK extras.
 
-- Board: 80 x 50 mm, 2 layers, 1.6 mm, 4x M3 NPTH holes (72 x 42 mm pattern, 4 mm from the edges)
+- Board: 68 x 50 mm, 2 layers, 1.6 mm, 4x M3 NPTH holes (60 x 42 mm pattern, 4 mm from the edges)
 - SMD parts: assembled by JLCPCB, top side only (all basic parts except U2 74LVC125A, one extended part)
 - Connectors and module sockets: through-hole, hand-soldered
 
@@ -100,7 +100,7 @@ SWDIO (PA13) and SWCLK (PA14) are not on the module's 2x12 rows: they are only o
 1. Upload `carrier_gerbers_jlcpcb.zip`: 2 layers, 1.6 mm, any colour, HASL lead-free.
 2. Enable PCB Assembly, **Economic**, top side.
 3. Upload `carrier_bom_jlcpcb.csv` and `carrier_cpl_jlcpcb.csv` (or the `_all` files to have the through-hole parts soldered too). U2 (74LVC125A, C6057) is an extended part: JLCPCB adds a small one-time fee for it.
-4. In the placement preview, check **U2 pin 1** (bottom-left corner of the chip, toward the LOG header), **D1 polarity** (cathode bar toward C1, the +5V side) and **D2 polarity** (power LED: anode "+" toward the PWR label, cathode toward R15). Rotate in the viewer if needed.
+4. In the placement preview, check **U2 pin 1** (top-left corner of the chip, next to R16), **D1 polarity** (cathode bar toward C1, the +5V side) and **D2 polarity** (power LED: anode "+" toward the PWR label, cathode toward R15). Rotate in the viewer if needed.
 5. Accept JLCPCB adding edge rails / tooling holes if they ask.
 
 ## Hand-soldered parts
@@ -142,7 +142,7 @@ Also:
 ## Changes in v1.2
 
 - RC receiver input J10 (3x4 servo header, 4 channels S + -), buffered by U2 74LVC125A (C6057) to PA3, PA1, PA0, PB2 (TIM2 and TIM5 capture, LPUART1_RX on channel 1), 100k pull-downs R16 to R19 (C25803), decoupling C12
-- Board widened from 70 x 50 to 80 x 50 mm for the RC section; M3 holes now on a 72 x 42 mm pattern
+- Right side reorganized to fit the RC section and make the board smaller: 68 x 50 mm (was 70 x 50), M3 holes on a 60 x 42 mm pattern. JP1 moved to the left edge below C2 (settings 1-2 SWO, 2-3 IDX2 printed under it), J8 DEBUG rotated below the RC header, J9 LOG rotated next to E-STOP, RC header where the logo was, logo 30% smaller in the bottom-right corner
 - Back pin map table extended with the RC pins
 - README pin map fixed: encoder A is on connector pin 3, B on pin 1, X on pin 4
 
