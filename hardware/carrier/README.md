@@ -99,8 +99,8 @@ SWDIO (PA13) and SWCLK (PA14) are not on the module's 2x12 rows: they are only o
 
 1. Upload `carrier_gerbers_jlcpcb.zip`: 2 layers, 1.6 mm, any colour, HASL lead-free.
 2. Enable PCB Assembly, **Economic**, top side.
-3. Upload `carrier_bom_jlcpcb.csv` and `carrier_cpl_jlcpcb.csv` (or the `_all` files to have the through-hole parts soldered too). U2 (74LVC125A, C6057) is an extended part: JLCPCB adds a small one-time fee for it.
-4. In the placement preview, check **U2 pin 1** (top-left corner of the chip, next to R16), **D1 polarity** (cathode bar toward C1, the +5V side) and **D2 polarity** (power LED: anode "+" toward the PWR label, cathode toward R15). Rotate in the viewer if needed.
+3. Upload `carrier_bom_jlcpcb.csv` and `carrier_cpl_jlcpcb.csv` (or the `_all` files to have the through-hole parts soldered too). U2 (74LVC125A, C6057) is an extended part: JLCPCB adds a small one-time fee for it. With the `_all` files, tick the J8/J9/JP1 and U1A/U1B lines in the BOM step: JLCPCB leaves multi-designator lines unselected until you confirm them.
+4. In the placement preview, check **U2 pin 1** (top-left corner of the chip, next to R16), **D1 polarity** (cathode bar toward C1, the +5V side) and **D2 polarity** (power LED: anode "+" toward the PWR label, cathode toward R15). The placement files already carry +270 deg for U2 (JLCPCB's SOIC model lies along X with pin 1 bottom left, KiCad's along Y with pin 1 top left), so no manual rotation should be needed.
 5. Accept JLCPCB adding edge rails / tooling holes if they ask.
 
 ## Hand-soldered parts

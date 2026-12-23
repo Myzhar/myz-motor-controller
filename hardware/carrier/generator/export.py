@@ -47,8 +47,12 @@ with open(f"{out}/carrier_cpl_jlcpcb.csv", "w", newline="") as f:
     w.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])
     for r in rows:
         if r["Ref"] in smd:
+            rot = float(r["Rot"])
+            if r["Package"].startswith("SOIC"):
+                # JLCPCB SOIC model at 0 deg lies along X with pin 1 bottom left; KiCad along Y, pin 1 top left
+                rot = (rot + 270) % 360
             w.writerow([r["Ref"], f'{float(r["PosX"]):.4f}mm', f'{float(r["PosY"]):.4f}mm', "Top",
-                        f'{float(r["Rot"]):.1f}'])
+                        f'{rot:.1f}'])
 placed = {r["Ref"] for r in rows}
 assert placed >= set(smd), f"missing in pos: {set(smd) - placed}"
 
