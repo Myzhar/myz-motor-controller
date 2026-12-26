@@ -12,7 +12,7 @@ PINMAP = {
  "PA10": ("SAB_S2",   "Sabertooth S2 (MCU RX)",   "USART1_RX",  True),
  "PA2":  ("JET_TX",   "Jetson UART TX (bootloader)", "USART2_TX", False),
  "PA3":  ("JET_RX",   "Jetson UART RX (bootloader)", "USART2_RX", False),
- "PB8":  ("BOOT0",    "BOOT0, Jetson GPIO + 10k pull-down", None,  False),
+ "PB8":  ("BOOT0",    "BOOT0, BOOT button to 3.3 V via 330R, 10k pull-down", None,  False),
  "PB10": ("LOG_TX",   "LOG UART TX",              "USART3_TX",  False),
  "PB11": ("LOG_RX",   "LOG UART RX",              "USART3_RX",  False),
  "PC0":  ("RC1",      "RC ch 1 (also SBUS/iBUS)", "TIM1_CH1",   True),
@@ -57,5 +57,5 @@ PINMAP = {
  "PB3":  ("SWO",      "Debug SWO",                "SYS_JTDO-SWO",   False),
  "PF0":  ("OSC_IN",   "8 MHz crystal",            "RCC_OSC_IN",  False),
  "PF1":  ("OSC_OUT",  "8 MHz crystal",            "RCC_OSC_OUT", False),
- "PG10": ("NRST",     "Reset, button + Jetson GPIO + debug", None, False),
+ "PG10": ("NRST",     "Reset, RESET button to GND, 100 nF, debug header", None, False),
 }

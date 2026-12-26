@@ -24,7 +24,8 @@ flowchart LR
   RC[RC receiver 4 ch<br/>TIM1 capture] --> MCU
   ESTOP[E-stop] --> MCU
   MCU <-->|USART1| SAB[Sabertooth 2x32]
-  MCU <-->|USART2 + BOOT0 + NRST| JET[Jetson AGX Orin]
+  MCU <-->|USART2| JET[Jetson AGX Orin]
+  BTN[RESET and BOOT buttons] --> MCU
   MCU <-->|USART3| LOG[LOG port]
   MCU -->|TIM15 one-pulse, buffered to 5 V| TRIG[Triggers, pairs 1/3 and 2/4]
   TRIG --> US[4x HC-SR04]
@@ -80,8 +81,8 @@ ToF 1-2 are the front pair on I2C1, ToF 3-4 the rear pair on I2C3.
 | Sonar LEDs, red 1-4 | PA4 / PA5 / PA6 / PA7 | Active low from 3.3 V |
 | ToF LEDs, yellow 1-4 | PC1 / PC3 / PC14 / PC15 | Active low from 3.3 V |
 | SWDIO / SWCLK / SWO | PA13 / PA14 / PB3 | SWO is always available: JP1 from v1.2 goes away |
-| BOOT0 | PB8 | 10k pull-down, driven by a Jetson GPIO |
-| NRST | PG10 | Reset button, debug header, Jetson GPIO (open-drain) |
+| BOOT0 | PB8 | 10k pull-down; BOOT button (SW2) to 3.3 V through 330 Ω |
+| NRST | PG10 | RESET button (SW1) to GND, 100 nF, debug header |
 | HSE crystal | PF0 / PF1 | 8 MHz, kept for sonar timing accuracy |
 | Spare | PC12 | Test pad |
 
@@ -103,7 +104,7 @@ ToF 1-2 are the front pair on I2C1, ToF 3-4 the rear pair on I2C3.
 - **LEDs**: all sink current. PC13-PC15 must never source current (DS12712: they sit behind a 3 mA power switch), so the whole LED bank is active low.
 - **No SBUS / iBUS**: RC1 on PC0 can also be LPUART1_RX, so a serial receiver stays possible on RC1 as a firmware option.
 - **UCPD dead battery**: a high level on PA9 or PA10 at reset enables the Type-C pull-downs on PB4 and PB6 (encoder A inputs). The firmware must call `HAL_PWREx_DisableUCPDDeadBattery()` first thing in `main()`. The encoders drive push-pull, so this only matters during boot.
-- **Firmware update without a probe**: USART2 on PA2/PA3 is one of the system bootloader ports, so the Jetson can reflash the MCU by driving BOOT0 high and pulsing NRST, then talking to the ROM bootloader (stm32flash). This keeps the option bytes at their defaults (nSWBOOT0 = 1, BOOT0 taken from PB8). The ROM bootloader also listens on USART1 (PA9/PA10) and USART3 (PC10/PC11); the Sabertooth only answers requests and the RC PWM on PA9 is not a 0x7F sync byte, so a wrong port lock is unlikely, but the first bring-up should confirm it.
+- **Firmware update without a probe**: USART2 on PA2/PA3 is one of the system bootloader ports. Hold BOOT, press and release RESET, release BOOT: the ROM bootloader then waits on USART2 and the Jetson reflashes the MCU over the normal UART cable (stm32flash). A firmware command (planned, not implemented yet) can also jump to the ROM bootloader when the Jetson asks, so a working board can be updated without touching it; the buttons cover a broken firmware. This keeps the option bytes at their defaults (nSWBOOT0 = 1, BOOT0 taken from PB8). The ROM bootloader also listens on USART1 (PA9/PA10) and USART3 (PC10/PC11); the Sabertooth only answers requests and the RC PWM on PA9 is not a 0x7F sync byte, so a wrong port lock is unlikely, but the first bring-up should confirm it.
 - **Input protection**: fuse, reverse-polarity P-FET and TVS on the 5 V input, as in the bumper design.
 
 ## Connectors (proposed)
@@ -113,7 +114,7 @@ ToF 1-2 are the front pair on I2C1, ToF 3-4 the rear pair on I2C3.
 | J1 | 5 V in | JST XH 2 | 5V, GND |
 | J2, J3 | Encoders | JST XH 5 | same pinout as v1.2 |
 | J4 | Sabertooth | JST XH 4 | same as v1.2 |
-| J5 | Jetson | JST XH 5 | TX, RX, GND, NRST, BOOT0 (as in the bumper design) |
+| J5 | Jetson | JST XH 3 | same as v1.2 |
 | J6 | E-stop | JST XH 2 | same as v1.2 |
 | J7 | LOG | JST XH 3 | same as v1.2 |
 | J8-J11 | RC ch 1-4 | 2.54 mm 1x3 | same as v1.2 |
@@ -121,7 +122,12 @@ ToF 1-2 are the front pair on I2C1, ToF 3-4 the rear pair on I2C3.
 | J16-J19 | ToF | JST XH 6 | 3V3, GND, SDA, SCL, XSHUT, INT (as in the bumper design) |
 | J20 | Debug | 2x5 1.27 mm Cortex | VTref, SWDIO, SWCLK, SWO, NRST |
 
-J5 grows from 3 to 5 pins, so the v1.2 Jetson cable (C4 in the LCSC cart) does not fit v2.0.
+J5 keeps the v1.2 pinout, so the Jetson cable (C4 in the LCSC cart) fits v2.0 too.
+
+| Ref | Function | Notes |
+|---|---|---|
+| SW1 | RESET | SMD tactile switch, NRST to GND |
+| SW2 | BOOT | SMD tactile switch, BOOT0 to 3.3 V through 330 Ω |
 
 ## Power budget (estimate)
 
