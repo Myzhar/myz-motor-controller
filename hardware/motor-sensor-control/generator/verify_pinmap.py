@@ -2,16 +2,16 @@
 
 1. pins64.json, built from ST's STM32_open_pin_data (STM32G474R(B-C-E)Tx.xml, same pinout as G473R).
 2. The STM32G473 datasheet DS12712 in docs/: pin table (FT/TT) and alternate function tables.
-Run from the repo root: python3 hardware/v2/verify_pinmap.py
+Run from the repo root: python3 hardware/motor-sensor-control/generator/verify_pinmap.py
 """
 import json, re, sys, pathlib
 import pdfplumber
 here = pathlib.Path(__file__).parent
 sys.path.insert(0, str(here))
-from pinmap_v2 import PINMAP
+from pinmap import PINMAP
 
 P = json.load(open(here / "pins64.json"))
-pdf = pdfplumber.open(here.parent.parent / "docs/STM32G473-datasheet-DS12712.pdf")
+pdf = pdfplumber.open(here.parent.parent.parent / "docs/STM32G473-datasheet-DS12712.pdf")
 texts = [p.extract_text() or "" for p in pdf.pages]
 fails = []
 

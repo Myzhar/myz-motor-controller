@@ -1,4 +1,4 @@
-"""Motor IO Carrier v2.0 pin map for STM32G474RET6 / STM32G473RET6 (LQFP64)."""
+"""MyzharBot Motor and Sensor Control v2.0: pin map for the STM32G474RET6 (LQFP64)."""
 # pin: (net, function, af_signal or None, needs_5V_tolerance)
 PINMAP = {
  # Motor control

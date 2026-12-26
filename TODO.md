@@ -25,7 +25,7 @@ STM32G473 board that reads two motor encoders, drives a Sabertooth 2x32 over ser
 | Driver | Dimension Engineering Sabertooth 2x32 | Packet Serial (max 115200 baud), telemetry readback, 5 V BEC 4.85 to 5.15 V / 1 A max |
 | Host | NVIDIA Jetson | 40-pin header UART, 3.3 V logic |
 | Debugger | ST-LINK/V2 (original) | SWD + SWO |
-| Carrier board | Motor IO Carrier v1.2, custom 2-layer 68 x 50 mm PCB ([hardware/carrier](hardware/carrier)) | WeAct module on female headers, JST-XH connectors, 330 ohm + 100 pF on every 5 V input, RC receiver input (4 ch, 74LVC125A buffer), E-stop, LOG UART, power LED, M3 corner holes. SMD assembled by JLCPCB, THT hand-soldered |
+| Carrier board | Motor IO Carrier v1.2, custom 2-layer 68 x 50 mm PCB ([hardware/carrier-v1.2](hardware/carrier-v1.2)) | WeAct module on female headers, JST-XH connectors, 330 ohm + 100 pF on every 5 V input, RC receiver input (4 ch, 74LVC125A buffer), E-stop, LOG UART, power LED, M3 corner holes. SMD assembled by JLCPCB, THT hand-soldered |
 | RC radio | Eachine TX6 (2.4 GHz, 6 channels, pistol grip) and its PWM receiver (4 to 14 V) | Manual override: RC commands beat the Jetson setpoints. Receiver CH1-CH4 on carrier J10 |
 | Level shifting | None | 5 V signals go to 5 V tolerant (FT) pins through the carrier's series resistors, see Phase 2. Sabertooth S2 outputs 3.5 V max and S1 accepts 3.3 V logic |
 
@@ -41,8 +41,10 @@ STM32G473 board that reads two motor encoders, drives a Sabertooth 2x32 over ser
 ## Phase 0: Procurement and bench setup
 
 - [x] Order WeAct STM32G473CEU6 Mini Core Board (delivery 31 Dec to 11 Jan)
-- [x] Design the Motor IO Carrier v1.1 (KiCad 7, [hardware/carrier](hardware/carrier)): DRC clean, netlist and pin checks pass
+- [x] Design the Motor IO Carrier v1.1 (KiCad 7, [hardware/carrier-v1.2](hardware/carrier-v1.2)): DRC clean, netlist and pin checks pass
 - [x] Motor IO Carrier v1.2: RC receiver input J10 (4 PWM channels through a 74LVC125A), board 68 x 50 mm (right side reorganized); DRC clean, netlist and pin checks pass
+- [x] MyzharBot Motor and Sensor Control v2.0 ([hardware/motor-sensor-control](hardware/motor-sensor-control)): merge the carrier and the ultrasonic bumper board on a bare STM32G474RET6; pin map verified, schematic generated and checked against the pin map
+- [ ] v2.0: verify the LCSC numbers marked "verify" in `design.py`, then PCB layout, DRC, JLCPCB quote
 - [ ] Open the project in the KiCad editor, run ERC and DRC there, review the 3D view
 - [ ] Order at JLCPCB (quote checked on 2026-12-22: about EUR 14 for 5 boards assembled, plus shipping): upload `carrier_gerbers_jlcpcb.zip`, 1.6 mm FR-4, LeadFree HASL (the quote page defaults to OSP), Economic PCBA top side, `carrier_bom_jlcpcb.csv` + `carrier_cpl_jlcpcb.csv`. v1.2 has 34 SMD parts: all basic except U2 74LVC125A (C6057, extended part fee); re-check the quote with the v1.2 files
   - [ ] In the placement preview, check D1 (cathode toward C1) and D2 (power LED, anode "+" toward the PWR label, cathode toward R15) polarity
@@ -210,7 +212,7 @@ The ST-LINK/V2 does not power the board: power it from the Sabertooth or the mod
 ## Phase 8: Mechanical integration
 
 - [ ] Mount the carrier with 4x M3 at the corners (holes at 4 mm from each edge, 60 x 42 mm pattern since v1.2); the 3D-printed cradle is no longer needed
-- [ ] Import `hardware/carrier/manufacturing/carrier_board.step` in Onshape for the robot frame (board, holes and pads; no component models)
+- [ ] Import `hardware/carrier-v1.2/manufacturing/carrier_board.step` in Onshape for the robot frame (board, holes and pads; no component models)
 - [ ] Cable routing: encoder cables away from motor leads, star ground at the power distribution
 - [ ] Strain relief and locking connectors on all cables
 

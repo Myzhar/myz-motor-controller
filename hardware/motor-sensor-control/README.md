@@ -1,23 +1,37 @@
-# Motor IO Carrier v2.0, design notes (draft)
+# MyzharBot Motor and Sensor Control v2.0 (in design)
 
-v2.0 merges two boards into one:
+The MyzharBot Motor and Sensor Control merges two boards into one:
 
 - the Motor IO Carrier v1.2 (WeAct STM32G473CEU6 module, 2x AMT102-V encoders, Sabertooth 2x32 Packet Serial, RC receiver, E-stop, Jetson UART);
 - the ultrasonic bumper board redesign (4x HC-SR04 and 4x VL53L4CD ToF, replacing the STM32F303K8 board), as designed for the STM32G431CBT6.
 
 The WeAct module goes away. The MCU sits directly on the board, without USB, with full debug (SWD, SWO, NRST). One firmware, one UART and one ROS 2 driver towards the Jetson, and a bumper or hole event stops the motors without the Jetson in the loop.
 
-Status: pin map done and checked; schematic and layout not started.
+Status: pin map and schematic done and checked against the pin map; PCB layout not started. The v1.2 carrier is kept in [../carrier-v1.2](../carrier-v1.2) for firmware bring-up on the WeAct module.
+
+## Files
+
+| File | Use |
+|---|---|
+| `kicad/motor_sensor_control.kicad_pro`, `.kicad_sch` | KiCad 7 project (schematic; the PCB comes next) |
+| `motor_sensor_control_schematic.pdf` | Schematic |
+| `generator/pinmap.py` | MCU pin map, single source of truth for the pins |
+| `generator/design.py` | Parts and nets around the MCU, single source of truth for the netlist |
+| `generator/gen_sch.py` | Generates the KiCad schematic from `design.py` |
+| `generator/verify_pinmap.py` | Checks the pin map against ST's open pin data and the DS12712 tables |
+| `generator/check_netlist.py` | Exports the schematic netlist with kicad-cli and compares it with `design.py` |
+
+Regenerate and check, from `generator/`: `python3 gen_sch.py && python3 check_netlist.py && python3 verify_pinmap.py`.
 
 ## Block diagram
 
 ```mermaid
 flowchart LR
-  PWR[5 V regulated in] --> PROT[Fuse, reverse P-FET, TVS]
+  PWR[Sabertooth 5 V BEC, J4] --> PROT[Fuse, reverse P-FET, TVS]
   PROT --> LDO[3.3 V LDO AP2112K]
   LDO --> MCU
   XTAL[8 MHz crystal] --> MCU
-  DBG[Cortex debug 2x5 1.27 mm<br/>SWDIO SWCLK SWO NRST] --- MCU
+  DBG[SWD 1x6 2.54 mm<br/>SWDIO SWCLK SWO NRST] --- MCU
   subgraph MCU[STM32G474RET6, LQFP64]
   end
   ENC[2x AMT102-V<br/>TIM4, TIM3 encoder + index] --> MCU
@@ -46,7 +60,7 @@ flowchart LR
 
 ## Pin map
 
-51 of the 52 I/O are used; PC12 is left on a test pad. `pinmap_v2.py` is the source of truth; `verify_pinmap.py` checks it against ST's open pin data and the DS12712 pin and alternate function tables (result: PASS).
+51 of the 52 I/O are used; PC12 is left on a test pad. `generator/pinmap.py` is the source of truth; `generator/verify_pinmap.py` checks it against ST's open pin data and the DS12712 pin and alternate function tables (result: PASS).
 
 ### Motor side
 
@@ -105,29 +119,27 @@ ToF 1-2 are the front pair on I2C1, ToF 3-4 the rear pair on I2C3.
 - **No SBUS / iBUS**: RC1 on PC0 can also be LPUART1_RX, so a serial receiver stays possible on RC1 as a firmware option.
 - **UCPD dead battery**: a high level on PA9 or PA10 at reset enables the Type-C pull-downs on PB4 and PB6 (encoder A inputs). The firmware must call `HAL_PWREx_DisableUCPDDeadBattery()` first thing in `main()`. The encoders drive push-pull, so this only matters during boot.
 - **Firmware update without a probe**: USART2 on PA2/PA3 is one of the system bootloader ports. Hold BOOT, press and release RESET, release BOOT: the ROM bootloader then waits on USART2 and the Jetson reflashes the MCU over the normal UART cable (stm32flash). A firmware command (planned, not implemented yet) can also jump to the ROM bootloader when the Jetson asks, so a working board can be updated without touching it; the buttons cover a broken firmware. This keeps the option bytes at their defaults (nSWBOOT0 = 1, BOOT0 taken from PB8). The ROM bootloader also listens on USART1 (PA9/PA10) and USART3 (PC10/PC11); the Sabertooth only answers requests and the RC PWM on PA9 is not a 0x7F sync byte, so a wrong port lock is unlikely, but the first bring-up should confirm it.
-- **Input protection**: fuse, reverse-polarity P-FET and TVS on the 5 V input, as in the bumper design.
+- **Encoder supply**: J2 and J3 get +5V through a B5819W Schottky (as on v1.2), about 4.6 V, so the encoder A outputs on PB4 and PB6 (FT_c pins, 5.0 V limit) stay under 5.0 V.
+- **Power**: the board runs from the Sabertooth 2x32 5 V BEC (4.85 to 5.15 V, 1 A max) on J4 pin 1, as v1.2 did. A fuse, a reverse-polarity P-FET and a TVS protect the input.
 
-## Connectors (proposed)
+## Connectors
 
 | Ref | Function | Type | Pins |
 |---|---|---|---|
-| J1 | 5 V in | JST XH 2 | 5V, GND |
-| J2, J3 | Encoders | JST XH 5 | same pinout as v1.2 |
-| J4 | Sabertooth | JST XH 4 | same as v1.2 |
-| J5 | Jetson | JST XH 3 | same as v1.2 |
-| J6 | E-stop | JST XH 2 | same as v1.2 |
-| J7 | LOG | JST XH 3 | same as v1.2 |
-| J8-J11 | RC ch 1-4 | 2.54 mm 1x3 | same as v1.2 |
-| J12-J15 | Sonars | JST XH 4 | 5V, TRIG, ECHO, GND |
-| J16-J19 | ToF | JST XH 6 | 3V3, GND, SDA, SCL, XSHUT, INT (as in the bumper design) |
-| J20 | Debug | 2x5 1.27 mm Cortex | VTref, SWDIO, SWCLK, SWO, NRST |
+| J2, J3 | Encoders | JST XH 5 | B, 5V, A, X, GND (v1.2 pinout, AMT102-V order) |
+| J4 | Sabertooth | JST XH 4 | 5V (BEC, powers the board), 0V, S1, S2 (v1.2 pinout) |
+| J5 | Jetson | JST XH 3 | GND, TX, RX (v1.2 pinout) |
+| J6 | E-stop | JST XH 2 | IN, GND (v1.2 pinout) |
+| J7 | LOG | 2.54 mm 1x3 | TX, RX, GND (v1.2 pinout) |
+| J8 | SWD | 2.54 mm 1x6 | 3V3 (VTref), SWCLK, GND, SWDIO, NRST, SWO, for the ST-LINK/V2 |
+| J9 | RC ch 1-4 | 2.54 mm 3x4 | S, +5V, GND per row (v1.2 pinout) |
+| J10-J13 | Sonars 1-4 | JST XH 4 | 5V, TRIG, ECHO, GND |
+| J14-J17 | ToF 1-4 | JST XH 6 | 3V3, GND, SDA, SCL, XSHUT, INT |
+| SW1 | RESET | SMD tactile switch | NRST to GND |
+| SW2 | BOOT | SMD tactile switch | BOOT0 to 3.3 V through 330 Ω |
+| TP1 | Spare PC12 | Test pad | |
 
-J5 keeps the v1.2 pinout, so the Jetson cable (C4 in the LCSC cart) fits v2.0 too.
-
-| Ref | Function | Notes |
-|---|---|---|
-| SW1 | RESET | SMD tactile switch, NRST to GND |
-| SW2 | BOOT | SMD tactile switch, BOOT0 to 3.3 V through 330 Ω |
+The board runs from the Sabertooth BEC through J4, as v1.2, so the v1.2 Sabertooth cable fits unchanged.
 
 ## Power budget (estimate)
 
@@ -138,8 +150,9 @@ J5 keeps the v1.2 pinout, so the Jetson cable (C4 in the LCSC cart) fits v2.0 to
 | 9 LEDs at about 2 mA | 3.3 V / 5 V | about 20 mA |
 | 4x HC-SR04 | 5 V | about 60 mA |
 | 2x AMT102-V | 5 V | about 12 mA |
+| RC receiver | 5 V | about 30-50 mA |
 
-The 3.3 V rail needs about 200 mA. The AP2112K-3.3 (LCSC C51118, 600 mA) chosen for the bumper design has enough margin.
+The 3.3 V rail needs about 200 mA, and the whole board about 350-400 mA from the Sabertooth BEC, within its 1 A. The AP2112K-3.3 (LCSC C51118, 600 mA) chosen for the bumper design has enough margin.
 
 ## Cost estimate (5 boards, JLCPCB, rough)
 
@@ -154,6 +167,6 @@ For comparison, the two separate boards would cost about $17-18 per bumper board
 
 ## Next steps
 
-1. Schematic in KiCad from `pinmap_v2.py` (same generator approach as `hardware/carrier/generator`).
+1. Check the LCSC numbers marked "verify" in `design.py` against JLCPCB's parts library.
 2. Layout, about 80 x 60 mm, connectors on the edges grouped by side (motor, bumper front, bumper rear).
 3. Port the bumper firmware (paired triggers, 10 Hz cycle, tick fix, CRC in the protocol) to the G4 on the v1.2 WeAct board, so the firmware is ready before v2.0 boards arrive.

@@ -1,48 +1,57 @@
 #!/usr/bin/env python3
-"""Generate docs/wiring-diagram.svg, the animated wiring diagram.
+"""Generate docs/wiring-diagram.svg, the animated wiring diagram of the
+MyzharBot Motor and Sensor Control v2.0 (hardware/motor-sensor-control).
 
 Usage: python3 docs/gen_wiring_diagram.py [output.svg]
 Without an argument it writes wiring-diagram.svg next to this script.
-Edit the pin labels and wires below when the pin map changes, then rerun.
+The MCU pins below follow hardware/motor-sensor-control/generator/pinmap.py: edit both together.
 """
 import os
 import sys
 
-W, H = 1340, 1010
+W, H = 1560, 1330
+BX0, BY0, BX1, BY1 = 480, 110, 1000, 960      # board outline
 out = []
 a = out.append
 
 C = {
-    "5v": "#d62728", "gnd": "#444444", "pwr": "#8c564b", "uart": "#1f77b4",
-    "sabre": "#ff7f0e", "enc": "#2ca02c", "dbg": "#9467bd", "3v3": "#e377c2", "rc": "#17becf",
+    "5v": "#d62728", "gnd": "#444444", "pwr": "#8c564b", "uart": "#1f77b4", "sabre": "#ff7f0e",
+    "enc": "#2ca02c", "dbg": "#9467bd", "3v3": "#e377c2", "rc": "#17becf", "sonar": "#bcbd22",
+    "i2c": "#7f3fbf", "ctl": "#8a8a8a", "estop": "#e6550d",
 }
 
 a(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
-  'font-family="DejaVu Sans, Helvetica, Arial, sans-serif" role="img" '
-  'aria-labelledby="t d">')
-a('<title id="t">myz-motor-controller wiring diagram</title>')
-a('<desc id="d">WeAct STM32G473CEU6 board wired to an NVIDIA Jetson (UART), an ST-LINK/V2 (SWD and SWO), '
-  'a Sabertooth 2x32 (Packet Serial and 5 V power), two AMT102-V encoders and an RC receiver (4 PWM channels through a 74LVC125A buffer). Animated dashes show signal direction.</desc>')
+  'font-family="DejaVu Sans, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">')
+a('<title id="t">MyzharBot Motor and Sensor Control v2.0 wiring diagram</title>')
+a('<desc id="d">STM32G474RET6 board wired to an NVIDIA Jetson (UART), an ST-LINK/V2 (SWD and SWO), a regulated 5 V '
+  'supply, a Sabertooth 2x32 (Packet Serial), two AMT102-V encoders, an RC receiver, an E-stop, four HC-SR04 sonars '
+  'and four VL53L4CD ToF sensors on two I2C buses. Animated dashes show signal direction; the LEDs blink.</desc>')
 a('''<style>
   .box { fill: #f7f7f7; stroke: #333; stroke-width: 2; }
   .board { fill: #1b3a6b; stroke: #0d1f3c; stroke-width: 2; }
   .title { font-size: 15px; font-weight: bold; fill: #222; }
   .sub { font-size: 11px; fill: #555; }
   .pin { font-family: "DejaVu Sans Mono", Consolas, monospace; font-size: 11.5px; fill: #222; }
+  .spin { font-family: "DejaVu Sans Mono", Consolas, monospace; font-size: 9.5px; fill: #222; }
   .bpin { font-family: "DejaVu Sans Mono", Consolas, monospace; font-size: 11.5px; fill: #ffffff; }
+  .vpin { font-family: "DejaVu Sans Mono", Consolas, monospace; font-size: 10px; fill: #ffffff; }
   .bsub { font-size: 11px; fill: #c9d6ee; }
-  .w { fill: none; stroke-width: 2.5; stroke-linecap: round; }
+  .w { fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
   .thick { stroke-width: 4.5; }
   .flow { stroke-dasharray: 9 6; animation: flow 1.2s linear infinite; }
   .fast { animation-duration: 0.5s; }
+  .slow { animation-duration: 2s; }
   .bidir { animation: flow 0.9s linear infinite alternate; }
   @keyframes flow { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -30; } }
-  @media (prefers-reduced-motion: reduce) { .flow, .bidir { animation: none; } }
+  .led { animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0.18; } }
+  @media (prefers-reduced-motion: reduce) { .flow, .bidir, .led { animation: none; } }
   .dot { stroke: none; }
 </style>''')
 a(f'<rect width="{W}" height="{H}" fill="#ffffff"/>')
-a('<text x="40" y="44" style="font-size:22px;font-weight:bold;fill:#222">myz-motor-controller: wiring</text>')
-a('<text x="40" y="68" class="sub" style="font-size:13px">WeAct module on the Motor IO Carrier v1.2 (hardware/carrier). Animated dashes show signal direction.</text>')
+a('<text x="40" y="44" style="font-size:22px;font-weight:bold;fill:#222">MyzharBot Motor and Sensor Control v2.0: wiring</text>')
+a('<text x="40" y="68" class="sub" style="font-size:13px">STM32G474RET6 on one board (hardware/motor-sensor-control). '
+  'Animated dashes show signal direction. Sensor power and GND are not drawn.</text>')
 
 
 def wire(d, color, cls="", extra=""):
@@ -57,184 +66,255 @@ def junction(x, y, color):
     a(f'<circle cx="{x}" cy="{y}" r="5" fill="{color}" class="dot"/>')
 
 
-def text(x, y, s, cls="pin", anchor="start"):
-    a(f'<text x="{x}" y="{y + 4}" class="{cls}" text-anchor="{anchor}">{s}</text>')
+def text(x, y, s, cls="pin", anchor="start", extra=""):
+    a(f'<text x="{x}" y="{y + 4}" class="{cls}" text-anchor="{anchor}" {extra}>{s}</text>')
 
 
-# ---------------------------------------------------------------- boxes
+def vtext(x, y, s, cls="vpin"):
+    a(f'<text x="{x}" y="{y}" class="{cls}" transform="rotate(-90 {x} {y})">{s}</text>')
+
+
+# ================================================================ board
+a(f'<rect x="{BX0}" y="{BY0}" width="{BX1 - BX0}" height="{BY1 - BY0}" rx="10" class="board"/>')
+a('<text x="740" y="134" class="title" text-anchor="middle" style="fill:#fff">MyzharBot Motor and Sensor Control</text>')
+text(740, 150, "v2.0, powered by the Sabertooth 5 V, no USB", "bsub", "middle")
+# MCU
+a('<rect x="690" y="400" width="100" height="100" rx="4" fill="#111" stroke="#666"/>')
+for i, s in enumerate(["STM32", "G474RET6", "LQFP64"]):
+    a(f'<text x="740" y="{437 + 16 * i}" text-anchor="middle" style="font-size:11px;fill:#ddd;font-weight:bold">{s}</text>')
+# LEDs
+text(740, 182, "LEDs (sink current)", "bsub", "middle")
+leds = [("#3d7bff", "PC13", 0.0)] + [("#ff3b30", f"US{i}", 0.25 * i) for i in range(1, 5)] + \
+       [("#ffcc00", f"ToF{i}", 0.25 * i + 0.12) for i in range(1, 5)]
+for k, (col, lab, delay) in enumerate(leds):
+    x = 652 + 22 * k
+    a(f'<circle cx="{x}" cy="205" r="7" fill="{col}" stroke="#0d1f3c" class="led" style="animation-delay:{delay}s"/>')
+    vtext(x + 4, 248, lab, "vpin")
+text(740, 266, "blue heartbeat, red sonar, yellow ToF", "bsub", "middle")
+# Buttons, power, buffers
+for x, s in ((690, "RESET"), (790, "BOOT")):
+    a(f'<rect x="{x - 26}" y="560" width="52" height="26" rx="5" fill="#2b2b2b" stroke="#c9d6ee"/>')
+    a(f'<circle cx="{x}" cy="573" r="7" fill="#555" stroke="#999"/>')
+    text(x, 600, s, "bsub", "middle")
+text(740, 624, "BOOT + RESET = ROM bootloader on USART2", "bsub", "middle")
+a('<rect x="660" y="660" width="160" height="58" rx="5" fill="#0d1f3c" stroke="#c9d6ee"/>')
+text(740, 676, "Fuse, P-FET, TVS", "bsub", "middle")
+text(740, 692, "AP2112K 3.3 V LDO", "bsub", "middle")
+text(740, 708, "B5819W to encoder 5 V", "bsub", "middle")
+a('<rect x="650" y="770" width="180" height="58" rx="5" fill="#0d1f3c" stroke="#c9d6ee"/>')
+text(740, 786, "2x SN74LV1T34: triggers to 5 V", "bsub", "middle")
+text(740, 802, "echo: 1k + 10k pull-down", "bsub", "middle")
+text(740, 818, "ToF INT: 10k pull-up", "bsub", "middle")
+
+# ================================================================ left side
 # Jetson
-a('<rect x="40" y="120" width="260" height="170" rx="8" class="box"/>')
-text(60, 138, "NVIDIA Jetson", "title")
+a('<rect x="40" y="120" width="260" height="150" rx="8" class="box"/>')
+text(60, 138, "NVIDIA Jetson AGX Orin", "title")
 text(60, 156, "40-pin header, 3.3 V logic", "sub")
+for y, s in [(180, "10 · UART RXD"), (210, "8 · UART TXD"), (240, "6 · GND")]:
+    text(290, y, s, "pin", "end")
 # ST-LINK
-a('<rect x="40" y="380" width="260" height="270" rx="8" class="box"/>')
-text(60, 398, "ST-LINK/V2", "title")
-text(60, 416, "20-pin JTAG/SWD connector", "sub")
-text(60, 666, "3V3/SWDIO/SWCLK/GND: module SWD header; SWO, NRST: carrier J8", "sub")
-# Board
-a('<rect x="470" y="110" width="320" height="680" rx="10" class="board"/>')
-a('<text x="630" y="134" class="title" text-anchor="middle" style="fill:#fff">WeAct STM32G473CEU6</text>')
-text(630, 150, "Mini Core Board, 170 MHz", "bsub", "middle")
-a('<rect x="595" y="340" width="70" height="70" rx="4" fill="#111" stroke="#666"/>')
-a('<text x="630" y="372" text-anchor="middle" style="font-size:11px;fill:#ddd;font-weight:bold">STM32</text>')
-a('<text x="630" y="387" text-anchor="middle" style="font-size:11px;fill:#ddd;font-weight:bold">G473</text>')
-text(560, 665, "USB-C free (PA11/PA12):", "bsub", "middle")
-text(560, 682, "power, DFU, CDC logs", "bsub", "middle")
-# Sabertooth
-a('<rect x="940" y="110" width="240" height="260" rx="8" class="box"/>')
-text(1060, 132, "Sabertooth 2x32", "title", "middle")
-text(1060, 150, "Packet Serial, 5 V BEC (1 A)", "sub", "middle")
-# Battery
-a('<rect x="1220" y="160" width="95" height="130" rx="6" class="box"/>')
-a('<rect x="1252" y="152" width="30" height="8" fill="#333"/>')
-text(1267, 215, "Battery", "title", "middle")
-text(1267, 235, "12 V", "sub", "middle")
+a('<rect x="40" y="300" width="260" height="260" rx="8" class="box"/>')
+text(60, 318, "ST-LINK/V2", "title")
+text(60, 336, "20-pin JTAG/SWD, to J8 (1x6)", "sub")
+stl = [(360, "1 · VAPP"), (395, "7 · SWDIO"), (430, "9 · SWCLK"), (465, "13 · SWO"), (500, "15 · NRST"), (530, "20 · GND")]
+for y, s in stl:
+    text(290, y, s, "pin", "end")
+# RC receiver
+a('<rect x="40" y="710" width="260" height="140" rx="8" class="box"/>')
+text(60, 728, "RC receiver (Eachine TX6)", "title")
+text(60, 746, "PWM, powered from J9 +5V", "sub")
+for i in range(4):
+    text(290, 770 + 22 * i, f"CH{i + 1}", "pin", "end")
+# E-stop
+a('<rect x="40" y="880" width="260" height="60" rx="8" class="box"/>')
+text(60, 898, "E-stop, NC to GND", "title")
+text(60, 916, "open = STOP", "sub")
+text(290, 910, "IN", "pin", "end")
+
+left = [(180, "PA2 USART2_TX"), (210, "PA3 USART2_RX"), (240, "GND"),
+        (360, "3V3"), (395, "PA13 SWDIO"), (430, "PA14 SWCLK"), (465, "PB3 SWO"), (500, "NRST"), (530, "GND"),
+        (770, "PC0 TIM1_CH1"), (792, "PA9 TIM1_CH2"), (814, "PC2 TIM1_CH3"), (836, "PA11 TIM1_CH4"),
+        (910, "PC10 E-STOP")]
+for y, s in left:
+    text(BX0 + 10, y, s, "bpin")
+wire(f"M{BX0},180 H300", C["uart"], "flow")
+wire(f"M300,210 H{BX0}", C["uart"], "flow")
+wire(f"M300,240 H{BX0}", C["gnd"])
+wire(f"M{BX0},360 H300", C["3v3"])
+wire(f"M300,395 H{BX0}", C["dbg"], "bidir")
+wire(f"M300,430 H{BX0}", C["dbg"], "flow")
+wire(f"M{BX0},465 H300", C["dbg"], "flow")
+wire(f"M300,500 H{BX0}", C["dbg"], "flow")
+wire(f"M300,530 H{BX0}", C["gnd"])
+for i in range(4):
+    wire(f"M300,{770 + 22 * i} H{BX0}", C["rc"], "flow slow")
+wire(f"M300,910 H{BX0}", C["estop"], "flow slow")
+for y, _ in left:
+    term(300, y)
+    term(BX0, y)
+
+# ================================================================ right side: Sabertooth, motors, encoders
+SX = 1150
+a(f'<rect x="{SX}" y="110" width="240" height="260" rx="8" class="box"/>')
+text(SX + 120, 132, "Sabertooth 2x32", "title", "middle")
+text(SX + 120, 150, "Packet Serial, 5 V BEC (1 A), J4", "sub", "middle")
+a(f'<rect x="{SX + 280}" y="160" width="95" height="130" rx="6" class="box"/>')
+a(f'<rect x="{SX + 312}" y="152" width="30" height="8" fill="#333"/>')
+text(SX + 327, 215, "Battery", "title", "middle")
+text(SX + 327, 235, "12 V", "sub", "middle")
 
 
 def motor(y, n):
-    a(f'<rect x="1080" y="{y}" width="130" height="100" rx="10" fill="#cfd4da" stroke="#333" stroke-width="2"/>')
-    a(f'<rect x="1210" y="{y + 15}" width="45" height="70" rx="4" fill="#aab2bb" stroke="#333" stroke-width="2"/>')
-    a(f'<rect x="1255" y="{y + 44}" width="16" height="12" fill="#777" stroke="#333"/>')
-    text(1145, y + 50, f"Motor {n}", "title", "middle")
-    text(1145, y + 70, "E192 12 V", "sub", "middle")
-    text(1232, y + 50, "gear", "sub", "middle")
+    x = SX + 140
+    a(f'<rect x="{x}" y="{y}" width="130" height="100" rx="10" fill="#cfd4da" stroke="#333" stroke-width="2"/>')
+    a(f'<rect x="{x + 130}" y="{y + 15}" width="45" height="70" rx="4" fill="#aab2bb" stroke="#333" stroke-width="2"/>')
+    a(f'<rect x="{x + 175}" y="{y + 44}" width="16" height="12" fill="#777" stroke="#333"/>')
+    text(x + 65, y + 50, f"Motor {n}", "title", "middle")
+    text(x + 65, y + 70, "E192 12 V", "sub", "middle")
+    text(x + 152, y + 50, "gear", "sub", "middle")
 
 
 def encoder(y, n):
-    a(f'<rect x="940" y="{y}" width="110" height="140" rx="6" fill="#e8f5e9" stroke="#333" stroke-width="2"/>')
+    a(f'<rect x="{SX}" y="{y}" width="110" height="140" rx="6" fill="#e8f5e9" stroke="#333" stroke-width="2"/>')
     for i, s in enumerate(["B", "5V", "A", "X", "G"]):
-        text(950, y + 20 + 25 * i, s)
-    text(1008, y + 62, "AMT102-V", "sub", "middle")
-    text(1008, y + 80, f"#{n}", "title", "middle")
+        text(SX + 10, y + 20 + 25 * i, s)
+    text(SX + 68, y + 62, "AMT102-V", "sub", "middle")
+    text(SX + 68, y + 80, f"#{n}", "title", "middle")
 
 
 motor(430, 1)
 encoder(410, 1)
 motor(620, 2)
 encoder(600, 2)
-
-# ---------------------------------------------------------------- pins
-jet = [(170, "10 · UART RXD"), (210, "8 · UART TXD"), (250, "6 · GND")]
-for y, s in jet:
-    text(290, y, s, "pin", "end")
-stl = [(440, "1 · VAPP"), (480, "7 · SWDIO"), (520, "9 · SWCLK"), (560, "13 · SWO"),
-       (600, "15 · NRST"), (630, "20 · GND")]
-for y, s in stl:
-    text(290, y, s, "pin", "end")
-bl = [(170, "PA9 USART1_TX"), (210, "PA10 USART1_RX"), (250, "GND"), (440, "3V3"),
-      (480, "PA13 SWDIO"), (520, "PA14 SWCLK"), (560, "PB3 SWO"), (600, "NRST"), (630, "GND")]
-for y, s in bl:
-    text(480, y, s, "bpin")
-br = [(180, "5V"), (220, "GND"), (270, "PA2 USART2_TX"), (310, "PA15 USART2_RX"),
-      (430, "PB7 TIM4_CH2"), (480, "PB6 TIM4_CH1"), (505, "PA8 TIM4_ETR"),
-      (620, "PB5 TIM3_CH2"), (670, "PB4 TIM3_CH1"), (695, "PC11 or PB3 (JP1)")]
-for y, s in br:
-    text(780, y, s, "bpin", "end")
 for y, s in [(180, "5V"), (220, "0V"), (270, "S1"), (310, "S2")]:
-    text(950, y, s)
+    text(SX + 10, y, s)
 for y, s in [(200, "B+"), (250, "B−")]:
-    text(1170, y, s, "pin", "end")
-for x, s in [(1090, "M1A"), (1120, "M1B"), (1145, "M2A"), (1170, "M2B")]:
+    text(SX + 230, y, s, "pin", "end")
+for x, s in [(SX + 150, "M1A"), (SX + 180, "M1B"), (SX + 205, "M2A"), (SX + 230, "M2B")]:
     a(f'<text x="{x}" y="358" class="pin" text-anchor="middle" style="font-size:9.5px">{s}</text>')
 
-# ---------------------------------------------------------------- wires
-# Power: battery and motor leads (static, thick)
-wire("M1220,200 H1180", C["5v"], "thick")
-wire("M1220,250 H1180", C["gnd"], "thick")
-wire("M1090,370 V430", C["pwr"], "thick")
-wire("M1120,370 V430", C["pwr"], "thick")
-wire("M1145,370 V405 H1300 V580 H1090 V620", C["pwr"], "thick", 'stroke-linejoin="round"')
-wire("M1170,370 V395 H1315 V590 H1120 V620", C["pwr"], "thick", 'stroke-linejoin="round"')
-
-# 5 V rail from the Sabertooth BEC to the board and the encoders
-wire("M940,180 H790", C["5v"])
-wire("M870,180 V645", C["5v"])
-wire("M940,455 H870", C["5v"])
-wire("M940,645 H870", C["5v"])
-for y in (180, 455, 645):
-    junction(870, y, C["5v"])
-# GND
-wire("M940,220 H790", C["gnd"])
-wire("M890,220 V720", C["gnd"])
-wire("M940,530 H890", C["gnd"])
-wire("M940,720 H890", C["gnd"])
-for y in (220, 530, 720):
-    junction(890, y, C["gnd"])
-
-# Sabertooth Packet Serial (S1 = MCU TX, S2 = Sabertooth TX)
-wire("M790,270 H940", C["sabre"], "flow")
-wire("M940,310 H790", C["sabre"], "flow")
-
-# Encoders to timers (5 V signals into FT pins)
+right = [(180, "+5V IN (fuse, P-FET)"), (220, "GND"), (270, "PC4 USART1_TX"), (310, "PA10 USART1_RX"), (365, "+5V_ENC (B5819W)"), (390, "GND"),
+         (430, "PA12 TIM4_CH2"), (480, "PB6 TIM4_CH1"), (505, "PA8 TIM4_ETR"),
+         (620, "PB5 TIM3_CH2"), (670, "PB4 TIM3_CH1"), (695, "PD2 TIM3_ETR")]
+for y, s in right:
+    text(BX1 - 10, y, s, "bpin", "end")
+# power leads
+wire(f"M{SX + 280},200 H{SX + 240}", C["5v"], "thick")
+wire(f"M{SX + 280},250 H{SX + 240}", C["gnd"], "thick")
+wire(f"M{SX + 150},370 V430", C["pwr"], "thick")
+wire(f"M{SX + 180},370 V430", C["pwr"], "thick")
+wire(f"M{SX + 205},370 V405 H{SX + 360} V580 H{SX + 150} V620", C["pwr"], "thick")
+wire(f"M{SX + 230},370 V395 H{SX + 375} V590 H{SX + 180} V620", C["pwr"], "thick")
+# Sabertooth signals
+wire(f"M{SX},180 H{BX1}", C["5v"], "thick")
+wire(f"M{SX},220 H{BX1}", C["gnd"], "thick")
+wire(f"M{BX1},270 H{SX}", C["sabre"], "flow")
+wire(f"M{SX},310 H{BX1}", C["sabre"], "flow")
+# encoder supply rails
+RX5, RXG = BX1 + 80, BX1 + 100
+wire(f"M{BX1},365 H{RX5} V645", C["5v"])
+wire(f"M{SX},455 H{RX5}", C["5v"])
+wire(f"M{SX},645 H{RX5}", C["5v"])
+wire(f"M{BX1},390 H{RXG} V720", C["gnd"])
+wire(f"M{SX},530 H{RXG}", C["gnd"])
+wire(f"M{SX},720 H{RXG}", C["gnd"])
+for y in (455, 645):
+    junction(RX5, y, C["5v"])
+for y in (530, 720):
+    junction(RXG, y, C["gnd"])
 for y in (430, 480, 505, 620, 670, 695):
-    wire(f"M940,{y} H790", C["enc"], "flow fast")
+    wire(f"M{SX},{y} H{BX1}", C["enc"], "flow fast")
+for y, _ in right:
+    term(BX1, y)
+for y in (180, 220, 270, 310, 430, 455, 480, 505, 530, 620, 645, 670, 695, 720):
+    term(SX, y)
 
-# Jetson UART
-wire("M470,170 H300", C["uart"], "flow")     # PA9 TX -> Jetson RXD
-wire("M300,210 H470", C["uart"], "flow")     # Jetson TXD -> PA10 RX
-wire("M300,250 H470", C["gnd"])
+# ================================================================ bottom: sonars and ToF
+SON_Y, TOF_Y = 1130, 1130
+son_x = [470 + 132 * i for i in range(4)]        # box left edges, width 120
+tof_x = [1020 + 132 * i for i in range(4)]       # box left edges, width 122
+SON_PIN = {"5V": 14, "TRIG": 44, "ECHO": 76, "GND": 106}
+TOF_PIN = {"3V3": 10, "GND": 30, "SDA": 50, "SCL": 70, "XSH": 90, "INT": 110}
+for i, x in enumerate(son_x):
+    a(f'<rect x="{x}" y="{SON_Y}" width="120" height="80" rx="6" fill="#fffbe6" stroke="#333" stroke-width="2"/>')
+    for k, v in SON_PIN.items():
+        text(x + v, SON_Y + 14, k, "spin", "middle")
+    text(x + 60, SON_Y + 46, "HC-SR04", "sub", "middle")
+    text(x + 60, SON_Y + 64, f"#{i + 1}", "title", "middle")
+for i, x in enumerate(tof_x):
+    a(f'<rect x="{x}" y="{TOF_Y}" width="122" height="80" rx="6" fill="#f3ecff" stroke="#333" stroke-width="2"/>')
+    for k, v in TOF_PIN.items():
+        text(x + v, TOF_Y + 14, k, "spin", "middle")
+    text(x + 61, TOF_Y + 46, "VL53L4CD", "sub", "middle")
+    text(x + 61, TOF_Y + 64, f"#{i + 1} {'front' if i < 2 else 'rear'}", "title", "middle")
 
-# ST-LINK
-wire("M470,440 H300", C["3v3"])              # target voltage sense
-wire("M300,480 H470", C["dbg"], "bidir")     # SWDIO
-wire("M300,520 H470", C["dbg"], "flow")      # SWCLK
-wire("M470,560 H300", C["dbg"], "flow")      # SWO
-wire("M300,600 H470", C["dbg"], "flow")      # NRST
-wire("M300,630 H470", C["gnd"])
+# board bottom pins: (label, color, classes, direction "out"/"in"/"bi", targets [(x, y)])
+st = lambda i, k: (son_x[i] + SON_PIN[k], SON_Y)
+tt = lambda i, k: (tof_x[i] + TOF_PIN[k], TOF_Y)
+bottom = [   # ordered by first target, so that the wires do not cross
+    ("PB14 TRIG A", C["sonar"], "out", [st(0, "TRIG"), st(2, "TRIG")]),
+    ("PC6 ECHO1", C["sonar"], "in", [st(0, "ECHO")]),
+    ("PB15 TRIG B", C["sonar"], "out", [st(1, "TRIG"), st(3, "TRIG")]),
+    ("PC7 ECHO2", C["sonar"], "in", [st(1, "ECHO")]),
+    ("PB9 ECHO3", C["sonar"], "in", [st(2, "ECHO")]),
+    ("PC9 ECHO4", C["sonar"], "in", [st(3, "ECHO")]),
+    ("PB7 SDA1", C["i2c"], "bi", [tt(0, "SDA"), tt(1, "SDA")]),
+    ("PA15 SCL1", C["i2c"], "out", [tt(0, "SCL"), tt(1, "SCL")]),
+    ("PB0 XSHUT1", C["ctl"], "out", [tt(0, "XSH")]),
+    ("PB12 INT1", C["ctl"], "in", [tt(0, "INT")]),
+    ("PB1 XSHUT2", C["ctl"], "out", [tt(1, "XSH")]),
+    ("PB13 INT2", C["ctl"], "in", [tt(1, "INT")]),
+    ("PC11 SDA3", C["i2c"], "bi", [tt(2, "SDA"), tt(3, "SDA")]),
+    ("PC8 SCL3", C["i2c"], "out", [tt(2, "SCL"), tt(3, "SCL")]),
+    ("PB2 XSHUT3", C["ctl"], "out", [tt(2, "XSH")]),
+    ("PA0 INT3", C["ctl"], "in", [tt(2, "INT")]),
+    ("PC5 XSHUT4", C["ctl"], "out", [tt(3, "XSH")]),
+    ("PA1 INT4", C["ctl"], "in", [tt(3, "INT")]),
+]
+for k, (lab, col, d, targets) in enumerate(bottom):
+    bx = 650 + 19 * k
+    by = 975 + 7.5 * (len(bottom) - 1 - k)   # left pins run deeper
+    vtext(bx + 4, BY1 - 8, lab)
+    cls = {"out": "flow", "in": "flow", "bi": "bidir"}[d]
+    if col == C["sonar"] and d == "in":
+        cls += " slow"
+    if d == "in":   # sensor to board: draw from the first target up to the board
+        tx, ty = targets[0]
+        wire(f"M{tx},{ty} V{by} H{bx} V{BY1}", col, cls)
+    else:
+        tx, ty = targets[0]
+        wire(f"M{bx},{BY1} V{by} H{tx} V{ty}", col, cls)
+        for tx2, ty2 in targets[1:]:
+            wire(f"M{tx},{by} H{tx2} V{ty2}", col, cls)
+            junction(tx, by, col)
+    term(bx, BY1)
+    for tx, ty in targets:
+        term(tx, ty)
 
-# terminals
-for x, ys in [(300, [170, 210, 250, 440, 480, 520, 560, 600, 630]),
-              (470, [170, 210, 250, 440, 480, 520, 560, 600, 630]),
-              (790, [180, 220, 270, 310, 430, 480, 505, 620, 670, 695]),
-              (940, [180, 220, 270, 310, 430, 455, 480, 505, 530, 620, 645, 670, 695, 720])]:
-    for y in ys:
-        term(x, y)
-
-
-# ---------------------------------------------------------------- RC receiver (v1.2)
-a('<rect x="480" y="850" width="300" height="120" rx="8" class="box"/>')
-text(630, 925, "RC receiver (Eachine TX6)", "title", "middle")
-text(630, 945, "PWM, CH1-CH4 S + -, powered from +5V", "sub", "middle")
-for i, s in enumerate(["CH1", "CH2", "CH3", "CH4"]):
-    text(530 + 40 * i, 870, s, "pin", "middle")
-text(690, 870, "+", "pin", "middle")
-text(730, 870, "−", "pin", "middle")
-a('<rect x="498" y="742" width="184" height="22" rx="4" fill="#0d1f3c" stroke="#c9d6ee"/>')
-text(590, 750, "U2 74LVC125A (5 V tol.)", "bsub", "middle")
-for i, s in enumerate(["PA3", "PA1", "PA0", "PB2"]):
-    text(530 + 40 * i, 778, s, "bpin", "middle")
-    wire(f"M{530 + 40 * i},852 V790", C["rc"], "flow")
-    term(530 + 40 * i, 852)
-    term(530 + 40 * i, 790)
-wire("M870,645 V820 H690 V852", C["5v"])
-wire("M890,720 V830 H730 V852", C["gnd"])
-term(690, 852)
-term(730, 852)
-text(800, 905, "RC overrides the Jetson:", "sub")
-text(800, 922, "takeover switch on CH3", "sub")
-
-# ---------------------------------------------------------------- legend
-a('<rect x="40" y="680" width="415" height="147" rx="6" fill="#fafafa" stroke="#bbb"/>')
-text(55, 697, "Legend", "title")
+# ================================================================ legend
+a('<rect x="40" y="980" width="400" height="200" rx="6" fill="#fafafa" stroke="#bbb"/>')
+text(55, 997, "Legend", "title")
 leg = [
-    (C["5v"], "", "5 V rail (Sabertooth BEC)"),
-    (C["gnd"], "", "GND"),
-    (C["pwr"], "thick", "Battery / motor power"),
-    (C["uart"], "flow", "UART to Jetson (3.3 V)"),
-    (C["sabre"], "flow", "Packet Serial (Sabertooth)"),
-    (C["enc"], "flow fast", "Encoder A/B/X, 5 V"),
-    (C["dbg"], "flow", "SWD / SWO debug"),
-    (C["3v3"], "", "3V3 target sense"),
-    (C["rc"], "flow", "RC PWM, via 74LVC125A"),
+    (C["5v"], "thick", "5 V (Sabertooth BEC)"), (C["gnd"], "", "GND"),
+    (C["pwr"], "thick", "Battery / motor power"), (C["uart"], "flow", "UART to Jetson (3.3 V)"),
+    (C["sabre"], "flow", "Packet Serial (Sabertooth)"), (C["enc"], "flow fast", "Encoder A/B/X, 5 V"),
+    (C["dbg"], "flow", "SWD / SWO debug"), (C["3v3"], "", "3V3 target sense"),
+    (C["rc"], "flow slow", "RC PWM, TIM1 capture"), (C["estop"], "flow slow", "E-stop"),
+    (C["sonar"], "flow", "Sonar trigger / echo"), (C["i2c"], "bidir", "ToF I2C (front, rear)"),
+    (C["ctl"], "flow", "ToF XSHUT / INT"),
 ]
 for i, (col, cls, label) in enumerate(leg):
-    cx = 55 + (i % 2) * 205
-    cy = 720 + (i // 2) * 22
+    cx = 55 + (i % 2) * 195
+    cy = 1022 + (i // 2) * 24
     wire(f"M{cx},{cy} H{cx + 34}", col, cls)
     text(cx + 42, cy, label, "sub")
 
-a('<text x="40" y="996" class="sub" style="font-size:12px">5 V inputs reach 5 V tolerant (FT) pins through 330 ohm + 100 pF, no level shifter; encoders and MCU share the 5 V rail (after diode D1). '
-  'Sabertooth S1 accepts 3.3 V logic, S2 outputs 3.5 V max.</text>')
+a('<text x="40" y="1250" class="sub" style="font-size:12px">5 V inputs (encoders, Sabertooth S2, RC, E-stop, sonar '
+  'echoes) reach 5 V tolerant (FT) pins through series resistors, no level shifter. Sonar triggers fire in pairs '
+  '(1/3, 2/4) from TIM15; echoes are timed by TIM8.</text>')
+a('<text x="40" y="1270" class="sub" style="font-size:12px">The board and the encoders run from the Sabertooth 5 V BEC '
+  '(encoders through a B5819W). The Jetson can reflash the MCU over the same UART after BOOT + RESET.</text>')
 a('</svg>')
 
 dst = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "wiring-diagram.svg")
