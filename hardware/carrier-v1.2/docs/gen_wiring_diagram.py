@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Generate docs/wiring-diagram.svg, the animated wiring diagram.
+"""Generate the v1.2 wiring diagram (hardware/carrier-v1.2/docs/wiring-diagram.svg), the animated wiring diagram.
 
-Usage: python3 docs/gen_wiring_diagram.py [output.svg]
+Usage: python3 hardware/carrier-v1.2/docs/gen_wiring_diagram.py [output.svg]
 Without an argument it writes wiring-diagram.svg next to this script.
 Edit the pin labels and wires below when the pin map changes, then rerun.
 """
@@ -42,7 +42,7 @@ a('''<style>
 </style>''')
 a(f'<rect width="{W}" height="{H}" fill="#ffffff"/>')
 a('<text x="40" y="44" style="font-size:22px;font-weight:bold;fill:#222">myz-motor-controller: wiring</text>')
-a('<text x="40" y="68" class="sub" style="font-size:13px">WeAct module on the Motor IO Carrier v1.2 (hardware/carrier). Animated dashes show signal direction.</text>')
+a('<text x="40" y="68" class="sub" style="font-size:13px">WeAct module on the Motor IO Carrier v1.2 (hardware/carrier-v1.2). Animated dashes show signal direction.</text>')
 
 
 def wire(d, color, cls="", extra=""):
