@@ -7,7 +7,7 @@ The MyzharBot Motor and Sensor Control merges two boards into one:
 
 The WeAct module goes away. The MCU sits directly on the board, without USB, with full debug (SWD, SWO, NRST). One firmware, one UART and one ROS 2 driver towards the Jetson, and a bumper or hole event stops the motors without the Jetson in the loop.
 
-Status: pin map and schematic done and checked against the pin map; PCB layout not started. The v1.2 carrier is kept in [../carrier-v1.2](../carrier-v1.2) for firmware bring-up on the WeAct module.
+Status: pin map and schematic done and checked against the pin map; PCB layout not started. The v1.2 carrier was a transition design and will not be built; it is archived in [../carrier-v1.2](../carrier-v1.2).
 
 ## Files
 
@@ -189,10 +189,10 @@ The 3.3 V rail needs about 200 mA, and the whole board about 400-450 mA from the
 | Parts (MCU about $5 at 10+, LDO, 3 buffers, CAN transceiver and ESD, 3 fuses, protection, crystal, passives, LEDs, connectors) | about $12-14 per board |
 | Total, before shipping | about $100-120, about $20-24 per board |
 
-For comparison, the two separate boards would cost about $17-18 per bumper board plus the carrier assembly (Quote A, €40.14 for 5) and 5 WeAct modules. Sensors and cables are the same in both cases and are left out. All figures are estimates from LCSC list prices; a real JLCPCB quote follows the schematic.
+For comparison, the two separate boards (never built) would have cost about $17-18 per bumper board plus the carrier assembly (Quote A, €40.14 for 5) and 5 WeAct modules. Sensors and cables are the same in both cases and are left out. All figures are estimates from LCSC list prices; a real JLCPCB quote follows the schematic.
 
 ## Next steps
 
 1. Check the LCSC numbers marked "verify" in `design.py` against JLCPCB's parts library.
 2. Layout, about 80 x 60 mm, connectors on the edges grouped by side (motor, bumper front, bumper rear).
-3. Port the bumper firmware (paired triggers, 10 Hz cycle, tick fix, CRC in the protocol) to the G4 on the v1.2 WeAct board, so the firmware is ready before v2.0 boards arrive.
+3. Firmware, directly on the v2.0 board: see the phases in the root [TODO.md](../../TODO.md).

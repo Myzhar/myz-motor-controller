@@ -1,5 +1,7 @@
 # Motor IO Carrier v1.2
 
+> Archived. This was a transition design and was never built: the project went directly to the [MyzharBot Motor and Sensor Control v2.0](../motor-sensor-control). The files are kept as a reference.
+
 Carrier board for the **WeAct STM32G473CEU6 Mini Core Board**: 2x AMT102-V encoders, Sabertooth 2x32 (Packet Serial), Jetson UART, RC receiver input (4 channels, overrides the Jetson), E-stop, AUX, ST-LINK extras.
 
 - Board: 68 x 50 mm, 2 layers, 1.6 mm, 4x M3 NPTH holes (60 x 42 mm pattern, 4 mm from the edges)

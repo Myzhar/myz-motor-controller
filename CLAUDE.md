@@ -14,7 +14,7 @@ The main design is the **MyzharBot Motor and Sensor Control v2.0**: one board wi
 - has CAN FD, a hardware E-stop, 9 status LEDs.
 
 It merges two earlier designs: the Motor IO Carrier v1.2 (WeAct STM32G473CEU6 module on a carrier) and the
-ultrasonic bumper board redesign.
+ultrasonic bumper board redesign. **v1.2 was a transition design and will not be built**: the owner goes directly to v2.0.
 
 Status: v2.0 pin map and schematic are done and checked. **PCB layout is not started. Firmware is not written.**
 
@@ -35,9 +35,9 @@ Status: v2.0 pin map and schematic are done and checked. **PCB layout is not sta
 |---|---|
 | `hardware/motor-sensor-control/` | v2.0: design notes (README), KiCad 7 project (schematic only), schematic PDF |
 | `scripts/` | v2.0 scripts (see below) |
-| `hardware/carrier-v1.2/` | Archived v1.2 carrier, complete (KiCad, Gerbers, BOM/CPL, STEP, its own generator and wiring diagram). Kept for firmware bring-up on the WeAct module |
+| `hardware/carrier-v1.2/` | Archived v1.2 carrier, complete (KiCad, Gerbers, BOM/CPL, STEP, its own generator and wiring diagram). Not built; kept as a reference (its PCB generator is the model for the v2.0 layout) |
 | `docs/` | Datasheets, `DATASHEETS.md` (index: what is there, what to download, what each was checked for), `wiring-diagram.svg` (animated, v2.0) |
-| `README.md`, `TODO.md` | Root docs. Their hardware, pin map and roadmap sections still describe v1.2 and need a v2.0 update |
+| `README.md`, `TODO.md` | Root docs, updated to v2.0: hardware, pin map, roadmap by phase, decision log, open questions |
 
 Branch: all v2.0 work is on `hardware-v2-design` (pushed). `main` still holds v1.2 as the main design. No pull request is open.
 
@@ -86,8 +86,7 @@ Full rationale and the risk table: `hardware/motor-sensor-control/README.md`, se
 3. **Read AN2606, section "STM32G47xxx/48xxx devices"**: the bootloader pin table was not read.
 4. **Run ERC** in the KiCad GUI.
 5. **PCB layout** (about 80 x 60 mm, 2 layers, connectors grouped by side), DRC, manufacturing files, JLCPCB quote. The v1.2 generator (`hardware/carrier-v1.2/generator/gen_pcb.py`, `route.py`, `export.py`) is the model. The RC header footprint `Carrier:RC_Header_3x04_P2.54mm` comes from v1.2.
-6. **Update the root `README.md` and `TODO.md`** to v2.0 (roadmap, pin map, firmware steps still describe v1.2).
-7. **Firmware** (not started): port the bumper logic first on the v1.2 WeAct board.
+6. **Firmware** (not started), directly on the v2.0 board; phases in `TODO.md`.
 
 ## Known risks and bench tests
 
@@ -108,6 +107,6 @@ Full rationale and the risk table: `hardware/motor-sensor-control/README.md`, se
 
 ## Outside the repo
 
-- **JLCPCB**: project "Motor IO Carrier" and two saved quotes (full assembly, SMD only) are for **v1.2**. Nothing was ordered.
+- **JLCPCB**: project "Motor IO Carrier" and two saved quotes (full assembly, SMD only) are for **v1.2**, which will not be built. Nothing was ordered.
 - **LCSC cart**: five custom cables saved for **v1.2**. For v2.0 the Sabertooth cable must become 6-wire, and the E-stop cable now connects the switch between the two J6 pins. Encoder, Jetson and RC cables still fit. Nothing was ordered.
 - **myzhar.tech**: the project page PR (#163 on Myzhar/myzhar.github.io) describes v1.2 and was under review in another session; do not merge it from here.
