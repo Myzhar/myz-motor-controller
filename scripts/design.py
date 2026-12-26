@@ -185,7 +185,7 @@ TP("JET_RX", "Test point Jetson RX")
 # === Encoders =====================================================================================
 group("Encoders (AMT102-V): TIM4 and TIM3, 330 ohm + 100 pF per input")
 part(nxt("D"), "Device:D_Schottky", "B5819W", FP["SOD123"], {"1": "+5V_ENC", "2": "+5V_EXT"}, True,
-     "Encoder supply diode (as v1.2): extra margin, and no back-feed from the encoder cables", "C8598", "B5819W")
+     "Encoder supply diode (as v1.2), required: keeps the encoder A outputs under the 5.0 V limit of PB4 and PB6", "C8598", "B5819W")
 C("100nF", "+5V_ENC", "GND", "Encoder supply decoupling")
 for e in (1, 2):
     for s in "ABX":

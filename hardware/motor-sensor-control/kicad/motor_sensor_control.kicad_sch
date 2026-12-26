@@ -3430,7 +3430,7 @@
     (property "Value" "B5819W" (at 518.16 238.91 0) (effects (font (size 1.27 1.27))))
     (property "Footprint" "Diode_SMD:D_SOD-123" (at 515.62 232.41 0) (effects (font (size 1.27 1.27)) hide))
     (property "Datasheet" "~" (at 515.62 232.41 0) (effects (font (size 1.27 1.27)) hide))
-    (property "Description" "Encoder supply diode (as v1.2): extra margin, and no back-feed from the encoder cables" (at 515.62 232.41 0) (effects (font (size 1.27 1.27)) hide))
+    (property "Description" "Encoder supply diode (as v1.2), required: keeps the encoder A outputs under the 5.0 V limit of PB4 and PB6" (at 515.62 232.41 0) (effects (font (size 1.27 1.27)) hide))
     (property "LCSC" "C8598" (at 515.62 232.41 0) (effects (font (size 1.27 1.27)) hide))
     (property "MPN" "B5819W" (at 515.62 232.41 0) (effects (font (size 1.27 1.27)) hide))
     (pin "1" (uuid 028dac80-632e-4474-9920-63a1630299b0))

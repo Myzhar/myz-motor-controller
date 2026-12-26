@@ -14,7 +14,7 @@ The main design is the **MyzharBot Motor and Sensor Control v2.0**: one board wi
 - has CAN FD, a hardware E-stop, 9 status LEDs.
 
 It merges two earlier designs: the Motor IO Carrier v1.2 (WeAct STM32G473CEU6 module on a carrier) and the
-ultrasonic bumper board redesign. **v1.2 was a transition design and will not be built**: the owner goes directly to v2.0.
+ultrasonic bumper board redesign. **v1.2 was a transition design and will not be built**: the owner goes directly to v2.0. The WeAct module alone, without the carrier, is the firmware test bench.
 
 Status: v2.0 pin map and schematic are done and checked. **PCB layout is not started. Firmware is not written.**
 
@@ -75,6 +75,7 @@ KiCad 7's command line has no ERC: it has never been run on this schematic.
 - **Pins**: encoders on TIM4 and TIM3 (frees PB3 for SWO), RC on TIM1, the 4 sonar echoes on one timer (TIM8), triggers in pairs 1/3 and 2/4 from TIM15 one-pulse through SN74LV1T34 buffers, Sabertooth on USART1, Jetson on USART2, ToF on I2C1 (front) and I2C3 (rear) with XSHUT and INT per sensor, CAN FD on FDCAN2 (PB12/PB13) with a TJA1051T/3 and a jumper for the 120 ohm termination.
 - **Removed**: LOG UART, AUX connector, the 74LVC125 RC buffer and jumper JP1 of v1.2.
 - **LEDs**: 1 blue heartbeat (PC13, open-drain from 5 V), 4 red (sonars), 4 yellow (ToF). All sink current; PC13-PC15 together stay under 3 mA.
+- **Encoder supply diode (B5819W)**: required, not optional. The AMT102-V outputs can swing up to their supply, and the Sabertooth 5 V can reach 5.15 V, above the 5.0 V limit of PB4 and PB6.
 - **Protection**: fused external 5 V and 3.3 V feeds, 74LVC1G17 in front of the Jetson RX pin, pull-up on Sabertooth S1, pull-downs on the trigger buffers, series resistors on every signal that leaves the board.
 
 Full rationale and the risk table: `hardware/motor-sensor-control/README.md`, section "Safety and protection".
@@ -86,7 +87,7 @@ Full rationale and the risk table: `hardware/motor-sensor-control/README.md`, se
 3. **Read AN2606, section "STM32G47xxx/48xxx devices"**: the bootloader pin table was not read.
 4. **Run ERC** in the KiCad GUI.
 5. **PCB layout** (about 80 x 60 mm, 2 layers, connectors grouped by side), DRC, manufacturing files, JLCPCB quote. The v1.2 generator (`hardware/carrier-v1.2/generator/gen_pcb.py`, `route.py`, `export.py`) is the model. The RC header footprint `Carrier:RC_Header_3x04_P2.54mm` comes from v1.2.
-6. **Firmware** (not started), directly on the v2.0 board; phases in `TODO.md`.
+6. **Firmware** (not started): test the features on the WeAct STM32G473CEU6 board **before building v2.0** (`TODO.md`, Phase 1b), then move to the final pin map. Order the v2.0 boards only after those tests.
 
 ## Known risks and bench tests
 
@@ -109,4 +110,4 @@ Full rationale and the risk table: `hardware/motor-sensor-control/README.md`, se
 
 - **JLCPCB**: project "Motor IO Carrier" and two saved quotes (full assembly, SMD only) are for **v1.2**, which will not be built. Nothing was ordered.
 - **LCSC cart**: five custom cables saved for **v1.2**. For v2.0 the Sabertooth cable must become 6-wire, and the E-stop cable now connects the switch between the two J6 pins. Encoder, Jetson and RC cables still fit. Nothing was ordered.
-- **myzhar.tech**: the project page PR (#163 on Myzhar/myzhar.github.io) describes v1.2 and was under review in another session; do not merge it from here.
+- **myzhar.tech**: the project page (`_projects/myzharbot/myzharbot-motor-control.md` in Myzhar/myzhar.github.io) is updated to v2.0 by PR #177. Its v2.0 links point to the `hardware-v2-design` branch: update them if the branch is merged and deleted.

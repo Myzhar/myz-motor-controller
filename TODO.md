@@ -66,7 +66,7 @@ Layout and order:
 - [ ] PCB layout, 2 layers, about 80 x 60 mm, connectors on the edges grouped by side (motor, bumper front, bumper rear), M3 corner holes
 - [ ] DRC, 3D review, STEP export for Onshape
 - [ ] JLCPCB files (Gerbers, BOM, CPL) and a real quote; check the STM32G474RET6 stock at JLCPCB first
-- [ ] Order the boards (needs explicit approval)
+- [ ] Order the boards (needs explicit approval), after the firmware tests on the WeAct board (Phase 1b)
 - [ ] Order the hand-soldered parts: JST-XH vertical headers (1x 6-pin Sabertooth, 2x 5-pin encoders, 4x 6-pin ToF, 4x 4-pin sonars, 3x 3-pin Jetson and CAN, 1x 2-pin E-stop), pin headers (1x6 SWD, 3x4 RC, 1x2 jumper + shunt)
 - [ ] Cables: the five cables saved in the LCSC cart were for v1.2. Encoder, Jetson and RC cables still fit; the Sabertooth cable must become 6-wire (5V, 0V, S1, S2, A1, A2) and the E-stop cable now connects the switch between the two J6 pins. Add 4 sonar cables, 4 ToF cables and the CAN cables
 - [ ] Encoder-side mating connectors (AMT102 header, 2.54 mm): 2 x Molex 50-57-9405 housing + Molex 16-02-0086 terminals, or a ready-made AMT cable. J2/J3 use the AMT102 order (B, 5V, A, X, G), so the cable is wired straight through
@@ -100,7 +100,26 @@ Setup tasks:
 - [ ] Debug config: ST-LINK, SWO at 170 MHz core clock
 - [ ] Add `.clang-format`, CI build (GitHub Actions) for the firmware
 
-## Phase 2: Board bring-up
+## Phase 1b: Firmware tests on the WeAct board (before building v2.0)
+
+The WeAct STM32G473CEU6 module, wired by hand to the real sensors, the Sabertooth and the Jetson. Same core, flash and peripherals as the STM32G474 (which adds the HRTIM, not used here).
+
+- [ ] Bench pin map for the 48-pin package, kept apart from the v2.0 one: PC0, PC1, PC2, PC3, PC5, PC7, PC8, PC9, PC12 and PD2 do not exist there, so RC 1 and 3, sonar echoes 2 and 4, the encoder 2 index, ToF I2C3 SCL and some GPIO must move
+- [ ] Check that solder bridges SB3 (PA9-PB6), SB5 (PA10-PB4), SB6 (PB6-CC1) and SB7 (PB4-CC2) are open
+- [ ] 5 V signals only on FT pins and through series resistors; encoders powered through a Schottky diode (PB4 and PB6 have a 5.0 V limit)
+- [ ] PA11 and PA12 are wired to the module's USB-C: do not use USB while they carry RC 4 and encoder 1 B
+- [ ] Encoders, index and speed estimate (Phase 3)
+- [ ] Sabertooth Packet Serial, telemetry and serial timeout (Phase 4)
+- [ ] Hardware E-stop: NC switch from the Sabertooth 5V to A1 and A2, DIP 6 OFF; the motors must stop in Packet Serial mode
+- [ ] Jetson protocol and `ros2_control` interface (Phases 5 and 7)
+- [ ] RC capture, arbitration and failsafe (Phase 6b)
+- [ ] Sonars and ToF sensors, bumper stop (Phase 6c)
+- [ ] CAN FD with an external transceiver (Phase 6d, optional)
+- [ ] Review the v2.0 schematic with the results before the order
+
+Only on v2.0: the final pin map, all the functions connected together, the power protections, the E-stop loop on the board, the bootloader buttons.
+
+## Phase 2: Board bring-up (v2.0)
 
 - [ ] Before power: check for shorts on +5V, +3V3 and the two fused sensor feeds; check the regulator orientation
 - [ ] Power from the Sabertooth 5 V (or a 5 V bench supply on J4 pins 1 and 2): measure +5V, +3V3 and the sensor feeds at the test points
@@ -256,6 +275,7 @@ The ST-LINK/V2 does not power the board: power it from the Sabertooth while flas
 | 2026-12-26 | One board, one MCU: merge the motor carrier and the ultrasonic bumper board (v2.0, "MyzharBot Motor and Sensor Control") | Bumper stops without the Jetson, one firmware, one UART and one ROS 2 driver, lower total cost |
 | 2026-12-26 | MCU: STM32G474RET6, LQFP64, 512 KB flash, on the board; no USB | The 48-pin package lacks pins; flash headroom for firmware development; the G473RET6 costs far more on LCSC |
 | 2026-12-26 | Go directly to v2.0, skip building v1.2 | Decided by Walter |
+| 2026-12-26 | Test the firmware features on the WeAct STM32G473CEU6 board before building v2.0 | Decided by Walter; a schematic problem found on the bench costs a wire, not a new PCB |
 | 2026-12-26 | Pins: encoders on TIM4/TIM3 (indexes on ETR), RC on TIM1, 4 sonar echoes on TIM8, paired triggers on TIM15, Sabertooth on USART1, Jetson on USART2 | Frees PB3 for SWO (no jumper), puts every 5 V input on an FT pin (no RC buffer), keeps the Jetson on a ROM bootloader port |
 | 2026-12-26 | RESET and BOOT buttons instead of Jetson-driven NRST and BOOT0 | Decided by Walter; the 3-pin Jetson cable stays |
 | 2026-12-26 | Board powered by the Sabertooth 5 V; main fuse 1.1 A rated 16 V or more | Enough for the 400 to 450 mA load; the fuse covers the fault where the 5 V fails towards battery voltage |

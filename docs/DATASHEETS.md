@@ -12,7 +12,7 @@ complete the set.
 | [Sabertooth2x32-user-manual.pdf](Sabertooth2x32-user-manual.pdf) | Sabertooth 2x32 | 5 V output 4.85-5.15 V, 1 A; S1 = RX, S2 = TX (3.5 V out); serial DIP switches 4-6; emergency stop on A1/A2; serial timeout |
 | [Sabertooth-packet-serial-reference.pdf](Sabertooth-packet-serial-reference.pdf) | Packet Serial protocol | Set command (keep-alive, shutdown, timeout), replies |
 | [Sabertooth2x32-quick-start.pdf](Sabertooth2x32-quick-start.pdf) | Sabertooth 2x32 | Wiring |
-| [AMT10-encoder-datasheet.pdf](AMT10-encoder-datasheet.pdf) | AMT102-V | Supply 3.6-5.5 V, 6 mA, output high VDD - 0.8 V, connector order B, 5V, A, X, G |
+| [AMT10-encoder-datasheet.pdf](AMT10-encoder-datasheet.pdf) | AMT102-V | Supply 3.6-5.5 V, 6 mA, output high at least VDD - 0.8 V (so up to VDD), connector order B, 5V, A, X, G |
 
 ## To download
 

@@ -6,7 +6,7 @@ The board reads the two wheel encoders, drives the Sabertooth 2x32 over Packet S
 
 > Status: v2.0 schematic done and checked against ST's pin data; PCB layout is next. Firmware is not written yet. See [hardware/motor-sensor-control](hardware/motor-sensor-control) for the design notes and [TODO.md](TODO.md) for the roadmap and the decision log.
 >
-> The earlier Motor IO Carrier v1.2 (a carrier for the WeAct STM32G473CEU6 module) was a transition design and will not be built; it is archived in [hardware/carrier-v1.2](hardware/carrier-v1.2).
+> The earlier Motor IO Carrier v1.2 (a carrier for the WeAct STM32G473CEU6 module) was a transition design and will not be built; it is archived in [hardware/carrier-v1.2](hardware/carrier-v1.2). The WeAct module itself is the test bench for the firmware, before v2.0 is built.
 
 ## Wiring
 
