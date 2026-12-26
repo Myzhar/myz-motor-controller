@@ -39,7 +39,7 @@ Status: v2.0 pin map and schematic are done and checked. **PCB layout is not sta
 | `docs/` | Datasheets, `DATASHEETS.md` (index: what is there, what to download, what each was checked for), `wiring-diagram.svg` (animated, v2.0) |
 | `README.md`, `TODO.md` | Root docs, updated to v2.0: hardware, pin map, roadmap by phase, decision log, open questions |
 
-Branch: all v2.0 work is on `hardware-v2-design` (pushed). `main` still holds v1.2 as the main design. No pull request is open.
+Branch: `main` holds v2.0 (merged from `hardware-v2-design`). Branch from `main` for new work.
 
 ## Scripts: the design is generated, never edit the KiCad schematic by hand
 
@@ -110,4 +110,4 @@ Full rationale and the risk table: `hardware/motor-sensor-control/README.md`, se
 
 - **JLCPCB**: project "Motor IO Carrier" and two saved quotes (full assembly, SMD only) are for **v1.2**, which will not be built. Nothing was ordered.
 - **LCSC cart**: five custom cables saved for **v1.2**. For v2.0 the Sabertooth cable must become 6-wire, and the E-stop cable now connects the switch between the two J6 pins. Encoder, Jetson and RC cables still fit. Nothing was ordered.
-- **myzhar.tech**: the project page (`_projects/myzharbot/myzharbot-motor-control.md` in Myzhar/myzhar.github.io) is updated to v2.0 by PR #177. Its v2.0 links point to the `hardware-v2-design` branch: update them if the branch is merged and deleted.
+- **myzhar.tech**: the project page (`_projects/myzharbot/myzharbot-motor-control.md` in Myzhar/myzhar.github.io) is updated to v2.0 by PR #177. Its v2.0 links point to `main`.

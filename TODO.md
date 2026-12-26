@@ -33,7 +33,7 @@ The board is v2.0. The Motor IO Carrier v1.2 (WeAct module on a carrier) was a t
 | Debugger | ST-LINK/V2 (original) | SWD + SWO |
 | RC radio | Eachine TX6 (2.4 GHz, 6 channels, pistol grip) and its PWM receiver (4 to 14 V) | Manual override: RC commands beat the Jetson setpoints. CH1 to CH4 on J9 |
 | Sonars | 4x HC-SR04 | 5 V, trigger at least 10 us, measurement cycle over 60 ms |
-| ToF sensors | 4x ST VL53L4CD (Pololu carriers for the first build) | 1 to 1300 mm, up to 100 Hz, one default I2C address: XSHUT per sensor |
+| ToF sensors | 4x ST VL53L4CD (Pololu carriers for the first build) | 1 to 1200 mm, up to 100 Hz, one default I2C address: XSHUT per sensor |
 | Level shifting | None on the inputs | 5 V signals go to 5 V tolerant (FT) pins through series resistors. Sonar triggers go out through two SN74LV1T34 at 5 V |
 
 ### Key numbers
