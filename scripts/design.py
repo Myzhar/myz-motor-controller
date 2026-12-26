@@ -47,7 +47,7 @@ FP = {
 LCSC_R = {"330": "C23138", "100": "C22775", "1k": "C21190", "10k": "C25804", "100k": "C25803",
           "2k2": "C4190", "680": "C23228 verify", "1k5": "C22843 verify", "120": "C22787 verify"}
 LCSC_C = {"100nF": "C14663", "100pF": "C14858", "1uF": "C15849", "4.7uF": "C19666 verify",
-          "10uF": "C15850", "22uF": "C45783 verify", "47uF": "verify", "18pF": "C1647 verify"}
+          "10uF": "C15850", "10nF": "C57112", "47uF": "verify", "18pF": "C1647 verify"}
 
 PARTS = []
 _group = [""]
@@ -94,7 +94,8 @@ C("4.7uF", "+3V3", "GND", "VDD bulk")
 part("FB1", "Device:FerriteBead_Small", "600R@100MHz", "Inductor_SMD:L_0603_1608Metric",
      {"1": "+3V3", "2": "+3V3A"}, True, "VDDA filter", "C1015 verify")
 C("1uF", "+3V3A", "GND", "VDDA / VREF+ bulk")
-C("100nF", "+3V3A", "GND", "VDDA / VREF+ decoupling")
+C("100nF", "+3V3A", "GND", "VREF+ decoupling (DS12712 figure 17)")
+C("10nF", "+3V3A", "GND", "VDDA decoupling (DS12712 figure 17)")
 part("Y1", "Device:Crystal_GND24", "8MHz", FP["XTAL"],
      {"1": "OSC_IN", "2": "GND", "3": "OSC_OUT", "4": "GND"}, True,
      "8 MHz crystal, 3225, 12 pF load (18 pF capacitors assume about 3 pF of stray)", "verify")
@@ -121,17 +122,19 @@ part("Q1", "Device:Q_PMOS_GSD", "AO3401A", FP["SOT23"], {"1": "GND", "2": "+5V",
 part(nxt("D"), "Device:D_TVS", "SMAJ5.0CA", FP["SMA"], {"1": "+5V", "2": "GND"}, True,
      "Bidirectional TVS on +5V", "verify", "SMAJ5.0CA")
 C("10uF", "+5V", "GND", "+5V bulk", "C0805")
-part("U2", "Regulator_Linear:AMS1117-3.3", "AMS1117-3.3", FP["SOT223"],
+part("U2", "Regulator_Linear:AMS1117-3.3", "LDL1117S33R", FP["SOT223"],
      {"1": "GND", "2": "+3V3", "3": "+5V"}, True,
-     "3.3 V LDO in SOT-223: about 0.3 W at 200 mA, too hot for a SOT-23-5 part", "C6186", "AMS1117-3.3")
+     "3.3 V LDO in SOT-223 (1117 pinout: GND, VOUT, VIN, tab = VOUT). Chosen over the AMS1117 because its "
+     "loop is designed for ceramic output capacitors (the AMS1117 needs a tantalum) and it accepts 18 V in",
+     "C435835", "LDL1117S33R")
 C("10uF", "+5V", "GND", "LDO input", "C0805")
-C("22uF", "+3V3", "GND", "LDO output", "C0805")
+C("10uF", "+3V3", "GND", "LDO output (ceramic, as the LDL1117 datasheet requires)", "C0805")
 R("1k", "+3V3", "PWR_LED", "Power LED resistor")
 part(nxt("D"), "Device:LED", "GREEN", FP["LED"], {"1": "GND", "2": "PWR_LED"}, True,
      "Power LED, +3V3 present", "C72043 verify")
 part("F2", "Device:Polyfuse", "0.5A", FP["FUSE1206"], {"1": "+5V", "2": "+5V_EXT"}, True,
-     "Fuse for the 5 V that leaves the board (sonars, RC receiver, encoders, E-stop loop): "
-     "a shorted cable cannot take the MCU down", "verify")
+     "Fuse for the 5 V that leaves the board (sonars, RC receiver, encoders, E-stop loop). Pick a "
+     "low-resistance part: the HC-SR04 needs 4.5 V", "verify")
 C("47uF", "+5V_EXT", "GND", "Bulk for the sonar transmit bursts", "C1206")
 part("F3", "Device:Polyfuse", "0.35A", FP["FUSE1206"], {"1": "+3V3", "2": "+3V3_EXT"}, True,
      "Fuse for the 3.3 V that leaves the board (ToF sensors)", "verify")
@@ -226,12 +229,13 @@ for s in range(1, 5):
 group("ToF (VL53L4CD): I2C1 front, I2C3 rear, XSHUT and INT per sensor")
 for bus in ("TOFF", "TOFR"):
     for sig in ("SCL", "SDA"):
-        R("2k2", "+3V3", f"{bus}_{sig}", f"I2C pull-up {bus}_{sig}")
+        R("2k2", "+3V3_EXT", f"{bus}_{sig}", f"I2C pull-up {bus}_{sig}, on the sensor supply")
         R("100", f"{bus}_{sig}", f"{bus}_{sig}_C", f"Series 100 ohm on {bus}_{sig}: the cables run near the motors")
 for t in range(1, 5):
     bus = "TOFF" if t <= 2 else "TOFR"
-    R("10k", "+3V3", f"TOF{t}_INT", f"ToF {t} GPIO1 pull-up (open-drain output)")
-    R("10k", "+3V3", f"TOF{t}_XSHUT", f"ToF {t} XSHUT pull-up: never floating (ST datasheet)")
+    R("10k", "+3V3_EXT", f"TOF{t}_INT", f"ToF {t} GPIO1 pull-up (open-drain output)")
+    R("10k", "+3V3_EXT", f"TOF{t}_XSHUT", f"ToF {t} XSHUT pull-up to the sensor supply; drive the MCU pin open-drain, "
+      "so XSHUT is never raised while the sensor supply is off (VL53L4CD power sequence)")
     part(f"J{13 + t}", "Connector_Generic:Conn_01x06", f"TOF{t}", FP["XH6"],
          {"1": "+3V3_EXT", "2": "GND", "3": f"{bus}_SDA_C", "4": f"{bus}_SCL_C", "5": f"TOF{t}_XSHUT",
           "6": f"TOF{t}_INT"}, False,

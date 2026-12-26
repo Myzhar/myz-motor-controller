@@ -62,7 +62,7 @@
 <text x="740" y="628" class="bsub" text-anchor="middle" >BOOT + RESET = ROM bootloader on USART2</text>
 <rect x="645" y="660" width="190" height="58" rx="5" fill="#0d1f3c" stroke="#c9d6ee"/>
 <text x="740" y="680" class="bsub" text-anchor="middle" >Fuse, P-FET, TVS</text>
-<text x="740" y="696" class="bsub" text-anchor="middle" >AMS1117 3.3 V, sensor fuses</text>
+<text x="740" y="696" class="bsub" text-anchor="middle" >LDL1117 3.3 V, sensor fuses</text>
 <text x="740" y="712" class="bsub" text-anchor="middle" >B5819W to encoder 5 V</text>
 <rect x="650" y="770" width="180" height="58" rx="5" fill="#0d1f3c" stroke="#c9d6ee"/>
 <text x="740" y="790" class="bsub" text-anchor="middle" >2x SN74LV1T34: triggers to 5 V</text>

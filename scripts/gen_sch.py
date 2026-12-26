@@ -158,7 +158,7 @@ print("column ends (max 575):", [round(c[2]) for c in cols])
 
 text(f"{D.BOARD_NAME} v{D.BOARD_REV}", 38.1, 30.48, 4)
 text("STM32G474RET6: encoders TIM4/TIM3, RC TIM1, sonar echoes TIM8, triggers TIM15 one-pulse, Sabertooth USART1, "
-     "Jetson USART2 (ROM bootloader port), CAN FD on FDCAN2 (TJA1051T/3), ToF I2C1 front / I2C3 rear. Pin map: generator/pinmap.py", 38.1, 38.1, 2)
+     "Jetson USART2 (ROM bootloader port), CAN FD on FDCAN2 (TJA1051T/3), ToF I2C1 front / I2C3 rear. Pin map: scripts/pinmap.py", 38.1, 38.1, 2)
 text("Firmware: disable UCPD dead-battery pull-downs (PB4, PB6) first thing in main(). LEDs sink current; "
      "PC13-PC15 must never source current. Sabertooth: DIP switch 6 OFF (hardware E-stop on A1/A2), serial timeout set.", 38.1, 43.18, 2)
 
@@ -168,6 +168,7 @@ sch = ["(kicad_sch (version 20230121) (generator eeschema)", f"  (uuid {ROOT})",
        "  (lib_symbols"] + ["    " + b.replace("\n", "\n    ") for b in libs.values()] + ["  )"] + items + \
       ['  (sheet_instances (path "/" (page "1")))', ")"]
 import os
-os.makedirs("../kicad", exist_ok=True)
-open(f"../kicad/{D.PROJECT}.kicad_sch", "w").write("\n".join(sch) + "\n")
+KICAD_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "hardware", "motor-sensor-control", "kicad")
+os.makedirs(KICAD_DIR, exist_ok=True)
+open(os.path.join(KICAD_DIR, f"{D.PROJECT}.kicad_sch"), "w").write("\n".join(sch) + "\n")
 print("symbols", len(D.PARTS), "items", len(items))

@@ -3,7 +3,7 @@ import re, subprocess, sys, tempfile, os
 import design as D
 from pinmap import PINMAP
 
-sch = os.path.join(os.path.dirname(__file__), "..", "kicad", f"{D.PROJECT}.kicad_sch")
+sch = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "hardware", "motor-sensor-control", "kicad", f"{D.PROJECT}.kicad_sch")
 net_file = tempfile.mktemp(suffix=".net")
 subprocess.run(["kicad-cli", "sch", "export", "netlist", "--format", "kicadsexpr", "-o", net_file, sch],
                check=True, capture_output=True)
