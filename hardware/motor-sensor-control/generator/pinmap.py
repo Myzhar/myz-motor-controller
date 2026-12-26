@@ -19,7 +19,7 @@ PINMAP = {
  "PA9":  ("RC2",      "RC ch 2",                  "TIM1_CH2",   True),
  "PC2":  ("RC3",      "RC ch 3",                  "TIM1_CH3",   True),
  "PA11": ("RC4",      "RC ch 4",                  "TIM1_CH4",   True),
- "PC10": ("ESTOP",    "E-stop input, EXTI10",     None,         True),
+ "PC10": ("ESTOP",    "E-stop loop monitor, EXTI10: high = run, low = STOP", None, True),
  # Bumper
  "PC6":  ("US1_ECHO", "Sonar 1 echo",             "TIM8_CH1",   True),
  "PC7":  ("US2_ECHO", "Sonar 2 echo",             "TIM8_CH2",   True),
@@ -49,8 +49,8 @@ PINMAP = {
  "PC3":  ("LED_TOF2", "ToF 2 yellow LED",         None,         False),
  "PC14": ("LED_TOF3", "ToF 3 yellow LED",         None,         False),
  "PC15": ("LED_TOF4", "ToF 4 yellow LED",         None,         False),
- # Spare
- "PB10": ("TP_PB10",  "Spare, test pad only",     None,         False),
+ # CAN mode
+ "PB10": ("CAN_S",    "CAN transceiver S: low = normal, high = silent", None, False),
  # System
  "PA13": ("SWDIO",    "Debug SWDIO",              "SYS_JTMS-SWDIO", False),
  "PA14": ("SWCLK",    "Debug SWCLK",              "SYS_JTCK-SWCLK", False),

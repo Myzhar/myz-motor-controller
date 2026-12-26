@@ -97,9 +97,9 @@ for x, s in ((690, "RESET"), (790, "BOOT")):
     a(f'<circle cx="{x}" cy="573" r="7" fill="#555" stroke="#999"/>')
     text(x, 600, s, "bsub", "middle")
 text(740, 624, "BOOT + RESET = ROM bootloader on USART2", "bsub", "middle")
-a('<rect x="660" y="660" width="160" height="58" rx="5" fill="#0d1f3c" stroke="#c9d6ee"/>')
+a('<rect x="645" y="660" width="190" height="58" rx="5" fill="#0d1f3c" stroke="#c9d6ee"/>')
 text(740, 676, "Fuse, P-FET, TVS", "bsub", "middle")
-text(740, 692, "AP2112K 3.3 V LDO", "bsub", "middle")
+text(740, 692, "AMS1117 3.3 V, sensor fuses", "bsub", "middle")
 text(740, 708, "B5819W to encoder 5 V", "bsub", "middle")
 a('<rect x="650" y="770" width="180" height="58" rx="5" fill="#0d1f3c" stroke="#c9d6ee"/>')
 text(740, 786, "2x SN74LV1T34: triggers to 5 V", "bsub", "middle")
@@ -137,15 +137,17 @@ for i in range(4):
     text(290, 770 + 22 * i, f"CH{i + 1}", "pin", "end")
 # E-stop
 a('<rect x="40" y="880" width="260" height="60" rx="8" class="box"/>')
-text(60, 898, "E-stop, NC to GND", "title")
-text(60, 916, "open = STOP", "sub")
-text(290, 910, "IN", "pin", "end")
+text(60, 898, "E-stop, NC", "title")
+text(60, 916, "open = motors off", "sub")
+text(60, 930, "(hardware, no MCU)", "sub")
+text(290, 900, "+5V", "pin", "end")
+text(290, 922, "LOOP", "pin", "end")
 
 left = [(180, "PA2 USART2_TX"), (210, "PA3 USART2_RX"), (240, "GND"),
         (360, "3V3"), (395, "PA13 SWDIO"), (430, "PA14 SWCLK"), (465, "PB3 SWO"), (500, "NRST"), (530, "GND"),
         (640, "CANH"), (662, "CANL"),
         (770, "PC0 TIM1_CH1"), (792, "PA9 TIM1_CH2"), (814, "PC2 TIM1_CH3"), (836, "PA11 TIM1_CH4"),
-        (910, "PC10 E-STOP")]
+        (900, "+5V (fused)"), (922, "LOOP · PC10 monitor")]
 for y, s in left:
     text(BX0 + 10, y, s, "bpin")
 wire(f"M{BX0},180 H300", C["uart"], "flow")
@@ -161,7 +163,8 @@ wire(f"M300,640 H{BX0}", C["can"], "flow bidir")
 wire(f"M300,662 H{BX0}", C["can"], "flow bidir")
 for i in range(4):
     wire(f"M300,{770 + 22 * i} H{BX0}", C["rc"], "flow slow")
-wire(f"M300,910 H{BX0}", C["estop"], "flow slow")
+wire(f"M{BX0},900 H300", C["5v"])
+wire(f"M300,922 H{BX0}", C["estop"], "flow slow")
 for y, _ in left:
     term(300, y)
     term(BX0, y)
@@ -199,14 +202,14 @@ motor(430, 1)
 encoder(410, 1)
 motor(620, 2)
 encoder(600, 2)
-for y, s in [(180, "5V"), (220, "0V"), (270, "S1"), (310, "S2")]:
+for y, s in [(180, "5V"), (220, "0V"), (270, "S1"), (310, "S2"), (338, "A1+A2")]:
     text(SX + 10, y, s)
 for y, s in [(200, "B+"), (250, "B−")]:
     text(SX + 230, y, s, "pin", "end")
 for x, s in [(SX + 150, "M1A"), (SX + 180, "M1B"), (SX + 205, "M2A"), (SX + 230, "M2B")]:
     a(f'<text x="{x}" y="358" class="pin" text-anchor="middle" style="font-size:9.5px">{s}</text>')
 
-right = [(180, "+5V IN (fuse, P-FET)"), (220, "GND"), (270, "PC4 USART1_TX"), (310, "PA10 USART1_RX"), (365, "+5V_ENC (B5819W)"), (390, "GND"),
+right = [(180, "+5V IN (fuse, P-FET)"), (220, "GND"), (270, "PC4 USART1_TX"), (310, "PA10 USART1_RX"), (338, "E-STOP LOOP (enable)"), (365, "+5V_ENC (B5819W)"), (390, "GND"),
          (430, "PA12 TIM4_CH2"), (480, "PB6 TIM4_CH1"), (505, "PA8 TIM4_ETR"),
          (620, "PB5 TIM3_CH2"), (670, "PB4 TIM3_CH1"), (695, "PD2 TIM3_ETR")]
 for y, s in right:
@@ -223,6 +226,7 @@ wire(f"M{SX},180 H{BX1}", C["5v"], "thick")
 wire(f"M{SX},220 H{BX1}", C["gnd"], "thick")
 wire(f"M{BX1},270 H{SX}", C["sabre"], "flow")
 wire(f"M{SX},310 H{BX1}", C["sabre"], "flow")
+wire(f"M{BX1},338 H{SX}", C["estop"], "flow slow")
 # encoder supply rails
 RX5, RXG = BX1 + 80, BX1 + 100
 wire(f"M{BX1},365 H{RX5} V645", C["5v"])
@@ -239,7 +243,7 @@ for y in (430, 480, 505, 620, 670, 695):
     wire(f"M{SX},{y} H{BX1}", C["enc"], "flow fast")
 for y, _ in right:
     term(BX1, y)
-for y in (180, 220, 270, 310, 430, 455, 480, 505, 530, 620, 645, 670, 695, 720):
+for y in (180, 220, 270, 310, 338, 430, 455, 480, 505, 530, 620, 645, 670, 695, 720):
     term(SX, y)
 
 # ================================================================ bottom: sonars and ToF
@@ -312,7 +316,7 @@ leg = [
     (C["pwr"], "thick", "Battery / motor power"), (C["uart"], "flow", "UART to Jetson (3.3 V)"),
     (C["sabre"], "flow", "Packet Serial (Sabertooth)"), (C["enc"], "flow fast", "Encoder A/B/X, 5 V"),
     (C["dbg"], "flow", "SWD / SWO debug"), (C["3v3"], "", "3V3 target sense"),
-    (C["rc"], "flow slow", "RC PWM, TIM1 capture"), (C["estop"], "flow slow", "E-stop"),
+    (C["rc"], "flow slow", "RC PWM, TIM1 capture"), (C["estop"], "flow slow", "E-stop enable loop"),
     (C["sonar"], "flow", "Sonar trigger / echo"), (C["i2c"], "bidir", "ToF I2C (front, rear)"),
     (C["ctl"], "flow", "ToF XSHUT / INT"), (C["can"], "flow bidir", "CAN bus"),
 ]
@@ -326,7 +330,7 @@ a('<text x="40" y="1250" class="sub" style="font-size:12px">5 V inputs (encoders
   'echoes) reach 5 V tolerant (FT) pins through series resistors, no level shifter. Sonar triggers fire in pairs '
   '(1/3, 2/4) from TIM15; echoes are timed by TIM8.</text>')
 a('<text x="40" y="1270" class="sub" style="font-size:12px">The board and the encoders run from the Sabertooth 5 V BEC '
-  '(encoders through a B5819W). The Jetson can reflash the MCU over the same UART after BOOT + RESET.</text>')
+  '(encoders through a B5819W). The E-stop switch opens the 5 V enable to Sabertooth A1/A2. The Jetson can reflash the MCU over the same UART after BOOT + RESET.</text>')
 a('</svg>')
 
 dst = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "wiring-diagram.svg")

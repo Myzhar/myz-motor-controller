@@ -87,9 +87,10 @@ def place(p, at):
     pins = pins_of(block)
     x, y, rot = at
     is_mcu = p["ref"] == "U1"
+    half = 6 if len(pins) <= 2 or rot else max(8.0, max(abs(v[1]) for v in pins.values()) + 5.5)
     props = [
-        ("Reference", p["ref"], x + 2.54, y - 6),
-        ("Value", p["value"], x + 2.54, y + 6.5),
+        ("Reference", p["ref"], x + 2.54, y - half),
+        ("Value", p["value"], x + 2.54, y + half + 0.5),
         ("Footprint", p["fp"], x, y), ("Datasheet", "~", x, y), ("Description", p["desc"], x, y),
         ("LCSC", p["lcsc"], x, y), ("MPN", p["mpn"], x, y),
     ]
@@ -120,28 +121,46 @@ def text(s, x, y, size=1.8):
                  % (s, x, y, size, size, uid()))
 
 
-# Layout on an A1 sheet (841 x 594 mm): MCU in the middle, groups of small parts on grids
+# Layout on an A1 sheet (841 x 594 mm): MCU in the middle, one titled block per functional group,
+# stacked in a left and a right column. Nets connect by label, so no wires are drawn.
 mcu = D.PARTS[0]
-place(mcu, (419.1, 297.18, 0))
-groups = defaultdict(list)
+place(mcu, (431.8, 297.18, 0))
+SMALL = ("R", "C", "D", "FB", "F", "TP", "H")
+cols = [[30.48, 365.0, 53.34], [497.84, 815.0, 53.34]]     # x0, x1, current y
+order = []
 for p in D.PARTS[1:]:
-    groups[re.match(r"[A-Z]+", p["ref"]).group()].append(p)
-origins = {"J": (38.1, 63.5, 30.48, 6), "R": (515.62, 58.42, 34.29, 9), "C": (515.62, 386.08, 34.29, 9),
-           "D": (190.5, 393.7, 22.86, 6), "U": (254.0, 101.6, 50.8, 3), "Q": (190.5, 177.8, 25.4, 1),
-           "F": (228.6, 177.8, 25.4, 1), "FB": (254.0, 177.8, 25.4, 1), "Y": (279.4, 177.8, 25.4, 1),
-           "SW": (190.5, 228.6, 25.4, 2), "TP": (279.4, 228.6, 25.4, 1), "JP": (304.8, 228.6, 25.4, 1), "H": (190.5, 520.7, 15.24, 4)}
-for g, plist in groups.items():
-    x0, y0, step, cols = origins[g]
-    for k, p in enumerate(plist):
-        rot = 90 if g in ("R", "C", "D", "FB", "F") else 0
-        rowstep = 33.02 if g in ("R", "C", "D") else (step if g != "J" else 27.94)
-        place(p, (x0 + step * (k % cols), y0 + rowstep * (k // cols), rot))
+    if p["group"] not in order:
+        order.append(p["group"])
+for g in order:
+    plist = [p for p in D.PARTS[1:] if p["group"] == g]
+    col = min(cols, key=lambda c: c[2])
+    x0, x1, y = col
+    text(g, x0, y, 2.2)
+    y += 5.08
+    x, rowh = x0, 0.0
+    for p in plist:
+        kind = re.match(r"[A-Z]+", p["ref"]).group()
+        small = kind in SMALL
+        npins = len(pins_of(libs.get(p["sym"]) or libs.setdefault(p["sym"], lib_symbol(p["sym"]))))
+        w = 35.56 if small else 55.88
+        h = 27.94 if small else max(35.56, npins * 2.54 + 17.78)
+        if kind in ("H", "TP"):
+            w, h = 22.86, 22.86
+        if x + w > x1:
+            x, y, rowh = x0, y + rowh, 0.0
+        cx = round((x + w / 2) / 1.27) * 1.27
+        cy = round((y + h / 2) / 1.27) * 1.27
+        place(p, (cx, cy, 90 if kind in ("R", "C", "FB", "F") else 0))
+        x += w
+        rowh = max(rowh, h)
+    col[2] = y + rowh + 7.62
+print("column ends (max 575):", [round(c[2]) for c in cols])
 
 text(f"{D.BOARD_NAME} v{D.BOARD_REV}", 38.1, 30.48, 4)
 text("STM32G474RET6: encoders TIM4/TIM3, RC TIM1, sonar echoes TIM8, triggers TIM15 one-pulse, Sabertooth USART1, "
      "Jetson USART2 (ROM bootloader port), CAN FD on FDCAN2 (TJA1051T/3), ToF I2C1 front / I2C3 rear. Pin map: generator/pinmap.py", 38.1, 38.1, 2)
 text("Firmware: disable UCPD dead-battery pull-downs (PB4, PB6) first thing in main(). LEDs sink current; "
-     "PC13-PC15 must never source current.", 38.1, 43.18, 2)
+     "PC13-PC15 must never source current. Sabertooth: DIP switch 6 OFF (hardware E-stop on A1/A2), serial timeout set.", 38.1, 43.18, 2)
 
 sch = ["(kicad_sch (version 20230121) (generator eeschema)", f"  (uuid {ROOT})", '  (paper "A1")',
        '  (title_block (title "%s") (rev "%s") (comment 1 "STM32G474RET6, motor control, sonar and ToF bumper"))'
