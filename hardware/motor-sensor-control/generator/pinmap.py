@@ -13,8 +13,8 @@ PINMAP = {
  "PA2":  ("JET_TX",   "Jetson UART TX (bootloader)", "USART2_TX", False),
  "PA3":  ("JET_RX",   "Jetson UART RX (bootloader)", "USART2_RX", False),
  "PB8":  ("BOOT0",    "BOOT0, BOOT button to 3.3 V via 330R, 10k pull-down", None,  False),
- "PB10": ("LOG_TX",   "LOG UART TX",              "USART3_TX",  False),
- "PB11": ("LOG_RX",   "LOG UART RX",              "USART3_RX",  False),
+ "PB12": ("CAN_RX",   "CAN RX from the TJA1051T/3",  "FDCAN2_RX", False),
+ "PB13": ("CAN_TX",   "CAN TX to the TJA1051T/3",    "FDCAN2_TX", False),
  "PC0":  ("RC1",      "RC ch 1 (also SBUS/iBUS)", "TIM1_CH1",   True),
  "PA9":  ("RC2",      "RC ch 2",                  "TIM1_CH2",   True),
  "PC2":  ("RC3",      "RC ch 3",                  "TIM1_CH3",   True),
@@ -35,8 +35,8 @@ PINMAP = {
  "PB1":  ("TOF2_XSHUT","ToF 2 XSHUT",             None,         False),
  "PB2":  ("TOF3_XSHUT","ToF 3 XSHUT",             None,         False),
  "PC5":  ("TOF4_XSHUT","ToF 4 XSHUT",             None,         False),
- "PB12": ("TOF1_INT", "ToF 1 GPIO1 interrupt, EXTI12", None,     False),
- "PB13": ("TOF2_INT", "ToF 2 GPIO1 interrupt, EXTI13", None,     False),
+ "PB11": ("TOF1_INT", "ToF 1 GPIO1 interrupt, EXTI11", None,     False),
+ "PC12": ("TOF2_INT", "ToF 2 GPIO1 interrupt, EXTI12", None,     False),
  "PA0":  ("TOF3_INT", "ToF 3 GPIO1 interrupt, EXTI0",  None,     False),
  "PA1":  ("TOF4_INT", "ToF 4 GPIO1 interrupt, EXTI1",  None,     False),
  # LEDs
@@ -50,7 +50,7 @@ PINMAP = {
  "PC14": ("LED_TOF3", "ToF 3 yellow LED",         None,         False),
  "PC15": ("LED_TOF4", "ToF 4 yellow LED",         None,         False),
  # Spare
- "PC12": ("TP_PC12",  "Spare, test pad only",     None,         False),
+ "PB10": ("TP_PB10",  "Spare, test pad only",     None,         False),
  # System
  "PA13": ("SWDIO",    "Debug SWDIO",              "SYS_JTMS-SWDIO", False),
  "PA14": ("SWCLK",    "Debug SWCLK",              "SYS_JTCK-SWCLK", False),

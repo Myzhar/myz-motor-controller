@@ -39,7 +39,7 @@ FP = {
 # Basic-part LCSC numbers used by v1.2 or well known; the rest are marked "verify"
 LCSC = {
     "R330": "C23138", "R100": "C22775", "R1k": "C21190", "R10k": "C25804", "R100k": "C25803",
-    "R2k2": "C4190", "R680": "C23228 verify",
+    "R2k2": "C4190", "R120": "C22787 verify", "R680": "C23228 verify",
     "C100n": "C14663", "C100p": "C14858", "C1u": "C15849", "C4u7": "C19666 verify",
     "C10u": "C15850", "C20p": "C1648 verify",
 }
@@ -131,8 +131,6 @@ for c in range(1, 5):
 R("100", "SAB_S1", "SAB_S1_C", "Series 100 ohm to Sabertooth S1")
 R("100", "JET_TX", "JET_TX_C", "Series 100 ohm to Jetson RX")
 R("100", "JET_RX_C", "JET_RX", "Series 100 ohm from Jetson TX")
-R("100", "LOG_TX", "LOG_TX_C", "Series 100 ohm, LOG TX")
-R("100", "LOG_RX_C", "LOG_RX", "Series 100 ohm, LOG RX")
 
 # Encoder supply through a Schottky (as v1.2): about 4.6 V, so the encoder A outputs stay under the
 # 5.0 V limit of the FT_c pins PB4 and PB6. The AMT102-V accepts 3.6 to 5.5 V.
@@ -156,9 +154,21 @@ part("J5", "Connector_Generic:Conn_01x03", "JETSON", FP["XH3"],
      "Jetson UART: GND, TX to Jetson pin 10, RX from Jetson pin 8 (v1.2 pinout)", "", "JST B3B-XH-A")
 part("J6", "Connector_Generic:Conn_01x02", "E-STOP", FP["XH2"], {"1": "ESTOP_C", "2": "GND"}, False,
      "E-stop, NC switch to GND: open = STOP (v1.2 pinout)", "", "JST B2B-XH-A")
-part("J7", "Connector_Generic:Conn_01x03", "LOG", FP["H3"],
-     {"1": "LOG_TX_C", "2": "LOG_RX_C", "3": "GND"}, False, "LOG UART, 3.3 V only (v1.2 pinout)",
-     "", "2.54 mm 1x3 header")
+# --- CAN FD: TJA1051T/3 (5 V supply, 3.3 V VIO), ESD, jumper-selectable 120 ohm termination ----
+part("U5", "Interface_CAN_LIN:TJA1051T-3", "TJA1051T/3", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+     {"1": "CAN_TX", "2": "GND", "3": "+5V", "4": "CAN_RX", "5": "+3V3", "6": "CANL", "7": "CANH",
+      "8": "GND"}, True, "CAN FD transceiver, S tied low = normal mode", "C38695 verify", "TJA1051T/3,118")
+C("100nF", "+5V", "GND", "U5 VCC decoupling")
+C("100nF", "+3V3", "GND", "U5 VIO decoupling")
+part(nxt("D"), "Device:D_TVS_Dual_AAC", "PESD2CAN", FP["SOT23"], {"1": "CANH", "2": "CANL", "3": "GND"}, True,
+     "CAN bus ESD protection", "verify", "PESD2CAN")
+R("120", "CANH", "CAN_TERM", "CAN termination, active with JP1 fitted")
+part("JP1", "Connector_Generic:Conn_01x02", "CAN TERM", "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+     {"1": "CAN_TERM", "2": "CANL"}, False, "Fit the jumper only on the boards at the two ends of the bus",
+     "", "2.54 mm 1x2 header + jumper")
+for ref in ("J7", "J18"):
+    part(ref, "Connector_Generic:Conn_01x03", "CAN", FP["XH3"], {"1": "CANH", "2": "CANL", "3": "GND"}, False,
+         "CAN bus: CANH, CANL, GND (two connectors in parallel for daisy-chaining)", "", "JST B3B-XH-A")
 part("J8", "Connector_Generic:Conn_01x06", "SWD", FP["H6"],
      {"1": "+3V3", "2": "SWCLK", "3": "GND", "4": "SWDIO", "5": "NRST", "6": "SWO"}, False,
      "SWD for ST-LINK/V2: 3V3 (VTref), SWCLK, GND, SWDIO, NRST, SWO", "", "2.54 mm 1x6 header")
@@ -212,8 +222,8 @@ for i in range(1, 5):
     part(nxt("D"), "Device:LED", "YELLOW", FP["LED"], {"1": f"LED_TOF{i}", "2": f"LED_TOF{i}_A"}, True,
          f"ToF {i} LED", "C72038 verify")
 
-part("TP1", "Connector:TestPoint", "PC12", "TestPoint:TestPoint_Pad_D1.0mm", {"1": "TP_PC12"}, False,
-     "Spare PC12 (5 V tolerant), test pad")
+part("TP1", "Connector:TestPoint", "PB10", "TestPoint:TestPoint_Pad_D1.0mm", {"1": "TP_PB10"}, False,
+     "Spare PB10, test pad")
 
 # --- Mounting holes ---------------------------------------------------------------------------
 for i in range(4):

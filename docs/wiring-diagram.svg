@@ -68,6 +68,9 @@
 <text x="740" y="790" class="bsub" text-anchor="middle" >2x SN74LV1T34: triggers to 5 V</text>
 <text x="740" y="806" class="bsub" text-anchor="middle" >echo: 1k + 10k pull-down</text>
 <text x="740" y="822" class="bsub" text-anchor="middle" >ToF INT: 10k pull-up</text>
+<rect x="496" y="680" width="130" height="40" rx="5" fill="#0d1f3c" stroke="#c9d6ee"/>
+<text x="561" y="698" class="bsub" text-anchor="middle" >TJA1051T/3, FDCAN2</text>
+<text x="561" y="714" class="bsub" text-anchor="middle" >PB12 RX, PB13 TX</text>
 <rect x="40" y="120" width="260" height="150" rx="8" class="box"/>
 <text x="60" y="142" class="title" text-anchor="start" >NVIDIA Jetson AGX Orin</text>
 <text x="60" y="160" class="sub" text-anchor="start" >40-pin header, 3.3 V logic</text>
@@ -83,6 +86,11 @@
 <text x="290" y="469" class="pin" text-anchor="end" >13 · SWO</text>
 <text x="290" y="504" class="pin" text-anchor="end" >15 · NRST</text>
 <text x="290" y="534" class="pin" text-anchor="end" >20 · GND</text>
+<rect x="40" y="580" width="260" height="100" rx="8" class="box"/>
+<text x="60" y="602" class="title" text-anchor="start" >CAN bus (J7, J18)</text>
+<text x="60" y="620" class="sub" text-anchor="start" >120 Ω termination with JP1</text>
+<text x="290" y="644" class="pin" text-anchor="end" >CANH</text>
+<text x="290" y="666" class="pin" text-anchor="end" >CANL</text>
 <rect x="40" y="710" width="260" height="140" rx="8" class="box"/>
 <text x="60" y="732" class="title" text-anchor="start" >RC receiver (Eachine TX6)</text>
 <text x="60" y="750" class="sub" text-anchor="start" >PWM, powered from J9 +5V</text>
@@ -103,6 +111,8 @@
 <text x="490" y="469" class="bpin" text-anchor="start" >PB3 SWO</text>
 <text x="490" y="504" class="bpin" text-anchor="start" >NRST</text>
 <text x="490" y="534" class="bpin" text-anchor="start" >GND</text>
+<text x="490" y="644" class="bpin" text-anchor="start" >CANH</text>
+<text x="490" y="666" class="bpin" text-anchor="start" >CANL</text>
 <text x="490" y="774" class="bpin" text-anchor="start" >PC0 TIM1_CH1</text>
 <text x="490" y="796" class="bpin" text-anchor="start" >PA9 TIM1_CH2</text>
 <text x="490" y="818" class="bpin" text-anchor="start" >PC2 TIM1_CH3</text>
@@ -117,6 +127,8 @@
 <path d="M480,465 H300" class="w flow" stroke="#9467bd" />
 <path d="M300,500 H480" class="w flow" stroke="#9467bd" />
 <path d="M300,530 H480" class="w " stroke="#444444" />
+<path d="M300,640 H480" class="w flow bidir" stroke="#1a9e77" />
+<path d="M300,662 H480" class="w flow bidir" stroke="#1a9e77" />
 <path d="M300,770 H480" class="w flow slow" stroke="#17becf" />
 <path d="M300,792 H480" class="w flow slow" stroke="#17becf" />
 <path d="M300,814 H480" class="w flow slow" stroke="#17becf" />
@@ -140,6 +152,10 @@
 <circle cx="480" cy="500" r="3.5" fill="#333" class="dot"/>
 <circle cx="300" cy="530" r="3.5" fill="#333" class="dot"/>
 <circle cx="480" cy="530" r="3.5" fill="#333" class="dot"/>
+<circle cx="300" cy="640" r="3.5" fill="#333" class="dot"/>
+<circle cx="480" cy="640" r="3.5" fill="#333" class="dot"/>
+<circle cx="300" cy="662" r="3.5" fill="#333" class="dot"/>
+<circle cx="480" cy="662" r="3.5" fill="#333" class="dot"/>
 <circle cx="300" cy="770" r="3.5" fill="#333" class="dot"/>
 <circle cx="480" cy="770" r="3.5" fill="#333" class="dot"/>
 <circle cx="300" cy="792" r="3.5" fill="#333" class="dot"/>
@@ -371,7 +387,7 @@
 <path d="M802,960 V1042.5 H1110 V1130" class="w flow" stroke="#8a8a8a" />
 <circle cx="802" cy="960" r="3.5" fill="#333" class="dot"/>
 <circle cx="1110" cy="1130" r="3.5" fill="#333" class="dot"/>
-<text x="825" y="952" class="vpin" transform="rotate(-90 825 952)">PB12 INT1</text>
+<text x="825" y="952" class="vpin" transform="rotate(-90 825 952)">PB11 INT1</text>
 <path d="M1130,1130 V1035.0 H821 V960" class="w flow" stroke="#8a8a8a" />
 <circle cx="821" cy="960" r="3.5" fill="#333" class="dot"/>
 <circle cx="1130" cy="1130" r="3.5" fill="#333" class="dot"/>
@@ -379,7 +395,7 @@
 <path d="M840,960 V1027.5 H1242 V1130" class="w flow" stroke="#8a8a8a" />
 <circle cx="840" cy="960" r="3.5" fill="#333" class="dot"/>
 <circle cx="1242" cy="1130" r="3.5" fill="#333" class="dot"/>
-<text x="863" y="952" class="vpin" transform="rotate(-90 863 952)">PB13 INT2</text>
+<text x="863" y="952" class="vpin" transform="rotate(-90 863 952)">PC12 INT2</text>
 <path d="M1262,1130 V1020.0 H859 V960" class="w flow" stroke="#8a8a8a" />
 <circle cx="859" cy="960" r="3.5" fill="#333" class="dot"/>
 <circle cx="1262" cy="1130" r="3.5" fill="#333" class="dot"/>
@@ -441,6 +457,8 @@
 <text x="292" y="1146" class="sub" text-anchor="start" >ToF I2C (front, rear)</text>
 <path d="M55,1166 H89" class="w flow" stroke="#8a8a8a" />
 <text x="97" y="1170" class="sub" text-anchor="start" >ToF XSHUT / INT</text>
+<path d="M250,1166 H284" class="w flow bidir" stroke="#1a9e77" />
+<text x="292" y="1170" class="sub" text-anchor="start" >CAN bus</text>
 <text x="40" y="1250" class="sub" style="font-size:12px">5 V inputs (encoders, Sabertooth S2, RC, E-stop, sonar echoes) reach 5 V tolerant (FT) pins through series resistors, no level shifter. Sonar triggers fire in pairs (1/3, 2/4) from TIM15; echoes are timed by TIM8.</text>
 <text x="40" y="1270" class="sub" style="font-size:12px">The board and the encoders run from the Sabertooth 5 V BEC (encoders through a B5819W). The Jetson can reflash the MCU over the same UART after BOOT + RESET.</text>
 </svg>

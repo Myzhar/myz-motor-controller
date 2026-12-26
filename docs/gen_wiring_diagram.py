@@ -17,7 +17,7 @@ a = out.append
 C = {
     "5v": "#d62728", "gnd": "#444444", "pwr": "#8c564b", "uart": "#1f77b4", "sabre": "#ff7f0e",
     "enc": "#2ca02c", "dbg": "#9467bd", "3v3": "#e377c2", "rc": "#17becf", "sonar": "#bcbd22",
-    "i2c": "#7f3fbf", "ctl": "#8a8a8a", "estop": "#e6550d",
+    "i2c": "#7f3fbf", "can": "#1a9e77", "ctl": "#8a8a8a", "estop": "#e6550d",
 }
 
 a(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
@@ -105,6 +105,9 @@ a('<rect x="650" y="770" width="180" height="58" rx="5" fill="#0d1f3c" stroke="#
 text(740, 786, "2x SN74LV1T34: triggers to 5 V", "bsub", "middle")
 text(740, 802, "echo: 1k + 10k pull-down", "bsub", "middle")
 text(740, 818, "ToF INT: 10k pull-up", "bsub", "middle")
+a('<rect x="496" y="680" width="130" height="40" rx="5" fill="#0d1f3c" stroke="#c9d6ee"/>')
+text(561, 694, "TJA1051T/3, FDCAN2", "bsub", "middle")
+text(561, 710, "PB12 RX, PB13 TX", "bsub", "middle")
 
 # ================================================================ left side
 # Jetson
@@ -120,6 +123,12 @@ text(60, 336, "20-pin JTAG/SWD, to J8 (1x6)", "sub")
 stl = [(360, "1 · VAPP"), (395, "7 · SWDIO"), (430, "9 · SWCLK"), (465, "13 · SWO"), (500, "15 · NRST"), (530, "20 · GND")]
 for y, s in stl:
     text(290, y, s, "pin", "end")
+# CAN bus
+a('<rect x="40" y="580" width="260" height="100" rx="8" class="box"/>')
+text(60, 598, "CAN bus (J7, J18)", "title")
+text(60, 616, "120 Ω termination with JP1", "sub")
+for y, s in [(640, "CANH"), (662, "CANL")]:
+    text(290, y, s, "pin", "end")
 # RC receiver
 a('<rect x="40" y="710" width="260" height="140" rx="8" class="box"/>')
 text(60, 728, "RC receiver (Eachine TX6)", "title")
@@ -134,6 +143,7 @@ text(290, 910, "IN", "pin", "end")
 
 left = [(180, "PA2 USART2_TX"), (210, "PA3 USART2_RX"), (240, "GND"),
         (360, "3V3"), (395, "PA13 SWDIO"), (430, "PA14 SWCLK"), (465, "PB3 SWO"), (500, "NRST"), (530, "GND"),
+        (640, "CANH"), (662, "CANL"),
         (770, "PC0 TIM1_CH1"), (792, "PA9 TIM1_CH2"), (814, "PC2 TIM1_CH3"), (836, "PA11 TIM1_CH4"),
         (910, "PC10 E-STOP")]
 for y, s in left:
@@ -147,6 +157,8 @@ wire(f"M300,430 H{BX0}", C["dbg"], "flow")
 wire(f"M{BX0},465 H300", C["dbg"], "flow")
 wire(f"M300,500 H{BX0}", C["dbg"], "flow")
 wire(f"M300,530 H{BX0}", C["gnd"])
+wire(f"M300,640 H{BX0}", C["can"], "flow bidir")
+wire(f"M300,662 H{BX0}", C["can"], "flow bidir")
 for i in range(4):
     wire(f"M300,{770 + 22 * i} H{BX0}", C["rc"], "flow slow")
 wire(f"M300,910 H{BX0}", C["estop"], "flow slow")
@@ -262,9 +274,9 @@ bottom = [   # ordered by first target, so that the wires do not cross
     ("PB7 SDA1", C["i2c"], "bi", [tt(0, "SDA"), tt(1, "SDA")]),
     ("PA15 SCL1", C["i2c"], "out", [tt(0, "SCL"), tt(1, "SCL")]),
     ("PB0 XSHUT1", C["ctl"], "out", [tt(0, "XSH")]),
-    ("PB12 INT1", C["ctl"], "in", [tt(0, "INT")]),
+    ("PB11 INT1", C["ctl"], "in", [tt(0, "INT")]),
     ("PB1 XSHUT2", C["ctl"], "out", [tt(1, "XSH")]),
-    ("PB13 INT2", C["ctl"], "in", [tt(1, "INT")]),
+    ("PC12 INT2", C["ctl"], "in", [tt(1, "INT")]),
     ("PC11 SDA3", C["i2c"], "bi", [tt(2, "SDA"), tt(3, "SDA")]),
     ("PC8 SCL3", C["i2c"], "out", [tt(2, "SCL"), tt(3, "SCL")]),
     ("PB2 XSHUT3", C["ctl"], "out", [tt(2, "XSH")]),
@@ -302,7 +314,7 @@ leg = [
     (C["dbg"], "flow", "SWD / SWO debug"), (C["3v3"], "", "3V3 target sense"),
     (C["rc"], "flow slow", "RC PWM, TIM1 capture"), (C["estop"], "flow slow", "E-stop"),
     (C["sonar"], "flow", "Sonar trigger / echo"), (C["i2c"], "bidir", "ToF I2C (front, rear)"),
-    (C["ctl"], "flow", "ToF XSHUT / INT"),
+    (C["ctl"], "flow", "ToF XSHUT / INT"), (C["can"], "flow bidir", "CAN bus"),
 ]
 for i, (col, cls, label) in enumerate(leg):
     cx = 55 + (i % 2) * 195

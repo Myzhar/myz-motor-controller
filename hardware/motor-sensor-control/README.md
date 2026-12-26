@@ -40,7 +40,7 @@ flowchart LR
   MCU <-->|USART1| SAB[Sabertooth 2x32]
   MCU <-->|USART2| JET[Jetson AGX Orin]
   BTN[RESET and BOOT buttons] --> MCU
-  MCU <-->|USART3| LOG[LOG port]
+  MCU <-->|FDCAN2, TJA1051T/3| CAN[CAN bus, jumper termination]
   MCU -->|TIM15 one-pulse, buffered to 5 V| TRIG[Triggers, pairs 1/3 and 2/4]
   TRIG --> US[4x HC-SR04]
   US -->|echo, TIM8 capture| MCU
@@ -60,7 +60,7 @@ flowchart LR
 
 ## Pin map
 
-51 of the 52 I/O are used; PC12 is left on a test pad. `generator/pinmap.py` is the source of truth; `generator/verify_pinmap.py` checks it against ST's open pin data and the DS12712 pin and alternate function tables (result: PASS).
+51 of the 52 I/O are used; PB10 is left on a test pad. `generator/pinmap.py` is the source of truth; `generator/verify_pinmap.py` checks it against ST's open pin data and the DS12712 pin and alternate function tables (result: PASS).
 
 ### Motor side
 
@@ -71,7 +71,7 @@ flowchart LR
 | RC ch 1-4 | PC0 / PA9 / PC2 / PA11 | TIM1 CH1-CH4 | yes |
 | Sabertooth S1 / S2 | PC4 (TX) / PA10 (RX) | USART1 | RX yes |
 | Jetson UART TX / RX | PA2 / PA3 | USART2 | no (3.3 V link) |
-| LOG UART TX / RX | PB10 / PB11 | USART3 | no |
+| CAN RX / TX | PB12 / PB13 | FDCAN2, to a TJA1051T/3 | n/a |
 | E-stop | PC10 | EXTI10 | yes |
 
 ### Bumper side
@@ -83,7 +83,7 @@ flowchart LR
 | ToF front I2C SCL / SDA | PA15 / PB7 | I2C1 | n/a |
 | ToF rear I2C SCL / SDA | PC8 / PC11 | I2C3 | n/a |
 | ToF XSHUT 1-4 | PB0 / PB1 / PB2 / PC5 | GPIO out | n/a |
-| ToF INT 1-4 (GPIO1) | PB12 / PB13 / PA0 / PA1 | EXTI12 / 13 / 0 / 1 | n/a |
+| ToF INT 1-4 (GPIO1) | PB11 / PC12 / PA0 / PA1 | EXTI11 / 12 / 0 / 1 | n/a |
 
 ToF 1-2 are the front pair on I2C1, ToF 3-4 the rear pair on I2C3.
 
@@ -98,7 +98,7 @@ ToF 1-2 are the front pair on I2C1, ToF 3-4 the rear pair on I2C3.
 | BOOT0 | PB8 | 10k pull-down; BOOT button (SW2) to 3.3 V through 330 Ω |
 | NRST | PG10 | RESET button (SW1) to GND, 100 nF, debug header |
 | HSE crystal | PF0 / PF1 | 8 MHz, kept for sonar timing accuracy |
-| Spare | PC12 | Test pad |
+| Spare | PB10 | Test pad |
 
 ### What changed from v1.2 and from the bumper design
 
@@ -106,7 +106,8 @@ ToF 1-2 are the front pair on I2C1, ToF 3-4 the rear pair on I2C3.
 - All 4 RC inputs land on 5 V tolerant pins, so the 74LVC125 buffer is no longer needed.
 - The bumper design read the 4 echoes on 4 timers (TIM4, TIM2, TIM3, TIM15), because of the 48-pin package. Here TIM8 reads all 4: each channel has its own capture register and captures both edges, so overlapping pulses are timed independently.
 - Triggers stay in pairs (sonars 1/3 and 2/4, the old firmware's alternating pairs), generated in hardware by TIM15 one-pulse mode.
-- The AUX connector is removed.
+- The AUX connector and the LOG UART are removed; SWO and the Jetson UART cover logging.
+- CAN FD added on FDCAN2 (PB12/PB13), which moves ToF INT 1 and 2 to PB11 and PC12.
 
 ## Design rules and caveats
 
@@ -120,6 +121,7 @@ ToF 1-2 are the front pair on I2C1, ToF 3-4 the rear pair on I2C3.
 - **UCPD dead battery**: a high level on PA9 or PA10 at reset enables the Type-C pull-downs on PB4 and PB6 (encoder A inputs). The firmware must call `HAL_PWREx_DisableUCPDDeadBattery()` first thing in `main()`. The encoders drive push-pull, so this only matters during boot.
 - **Firmware update without a probe**: USART2 on PA2/PA3 is one of the system bootloader ports. Hold BOOT, press and release RESET, release BOOT: the ROM bootloader then waits on USART2 and the Jetson reflashes the MCU over the normal UART cable (stm32flash). A firmware command (planned, not implemented yet) can also jump to the ROM bootloader when the Jetson asks, so a working board can be updated without touching it; the buttons cover a broken firmware. This keeps the option bytes at their defaults (nSWBOOT0 = 1, BOOT0 taken from PB8). The ROM bootloader also listens on USART1 (PA9/PA10) and USART3 (PC10/PC11); the Sabertooth only answers requests and the RC PWM on PA9 is not a 0x7F sync byte, so a wrong port lock is unlikely, but the first bring-up should confirm it.
 - **Encoder supply**: J2 and J3 get +5V through a B5819W Schottky (as on v1.2), about 4.6 V, so the encoder A outputs on PB4 and PB6 (FT_c pins, 5.0 V limit) stay under 5.0 V.
+- **CAN**: TJA1051T/3 transceiver, VCC from +5V and VIO from +3V3, so no level shifting; S pin tied low (normal mode). PESD2CAN ESD protection on CANH/CANL. The 120 Ω termination is in series with JP1.
 - **Power**: the board runs from the Sabertooth 2x32 5 V BEC (4.85 to 5.15 V, 1 A max) on J4 pin 1, as v1.2 did. A fuse, a reverse-polarity P-FET and a TVS protect the input.
 
 ## Connectors
@@ -130,14 +132,15 @@ ToF 1-2 are the front pair on I2C1, ToF 3-4 the rear pair on I2C3.
 | J4 | Sabertooth | JST XH 4 | 5V (BEC, powers the board), 0V, S1, S2 (v1.2 pinout) |
 | J5 | Jetson | JST XH 3 | GND, TX, RX (v1.2 pinout) |
 | J6 | E-stop | JST XH 2 | IN, GND (v1.2 pinout) |
-| J7 | LOG | 2.54 mm 1x3 | TX, RX, GND (v1.2 pinout) |
+| J7, J18 | CAN | JST XH 3 | CANH, CANL, GND; in parallel, to daisy-chain the bus |
+| JP1 | CAN termination | 2.54 mm 1x2 + jumper | Fitted = 120 Ω across CANH/CANL (only on the boards at the two ends of the bus) |
 | J8 | SWD | 2.54 mm 1x6 | 3V3 (VTref), SWCLK, GND, SWDIO, NRST, SWO, for the ST-LINK/V2 |
 | J9 | RC ch 1-4 | 2.54 mm 3x4 | S, +5V, GND per row (v1.2 pinout) |
 | J10-J13 | Sonars 1-4 | JST XH 4 | 5V, TRIG, ECHO, GND |
 | J14-J17 | ToF 1-4 | JST XH 6 | 3V3, GND, SDA, SCL, XSHUT, INT |
 | SW1 | RESET | SMD tactile switch | NRST to GND |
 | SW2 | BOOT | SMD tactile switch | BOOT0 to 3.3 V through 330 Ω |
-| TP1 | Spare PC12 | Test pad | |
+| TP1 | Spare PB10 | Test pad | |
 
 The board runs from the Sabertooth BEC through J4, as v1.2, so the v1.2 Sabertooth cable fits unchanged.
 
@@ -151,17 +154,18 @@ The board runs from the Sabertooth BEC through J4, as v1.2, so the v1.2 Sabertoo
 | 4x HC-SR04 | 5 V | about 60 mA |
 | 2x AMT102-V | 5 V | about 12 mA |
 | RC receiver | 5 V | about 30-50 mA |
+| TJA1051T/3, bus dominant | 5 V | up to about 70 mA |
 
-The 3.3 V rail needs about 200 mA, and the whole board about 350-400 mA from the Sabertooth BEC, within its 1 A. The AP2112K-3.3 (LCSC C51118, 600 mA) chosen for the bumper design has enough margin.
+The 3.3 V rail needs about 200 mA, and the whole board about 400-450 mA from the Sabertooth BEC, within its 1 A. The AP2112K-3.3 (LCSC C51118, 600 mA) chosen for the bumper design has enough margin.
 
 ## Cost estimate (5 boards, JLCPCB, rough)
 
 | Item | Estimate |
 |---|---|
 | PCB, 2 layers, about 80 x 60 mm | about $5-10 |
-| SMT setup, stencil, extended part fees | about $30-35 |
-| Parts (MCU about $5 at 10+, LDO, 2 buffers, protection, crystal, passives, LEDs, connectors) | about $11-13 per board |
-| Total, before shipping | about $90-110, about $18-22 per board |
+| SMT setup, stencil, extended part fees | about $35-45 |
+| Parts (MCU about $5 at 10+, LDO, 2 buffers, CAN transceiver and ESD, protection, crystal, passives, LEDs, connectors) | about $12-14 per board |
+| Total, before shipping | about $100-120, about $20-24 per board |
 
 For comparison, the two separate boards would cost about $17-18 per bumper board plus the carrier assembly (Quote A, €40.14 for 5) and 5 WeAct modules. Sensors and cables are the same in both cases and are left out. All figures are estimates from LCSC list prices; a real JLCPCB quote follows the schematic.
 

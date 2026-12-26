@@ -126,10 +126,10 @@ place(mcu, (419.1, 297.18, 0))
 groups = defaultdict(list)
 for p in D.PARTS[1:]:
     groups[re.match(r"[A-Z]+", p["ref"]).group()].append(p)
-origins = {"J": (38.1, 63.5, 30.48, 7), "R": (515.62, 58.42, 34.29, 9), "C": (515.62, 386.08, 34.29, 9),
-           "D": (190.5, 393.7, 22.86, 6), "U": (190.5, 101.6, 45.72, 3), "Q": (190.5, 177.8, 25.4, 1),
+origins = {"J": (38.1, 63.5, 30.48, 6), "R": (515.62, 58.42, 34.29, 9), "C": (515.62, 386.08, 34.29, 9),
+           "D": (190.5, 393.7, 22.86, 6), "U": (254.0, 101.6, 50.8, 3), "Q": (190.5, 177.8, 25.4, 1),
            "F": (228.6, 177.8, 25.4, 1), "FB": (254.0, 177.8, 25.4, 1), "Y": (279.4, 177.8, 25.4, 1),
-           "SW": (190.5, 228.6, 25.4, 2), "TP": (279.4, 228.6, 25.4, 1), "H": (190.5, 520.7, 15.24, 4)}
+           "SW": (190.5, 228.6, 25.4, 2), "TP": (279.4, 228.6, 25.4, 1), "JP": (304.8, 228.6, 25.4, 1), "H": (190.5, 520.7, 15.24, 4)}
 for g, plist in groups.items():
     x0, y0, step, cols = origins[g]
     for k, p in enumerate(plist):
@@ -139,7 +139,7 @@ for g, plist in groups.items():
 
 text(f"{D.BOARD_NAME} v{D.BOARD_REV}", 38.1, 30.48, 4)
 text("STM32G474RET6: encoders TIM4/TIM3, RC TIM1, sonar echoes TIM8, triggers TIM15 one-pulse, Sabertooth USART1, "
-     "Jetson USART2 (ROM bootloader port), LOG USART3, ToF I2C1 front / I2C3 rear. Pin map: generator/pinmap.py", 38.1, 38.1, 2)
+     "Jetson USART2 (ROM bootloader port), CAN FD on FDCAN2 (TJA1051T/3), ToF I2C1 front / I2C3 rear. Pin map: generator/pinmap.py", 38.1, 38.1, 2)
 text("Firmware: disable UCPD dead-battery pull-downs (PB4, PB6) first thing in main(). LEDs sink current; "
      "PC13-PC15 must never source current.", 38.1, 43.18, 2)
 
