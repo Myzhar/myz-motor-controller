@@ -18,7 +18,7 @@ flowchart LR
   LDO --> MCU
   XTAL[8 MHz crystal] --> MCU
   DBG[Cortex debug 2x5 1.27 mm<br/>SWDIO SWCLK SWO NRST] --- MCU
-  subgraph MCU[STM32G473RCT6 / G474RET6, LQFP64]
+  subgraph MCU[STM32G474RET6, LQFP64]
   end
   ENC[2x AMT102-V<br/>TIM4, TIM3 encoder + index] --> MCU
   RC[RC receiver 4 ch<br/>TIM1 capture] --> MCU
@@ -38,11 +38,11 @@ flowchart LR
 
 | Part | Flash / RAM | LCSC | Notes |
 |---|---|---|---|
-| STM32G473RCT6 (proposed) | 256 KB / 128 KB | C529361 | Lowest cost, large stock at the time of writing |
-| STM32G474RET6 | 512 KB / 128 KB | C521608 | Adds HRTIM; costs more, small stock |
-| STM32G473RET6 | 512 KB / 128 KB | C730120 | Same flash size as the v1.2 WeAct module |
+| STM32G474RET6 (chosen) | 512 KB / 128 KB | C521608 | About $4.8-5.6 at 10+ on LCSC; stock is small, check it at JLCPCB before ordering |
+| STM32G473RET6 | 512 KB / 128 KB | C730120 | Same flash, but about $20 on LCSC at the time of writing |
+| STM32G473RCT6 | 256 KB / 128 KB | C529361 | Cheapest fallback if flash ever proves oversized |
 
-The three parts share the LQFP64 pinout and the pin map uses no HRTIM pin, so they are drop-in replacements. 256 KB is enough for this firmware; pick an E variant if the image grows.
+512 KB of flash leaves room for firmware growth during development. All three parts share the LQFP64 pinout and the pin map uses no HRTIM pin, so they are drop-in replacements. RAM is 128 KB on all of them.
 
 ## Pin map
 
@@ -147,8 +147,8 @@ The 3.3 V rail needs about 200 mA. The AP2112K-3.3 (LCSC C51118, 600 mA) chosen 
 |---|---|
 | PCB, 2 layers, about 80 x 60 mm | about $5-10 |
 | SMT setup, stencil, extended part fees | about $30-35 |
-| Parts (MCU about $3.1 at 10+, LDO, 2 buffers, protection, crystal, passives, LEDs, connectors) | about $9-11 per board |
-| Total, before shipping | about $80-100, about $16-20 per board |
+| Parts (MCU about $5 at 10+, LDO, 2 buffers, protection, crystal, passives, LEDs, connectors) | about $11-13 per board |
+| Total, before shipping | about $90-110, about $18-22 per board |
 
 For comparison, the two separate boards would cost about $17-18 per bumper board plus the carrier assembly (Quote A, €40.14 for 5) and 5 WeAct modules. Sensors and cables are the same in both cases and are left out. All figures are estimates from LCSC list prices; a real JLCPCB quote follows the schematic.
 
