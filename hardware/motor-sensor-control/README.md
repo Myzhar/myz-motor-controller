@@ -7,7 +7,7 @@ The MyzharBot Motor and Sensor Control merges two boards into one:
 
 The WeAct module goes away. The MCU sits directly on the board, without USB, with full debug (SWD, SWO, NRST). One firmware, one UART and one ROS 2 driver towards the Jetson, and a bumper or hole event stops the motors without the Jetson in the loop.
 
-Status: pin map and schematic done and checked against the pin map; PCB layout not started. The v1.2 carrier was a transition design and will not be built; it is archived in [../carrier-v1.2](../carrier-v1.2).
+Status: pin map and schematic done, checked against the pin map, the datasheets, KiCad's ERC and JLCPCB's stock (2026-12-27); PCB layout not started. The v1.2 carrier was a transition design and will not be built; it is archived in [../carrier-v1.2](../carrier-v1.2).
 
 ## Files
 
@@ -15,6 +15,7 @@ Status: pin map and schematic done and checked against the pin map; PCB layout n
 |---|---|
 | `kicad/motor_sensor_control.kicad_pro`, `.kicad_sch` | KiCad 7 project (schematic; the PCB comes next) |
 | `motor_sensor_control_schematic.pdf` | Schematic |
+| `kicad/MyzharBot.kicad_sym`, `sym-lib-table` | Project symbol library (TPS26600, missing from KiCad 7) |
 | `scripts/pinmap.py` | MCU pin map, single source of truth for the pins |
 | `scripts/design.py` | Parts and nets around the MCU, single source of truth for the netlist |
 | `scripts/gen_sch.py` | Generates the KiCad schematic from `design.py` |
@@ -27,7 +28,7 @@ The scripts live in the repo's top-level [scripts](../../scripts) folder. Regene
 
 ```mermaid
 flowchart LR
-  PWR[Sabertooth 5 V BEC, J4] --> PROT[Fuse, reverse P-FET, TVS]
+  PWR[Sabertooth 5 V BEC, J4] --> PROT[Fuse, eFuse with over-voltage cut-off, TVS]
   PROT --> LDO[3.3 V LDO LDL1117]
   PROT --> EXT[Fused sensor feeds<br/>5 V 0.5 A, 3.3 V 0.35 A]
   LDO --> MCU
@@ -54,9 +55,9 @@ flowchart LR
 
 | Part | Flash / RAM | LCSC | Notes |
 |---|---|---|---|
-| STM32G474RET6 (chosen) | 512 KB / 128 KB | C521608 | About $4.8-5.6 at 10+ on LCSC; stock is small, check it at JLCPCB before ordering |
-| STM32G473RET6 | 512 KB / 128 KB | C730120 | Same flash, but about $20 on LCSC at the time of writing |
-| STM32G473RCT6 | 256 KB / 128 KB | C529361 | Cheapest fallback if flash ever proves oversized |
+| STM32G474RET6 (chosen) | 512 KB / 128 KB | C521608 | JLCPCB, 2026-12-27: 3,213 in stock, $13.0 each, $11.2 at 10+ |
+| STM32G473RET6 | 512 KB / 128 KB | C730120 | Same flash, but about $20-24 |
+| STM32G473RCT6 | 256 KB / 128 KB | C529361 | Fallback if flash ever proves oversized; 201 in stock at JLCPCB on 2026-12-27 |
 
 512 KB of flash leaves room for firmware growth during development. All three parts share the LQFP64 pinout and the pin map uses no HRTIM pin, so they are drop-in replacements. RAM is 128 KB on all of them.
 
@@ -119,13 +120,19 @@ ToF 1-2 are the front pair on I2C1, ToF 3-4 the rear pair on I2C3.
 - **Echo inputs**: 5 V echo straight into 5 V tolerant pins, through a 1k series resistor, with a 10k pull-down on the connector side so an unplugged sensor reads low. The bumper design's 4 echo buffers are not needed on these pins.
 - **ToF interrupts**: VL53L4CD GPIO1 is an open-drain output; 10k pull-up to 3.3 V on each INT line, as ST recommends. One line per sensor, so no wired-OR decoding is needed. Each XSHUT has a 10k pull-up too, so it never floats. The I2C, INT and XSHUT pull-ups go to the fused sensor supply, and the firmware drives XSHUT open-drain: ST requires XSHUT to rise only when the sensor supply is on.
 - **I2C**: 2.2k pull-ups to the sensor 3.3 V and 100 Ω series resistors on each bus, because the cables run near the motors; the firmware needs I2C bus recovery (timeout, then 9 clock pulses). The ToF connectors carry fused 3.3 V, so the sensor boards must accept a 3.3 V supply.
-- **LEDs**: all sink current. PC13-PC15 must never source current (DS12712: they sit behind a 3 mA power switch), so the whole LED bank is active low. The three LEDs on PC13-PC15 (blue, yellow 3 and 4) sink about 2.7 mA in total (2.2k and 1.5k resistors); the red LEDs run at about 2 mA.
+- **LEDs**: all sink current. PC13-PC15 must never source current (DS12712: they sit behind a 3 mA power switch), so the whole LED bank is active low. The three LEDs on PC13-PC15 (blue, yellow 3 and 4) sink 2.3 mA in total in the worst case (3.3k for the blue one, 2.2k for all four yellow ones); the red LEDs run at about 2 mA.
 - **No SBUS / iBUS**: RC1 on PC0 can also be LPUART1_RX, so a serial receiver stays possible on RC1 as a firmware option.
 - **UCPD dead battery**: a high level on PA9 or PA10 at reset enables the Type-C pull-downs on PB4 and PB6 (encoder A inputs). The firmware must call `HAL_PWREx_DisableUCPDDeadBattery()` first thing in `main()`. The encoders drive push-pull, so this only matters during boot.
-- **Firmware update without a probe**: USART2 on PA2/PA3 is one of the system bootloader ports. Hold BOOT, press and release RESET, release BOOT: the ROM bootloader then waits on USART2 and the Jetson reflashes the MCU over the normal UART cable (stm32flash). A firmware command (planned, not implemented yet) can also jump to the ROM bootloader when the Jetson asks, so a working board can be updated without touching it; the buttons cover a broken firmware. This keeps the option bytes at their defaults (nSWBOOT0 = 1, BOOT0 taken from PB8). The ROM bootloader also listens on USART1 (PA9/PA10) and USART3 (PC10/PC11); the Sabertooth only answers requests and the RC PWM on PA9 is not a 0x7F sync byte, so a wrong port lock is unlikely, but the first bring-up should confirm it. Known risk: the ROM bootloader also enables USB on PA11/PA12 (RC4 and encoder 1 B here), and ST forum users report that activity on those pins can stop the UART bootloader from answering on G4 parts, with no official fix. If USART2 does not answer, unplug the RC receiver and encoder 1 while flashing, or flash over SWD.
+- **Firmware update without a probe**: USART2 on PA2/PA3 is one of the system bootloader ports. Hold BOOT, press and release RESET, release BOOT: the ROM bootloader then waits on USART2 and the Jetson reflashes the MCU over the normal UART cable (stm32flash). A firmware command (planned, not implemented yet) can also jump to the ROM bootloader when the Jetson asks, so a working board can be updated without touching it; the buttons cover a broken firmware. This keeps the option bytes at their defaults (nSWBOOT0 = 1, BOOT0 taken from PB8). The ROM bootloader also listens on USART1 (PA9/PA10) and USART3 (PC10/PC11); the Sabertooth only answers requests and the RC PWM on PA9 is not a 0x7F sync byte, so a wrong port lock is unlikely, but the first bring-up should confirm it. In the bootloader PC10 is an output (USART3 TX, AN2606), so the E-stop monitor resistor (R10) must stay at 10k or more: it limits what PC10 can put on an open E-stop loop to about 0.6 V. PB13 (CAN TX) gets a pull-down there, so a 2.2k pull-up (R68) keeps the CAN bus recessive. Known risk: the ROM bootloader also enables USB on PA11/PA12 (RC4 and encoder 1 B here), and ST forum users report that activity on those pins can stop the UART bootloader from answering on G4 parts, with no official fix. If USART2 does not answer, unplug the RC receiver and encoder 1 while flashing, or flash over SWD.
 - **Encoder supply**: J2 and J3 get the fused 5 V through a B5819W Schottky (as on v1.2). The diode is required: the AMT10 datasheet gives VDD - 0.8 V as the minimum output high level, so the outputs can swing up to VDD, and the Sabertooth 5 V can reach 5.15 V, above the 5.0 V limit of PB4 and PB6 (FT_c pins). It also blocks back-feed from the cables. Measure the encoder supply at bring-up.
-- **CAN**: TJA1051T/3 transceiver, VCC from +5V and VIO from +3V3, so no level shifting; S pin on PB10 with a 10k pull-down (normal mode by default, silent mode from firmware). PESD2CAN ESD protection on CANH/CANL. The 120 Ω termination is in series with JP1.
-- **Power**: the board runs from the Sabertooth 2x32 5 V BEC (4.85 to 5.15 V, 1 A max) on J4 pin 1, as v1.2 did. A 1.1 A resettable fuse, a reverse-polarity P-FET and a TVS protect the input. The fuse must be rated 16 V or more: its job is the fault case where the BEC fails towards battery voltage and the TVS conducts. The 3.3 V regulator is an LDL1117S33R in SOT-223: about 0.3 W is too hot for a SOT-23-5 part, and unlike the AMS1117 (which needs a tantalum output capacitor) its loop is designed for ceramic capacitors. It also survives 18 V on its input.
+- **CAN**: TJA1051T/3 transceiver, VCC from +5V and VIO from +3V3, so no level shifting; S pin on PB10 with a 10k pull-down (normal mode by default, silent mode from firmware). PESD2CAN ESD protection on CANH/CANL. The 120 Ω termination (1206, 0.25 W) is in series with JP1.
+- **Power**: the board runs from the Sabertooth 2x32 5 V BEC (4.85 to 5.15 V, 1 A max) on J4 pin 1, as v1.2 did. The input chain is a 1.1 A, 33 V resettable fuse, then a TPS26600 eFuse (U7), then +5V. The 3.3 V regulator is an LDL1117S33R in SOT-223: about 0.3 W is too hot for a SOT-23-5 part, and unlike the AMS1117 (which needs a tantalum output capacitor) its loop is designed for ceramic capacitors.
+- **Over-voltage cut-off (U7)**: a fuse and a TVS alone do not protect the board if the BEC fails towards battery voltage. The CAN transceiver and the trigger buffers die at 7 V, a 5 V TVS clamps at about 9 V, and the fuse needs seconds to open. U7 disconnects +5V in about 6 µs instead, and reconnects when the input is back to normal.
+  - Trip point: 5.95 V typical, 5.76 to 6.26 V with tolerances (R65 12k, R66 3k, 1%). It reconnects above 5.34 V in the worst case, over the 5.15 V maximum of the BEC, so normal operation never latches it off.
+  - U7 also blocks reverse polarity (it replaces the P-FET), limits the current to 1 A with automatic retry (R67), and ramps the output in about 4 ms (C37).
+  - D14 (SMAJ33CA) absorbs the cable spike when U7 opens. D1 (SMAJ5.0A) takes what passes in the first microseconds. D15 (4.3 V zener) keeps the OVP pin under its 5 V limit while the input sits at battery voltage.
+  - Layout: RTN (net `EF_RTN`, with the exposed pad) is **not** GND. Joining them disables the reverse polarity protection. The exposed pad needs its own copper area for heat.
+  - Limits: between about 5.5 V and the trip point the board stays on, and PB4 and PB6 can go above their limit through the encoder supply. The eFuse stands 60 V, but F1 is rated 33 V, and a Sabertooth on a full 8S pack reaches 33.6 V: fine for the robot's 12 V battery, to be reviewed for a higher one.
 
 ## Safety and protection
 
@@ -133,18 +140,18 @@ ToF 1-2 are the front pair on I2C1, ToF 3-4 the rear pair on I2C3.
 |---|---|
 | MCU or firmware hangs | Hardware E-stop does not need the MCU. Firmware: independent watchdog, and the Sabertooth serial timeout stops the motors when commands stop |
 | E-stop pressed, wire broken or unplugged | The 5 V enable loop to Sabertooth A1/A2 opens: both motors off. A 2.2k pull-down keeps the loop low when open; PC10 reports it |
-| MCU in reset or in the bootloader | S1 pull-up keeps the Sabertooth line idle; trigger pull-downs keep the sonars quiet; CAN idles recessive |
-| Jetson on, board off | 74LVC1G17 buffer with power-off protection in front of PA3. The Jetson header drives through TXB0108 level shifters, which tolerate only weak pull resistors: the 100k pull-up is fine |
+| MCU in reset or in the bootloader | S1 pull-up keeps the Sabertooth line idle; trigger pull-downs keep the sonars quiet; a pull-up on CAN TX keeps the bus recessive; 10k between PC10 and the E-stop loop keeps the bootloader from re-enabling the motors |
+| Jetson on, board off | 74LVC1G17 buffer with power-off protection in front of PA3. The AGX Orin header drives its UART through an SN74LVC4T245 buffer (carrier specification SP-10900-001) |
 | Shorted sensor, RC, encoder or E-stop cable | Separate fuses on the external 5 V (0.5 A) and 3.3 V (0.35 A). A 3.3 V short leaves the MCU running. A hard 5 V short may still sag the 1 A Sabertooth supply and reset the MCU before the fuse opens, but it also opens the E-stop loop, so the motors stop either way |
-| Reverse or faulty 5 V supply | P-FET, TVS and the 1.1 A, 16 V fuse |
+| Reverse or faulty 5 V supply | TPS26600 eFuse: over-voltage cut-off at about 6 V, reverse polarity blocking, 1 A limit. The 1.1 A, 33 V fuse is the backup if the eFuse or the input TVS fails short. When +5V goes, the E-stop loop opens and the motors stop |
 | Unplugged sonar, RC receiver or Jetson cable | Pull-downs or pull-ups give a defined idle level |
-| ESD and noise on cables | Series resistors on every signal that leaves the board, 100 pF on the 5 V inputs, PESD2CAN on CAN |
+| ESD and noise on cables | Series resistors on every signal that leaves the board except the CAN pair (one per sonar trigger, so a shorted cable does not stop the other sonar of the pair), 100 pF on the 5 V inputs, PESD2CAN on CAN |
 
 Sabertooth settings this relies on: DIP switch 6 OFF (emergency stops enabled: A1 enables M1 and A2 enables M2 while held at 5 V; they are active low with internal pull-downs) and a serial timeout set in DEScribe or with the Packet Serial Set command. The manual describes this under "Serial Mode DIP Switch Settings" (DIP 4 ON = packet serial, DIP 5 = address, DIP 6 = emergency stops), so it applies to Packet Serial; still test it on the bench before relying on it.
 
 Firmware duties: disable the UCPD dead-battery pull-downs first; enable the watchdog and brown-out reset; stop on Jetson command timeout and on invalid or missing RC pulses; keep internal pull-ups off on the 5 V inputs; recover a stuck I2C bus. The bumper and hole stops go through the MCU and the Sabertooth serial link, so they are firmware safety functions, unlike the E-stop.
 
-KiCad's ERC is not available in the KiCad 7 command line used by the generator: run it once in the KiCad GUI before layout.
+KiCad's ERC (run in the GUI, since the KiCad 7 command line has none) reports 0 errors and 0 warnings on 2026-12-27. Run it again after any schematic change. The schematic carries PWR_FLAG symbols on the nets fed through passive parts (`FLAG_NETS` in `design.py`).
 
 ## Connectors
 
@@ -178,21 +185,21 @@ The board runs from the Sabertooth BEC through J4. J4 has 6 pins (A1 and A2 adde
 | RC receiver | 5 V | about 30-50 mA |
 | TJA1051T/3, bus dominant | 5 V | up to about 70 mA |
 
-The 3.3 V rail needs about 200 mA, and the whole board about 400-450 mA from the Sabertooth BEC, within its 1 A. The LDL1117S33R (LCSC C435835, SOT-223) drops about 1.5 V at 200 mA, about 0.3 W, a rise of roughly 30 °C in that package (estimate).
+The 3.3 V rail needs about 200 mA, and the whole board about 400-450 mA from the Sabertooth BEC, within its 1 A. The LDL1117S33R (LCSC C435835, SOT-223) drops about 1.5 V at 200 mA, about 0.3 W, up to a 44 °C rise at the datasheet's 120 °C/W with the worst-case input and load (estimate; copper on the tab lowers it). The input chain leaves about 4.67 V on +5V and 4.58 V on the sensor feed in the worst case, just over the 4.5 V of the HC-SR04: measure it at bring-up.
 
 ## Cost estimate (5 boards, JLCPCB, rough)
 
 | Item | Estimate |
 |---|---|
 | PCB, 2 layers, about 80 x 60 mm | about $5-10 |
-| SMT setup, stencil, extended part fees | about $35-45 |
-| Parts (MCU about $5 at 10+, LDO, 3 buffers, CAN transceiver and ESD, 3 fuses, protection, crystal, passives, LEDs, connectors) | about $12-14 per board |
-| Total, before shipping | about $100-120, about $20-24 per board |
+| SMT setup, stencil, extended part fees (18 extended parts) | about $60-65 |
+| Parts (MCU $13, eFuse $1.5, LDO, 3 buffers, CAN transceiver and ESD, 3 fuses, protection, crystal, passives, LEDs, connectors) | about $22-24 per board |
+| Total, before shipping | about $175-195, about $35-39 per board |
 
-For comparison, the two separate boards (never built) would have cost about $17-18 per bumper board plus the carrier assembly (Quote A, €40.14 for 5) and 5 WeAct modules. Sensors and cables are the same in both cases and are left out. All figures are estimates from LCSC list prices; a real JLCPCB quote follows the schematic.
+For comparison, the two separate boards (never built) would have cost about $17-18 per bumper board plus the carrier assembly (Quote A, €40.14 for 5) and 5 WeAct modules. Sensors and cables are the same in both cases and are left out. All figures are estimates; a real JLCPCB quote follows the layout.
 
 ## Next steps
 
-1. Check the LCSC numbers marked "verify" in `design.py` against JLCPCB's parts library.
-2. Layout, about 80 x 60 mm, connectors on the edges grouped by side (motor, bumper front, bumper rear).
+1. Layout, about 80 x 60 mm, connectors on the edges grouped by side (motor, bumper front, bumper rear). The RC header footprint (`Carrier:RC_Header_3x04_P2.54mm`) must be copied from the v1.2 project first.
+2. Bench test of the over-voltage cut-off before connecting the Sabertooth: raise a bench supply on J4 slowly from 5 V and check that +5V disconnects between 5.76 and 6.26 V.
 3. Firmware: test the features on the WeAct STM32G473CEU6 board before building v2.0, then move to the final pin map. See the root [TODO.md](../../TODO.md), Phase 1b.

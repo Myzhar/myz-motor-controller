@@ -98,7 +98,7 @@ for x, s in ((690, "RESET"), (790, "BOOT")):
     text(x, 600, s, "bsub", "middle")
 text(740, 624, "BOOT + RESET = ROM bootloader on USART2", "bsub", "middle")
 a('<rect x="645" y="660" width="190" height="58" rx="5" fill="#0d1f3c" stroke="#c9d6ee"/>')
-text(740, 676, "Fuse, P-FET, TVS", "bsub", "middle")
+text(740, 676, "Fuse, eFuse (OVP), TVS", "bsub", "middle")
 text(740, 692, "LDL1117 3.3 V, sensor fuses", "bsub", "middle")
 text(740, 708, "B5819W to encoder 5 V", "bsub", "middle")
 a('<rect x="650" y="770" width="180" height="58" rx="5" fill="#0d1f3c" stroke="#c9d6ee"/>')
@@ -209,7 +209,7 @@ for y, s in [(200, "B+"), (250, "B−")]:
 for x, s in [(SX + 150, "M1A"), (SX + 180, "M1B"), (SX + 205, "M2A"), (SX + 230, "M2B")]:
     a(f'<text x="{x}" y="358" class="pin" text-anchor="middle" style="font-size:9.5px">{s}</text>')
 
-right = [(180, "+5V IN (fuse, P-FET)"), (220, "GND"), (270, "PC4 USART1_TX"), (310, "PA10 USART1_RX"), (338, "E-STOP LOOP (enable)"), (365, "+5V_ENC (B5819W)"), (390, "GND"),
+right = [(180, "+5V IN (fuse, eFuse)"), (220, "GND"), (270, "PC4 USART1_TX"), (310, "PA10 USART1_RX"), (338, "E-STOP LOOP (enable)"), (365, "+5V_ENC (B5819W)"), (390, "GND"),
          (430, "PA12 TIM4_CH2"), (480, "PB6 TIM4_CH1"), (505, "PA8 TIM4_ETR"),
          (620, "PB5 TIM3_CH2"), (670, "PB4 TIM3_CH1"), (695, "PD2 TIM3_ETR")]
 for y, s in right:
