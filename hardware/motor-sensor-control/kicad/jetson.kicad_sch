@@ -1,7 +1,8 @@
 (kicad_sch (version 20230121) (generator eeschema)
   (uuid 11b0ffa3-9438-5a54-9a5a-4650145f8a98)
   (paper "A4")
-  (title_block (title "MyzharBot Motor and Sensor Control") (rev "2.0") (comment 1 "Jetson UART (USART2, ROM bootloader port)"))
+  (title_block (title "MyzharBot Motor and Sensor Control") (rev "2.0") (comment 1 "Jetson UART (USART2, ROM bootloader port)")
+    (comment 2 "Copyright 2026 Walter Lucetti (Myzhar). Licensed under CERN-OHL-P v2") (comment 3 "https://github.com/Myzhar/myz-motor-controller"))
   (lib_symbols
     (symbol "74xGxx:74LVC1G17" (in_bom yes) (on_board yes)
         (property "Reference" "U" (at 0 3.81 0)

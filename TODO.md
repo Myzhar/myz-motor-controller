@@ -64,6 +64,7 @@ Before layout:
 Layout and order:
 
 - [ ] PCB layout, 2 layers, about 80 x 60 mm, connectors on the edges grouped by side (motor, bumper front, bumper rear), M3 corner holes
+- [ ] Silkscreen: board name and revision, "CERN-OHL-P v2" and the repository URL
 - [ ] DRC, 3D review, STEP export for Onshape
 - [ ] JLCPCB files (Gerbers, BOM, CPL) and a real quote; check the STM32G474RET6 stock at JLCPCB first
 - [ ] Order the boards (needs explicit approval), after the firmware tests on the WeAct board (Phase 1b)

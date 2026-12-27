@@ -15,6 +15,8 @@ from pinmap import PINMAP
 
 BOARD_NAME = "MyzharBot Motor and Sensor Control"
 BOARD_REV = "2.0"
+BOARD_LICENSE = "Copyright 2026 Walter Lucetti (Myzhar). Licensed under CERN-OHL-P v2"
+BOARD_URL = "https://github.com/Myzhar/myz-motor-controller"
 PROJECT = "motor_sensor_control"
 
 FP = {

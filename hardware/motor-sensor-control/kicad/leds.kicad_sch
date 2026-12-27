@@ -1,7 +1,8 @@
 (kicad_sch (version 20230121) (generator eeschema)
   (uuid 08097143-1029-5f7a-88e5-c58eda143559)
   (paper "A4")
-  (title_block (title "MyzharBot Motor and Sensor Control") (rev "2.0") (comment 1 "LEDs: all sink current; PC13-PC15 together stay under 3 mA (2.3 mA worst case)"))
+  (title_block (title "MyzharBot Motor and Sensor Control") (rev "2.0") (comment 1 "LEDs: all sink current; PC13-PC15 together stay under 3 mA (2.3 mA worst case)")
+    (comment 2 "Copyright 2026 Walter Lucetti (Myzhar). Licensed under CERN-OHL-P v2") (comment 3 "https://github.com/Myzhar/myz-motor-controller"))
   (lib_symbols
     (symbol "Device:R" (pin_numbers hide) (pin_names (offset 0)) (in_bom yes) (on_board yes)
         (property "Reference" "R" (at 2.032 0 90)

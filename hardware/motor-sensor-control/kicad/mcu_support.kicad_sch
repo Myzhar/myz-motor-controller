@@ -1,7 +1,8 @@
 (kicad_sch (version 20230121) (generator eeschema)
   (uuid 88584656-5016-5cc6-92ef-f021365a0188)
   (paper "A4")
-  (title_block (title "MyzharBot Motor and Sensor Control") (rev "2.0") (comment 1 "MCU support: decoupling, crystal, reset, boot and debug"))
+  (title_block (title "MyzharBot Motor and Sensor Control") (rev "2.0") (comment 1 "MCU support: decoupling, crystal, reset, boot and debug")
+    (comment 2 "Copyright 2026 Walter Lucetti (Myzhar). Licensed under CERN-OHL-P v2") (comment 3 "https://github.com/Myzhar/myz-motor-controller"))
   (lib_symbols
     (symbol "Device:Crystal_GND24" (pin_names (offset 1.016) hide) (in_bom yes) (on_board yes)
         (property "Reference" "Y" (at 3.175 5.08 0)

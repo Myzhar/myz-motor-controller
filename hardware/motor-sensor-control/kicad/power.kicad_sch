@@ -1,7 +1,8 @@
 (kicad_sch (version 20230121) (generator eeschema)
   (uuid 83c8f927-5b96-53e6-8d37-10861bafef1b)
   (paper "A4")
-  (title_block (title "MyzharBot Motor and Sensor Control") (rev "2.0") (comment 1 "Power: Sabertooth 5 V BEC, protection, 3.3 V, fused sensor feeds"))
+  (title_block (title "MyzharBot Motor and Sensor Control") (rev "2.0") (comment 1 "Power: Sabertooth 5 V BEC, protection, 3.3 V, fused sensor feeds")
+    (comment 2 "Copyright 2026 Walter Lucetti (Myzhar). Licensed under CERN-OHL-P v2") (comment 3 "https://github.com/Myzhar/myz-motor-controller"))
   (lib_symbols
     (symbol "MyzharBot:TPS26600PWP" (in_bom yes) (on_board yes)
         (property "Reference" "U" (at -8.89 13.97 0)

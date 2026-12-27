@@ -1,7 +1,8 @@
 (kicad_sch (version 20230121) (generator eeschema)
   (uuid dd1e83b8-798e-5141-9954-b81af0ab7f03)
   (paper "A4")
-  (title_block (title "MyzharBot Motor and Sensor Control") (rev "2.0") (comment 1 "CAN FD: TJA1051T/3, ESD, jumper termination"))
+  (title_block (title "MyzharBot Motor and Sensor Control") (rev "2.0") (comment 1 "CAN FD: TJA1051T/3, ESD, jumper termination")
+    (comment 2 "Copyright 2026 Walter Lucetti (Myzhar). Licensed under CERN-OHL-P v2") (comment 3 "https://github.com/Myzhar/myz-motor-controller"))
   (lib_symbols
     (symbol "Interface_CAN_LIN:TJA1051T-3" (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
         (property "Reference" "U" (at -10.16 8.89 0)

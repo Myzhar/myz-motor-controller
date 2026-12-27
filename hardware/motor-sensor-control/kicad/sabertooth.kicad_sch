@@ -1,7 +1,8 @@
 (kicad_sch (version 20230121) (generator eeschema)
   (uuid 3ad88325-57f9-5b98-b176-a1f411b5c14e)
   (paper "A4")
-  (title_block (title "MyzharBot Motor and Sensor Control") (rev "2.0") (comment 1 "Sabertooth 2x32: Packet Serial, power in, hardware E-stop loop"))
+  (title_block (title "MyzharBot Motor and Sensor Control") (rev "2.0") (comment 1 "Sabertooth 2x32: Packet Serial, power in, hardware E-stop loop")
+    (comment 2 "Copyright 2026 Walter Lucetti (Myzhar). Licensed under CERN-OHL-P v2") (comment 3 "https://github.com/Myzhar/myz-motor-controller"))
   (lib_symbols
     (symbol "Connector_Generic:Conn_01x02" (pin_names (offset 1.016) hide) (in_bom yes) (on_board yes)
         (property "Reference" "J" (at 0 2.54 0)

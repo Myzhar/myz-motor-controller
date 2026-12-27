@@ -191,7 +191,8 @@ def draw(plist, x0, x1, y0):
 def write(name, title, page):
     out = ["(kicad_sch (version 20230121) (generator eeschema)", f"  (uuid {uid('file ' + name)})" if sheet else f"  (uuid {ROOT})",
            '  (paper "A4")',
-           '  (title_block (title "%s") (rev "%s") (comment 1 "%s"))' % (D.BOARD_NAME, D.BOARD_REV, title),
+           '  (title_block (title "%s") (rev "%s") (comment 1 "%s")' % (D.BOARD_NAME, D.BOARD_REV, title),
+           '    (comment 2 "%s") (comment 3 "%s"))' % (D.BOARD_LICENSE, D.BOARD_URL),
            "  (lib_symbols"] + ["    " + b.replace("\n", "\n    ") for b in libs.values()] + ["  )"] + items
     if not sheet:
         out.append('  (sheet_instances (path "/" (page "1")))')

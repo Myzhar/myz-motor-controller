@@ -108,4 +108,10 @@ The datasheets are the property of their manufacturers, copied here for referenc
 
 ## License
 
-[Apache License 2.0](LICENSE)
+Copyright 2026 Walter Lucetti (Myzhar)
+
+| Content | License |
+| --- | --- |
+| Hardware designs: everything in [hardware](hardware) except the Python scripts, including the design files that scripts generate there | [CERN-OHL-P v2](hardware/LICENSE) (`CERN-OHL-P-2.0`) |
+| Firmware, all Python scripts (also those inside `hardware`), and everything else not listed here | [Apache License 2.0](LICENSE) (`Apache-2.0`) |
+| Third-party documents: the PDF files in [docs](docs) | **Not covered by either license.** They belong to their respective owners, whose terms apply |

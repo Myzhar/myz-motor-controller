@@ -1,7 +1,8 @@
 (kicad_sch (version 20230121) (generator eeschema)
   (uuid 95a2dde7-bf02-537d-8df4-aab701d8bc61)
   (paper "A4")
-  (title_block (title "MyzharBot Motor and Sensor Control") (rev "2.0") (comment 1 "MCU: STM32G474RET6"))
+  (title_block (title "MyzharBot Motor and Sensor Control") (rev "2.0") (comment 1 "MCU: STM32G474RET6")
+    (comment 2 "Copyright 2026 Walter Lucetti (Myzhar). Licensed under CERN-OHL-P v2") (comment 3 "https://github.com/Myzhar/myz-motor-controller"))
   (lib_symbols
     (symbol "MCU_ST_STM32G4:STM32G474RETx" (in_bom yes) (on_board yes)
         (property "Reference" "U" (at -15.24 46.99 0)
