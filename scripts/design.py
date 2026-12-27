@@ -89,8 +89,8 @@ def C(value, a, b, desc, fp="C", ref=None, lcsc=None):
     part(ref or nxt("C"), "Device:C", value, FP[fp], {"1": a, "2": b}, True, desc, lcsc or LCSC_C[value])
 
 
-def TP(net, desc):
-    part(nxt("TP"), "Connector:TestPoint", net, FP["TP"], {"1": net}, False, desc)
+def TP(net, desc, ref=None):
+    part(ref or nxt("TP"), "Connector:TestPoint", net, FP["TP"], {"1": net}, False, desc)
 
 
 # === MCU =========================================================================================
@@ -177,6 +177,7 @@ C("10uF", "+3V3_EXT", "GND", "ToF supply bulk", "C0805")
 TP("+5V", "Test point +5V")
 TP("+3V3", "Test point +3V3")
 TP("GND", "Test point GND")
+TP("GND", "Test point GND, second one for the probe clip", ref="TP13")
 
 # === Sabertooth and E-stop ========================================================================
 group("Sabertooth 2x32: Packet Serial, power in, hardware E-stop loop", "sabertooth")
@@ -201,6 +202,7 @@ part("J4", "Connector_Generic:Conn_01x06", "SABERTOOTH", FP["XH6"],
      "Sabertooth: 5V (BEC, powers the board), 0V, S1, S2, A1, A2", "", "JST B6B-XH-A")
 TP("SAB_S1", "Test point Sabertooth S1")
 TP("SAB_S2", "Test point Sabertooth S2")
+TP("ESTOP", "Test point E-stop monitor (PC10)", ref="TP10")
 
 # === Jetson =======================================================================================
 group("Jetson UART (USART2, ROM bootloader port)", "jetson")
@@ -262,6 +264,8 @@ for s in range(1, 5):
     part(f"J{9 + s}", "Connector_Generic:Conn_01x04", f"SONAR{s}", FP["XH4"],
          {"1": "+5V_EXT", "2": f"US{s}_TRIG_C", "3": f"US{s}_ECHO_C", "4": "GND"}, False,
          f"HC-SR04 #{s}: 5V, TRIG, ECHO, GND", "", "JST B4B-XH-A")
+TP("US_TRIG_A", "Test point sonar 1/3 trigger, before the 5 V buffer", ref="TP11")
+TP("US_TRIG_B", "Test point sonar 2/4 trigger, before the 5 V buffer", ref="TP12")
 
 # === ToF ==========================================================================================
 group("ToF (VL53L4CD): I2C1 front, I2C3 rear, XSHUT and INT per sensor", "tof")
@@ -300,6 +304,8 @@ part("JP1", "Connector_Generic:Conn_01x02", "CAN TERM", FP["H2"], {"1": "CAN_TER
 for ref in ("J7", "J18"):
     part(ref, "Connector_Generic:Conn_01x03", "CAN", FP["XH3"], {"1": "CANH", "2": "CANL", "3": "GND"}, False,
          "CAN bus: CANH, CANL, GND (two connectors in parallel for daisy-chaining)", "", "JST B3B-XH-A")
+TP("CAN_TX", "Test point CAN TX", ref="TP8")
+TP("CAN_RX", "Test point CAN RX", ref="TP9")
 
 # === LEDs =========================================================================================
 group("LEDs: all sink current; PC13-PC15 together stay under 3 mA (2.3 mA worst case)", "leds")

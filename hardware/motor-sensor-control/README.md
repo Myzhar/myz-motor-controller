@@ -7,23 +7,38 @@ The MyzharBot Motor and Sensor Control merges two boards into one:
 
 The WeAct module goes away. The MCU sits directly on the board, without USB, with full debug (SWD, SWO, NRST). One firmware, one UART and one ROS 2 driver towards the Jetson, and a bumper or hole event stops the motors without the Jetson in the loop.
 
-Status: pin map and schematic done, checked against the pin map, the datasheets, KiCad's ERC and JLCPCB's stock (2026-12-27); PCB layout not started. The v1.2 carrier was a transition design and will not be built; it is archived in [../carrier-v1.2](../carrier-v1.2).
+Status: pin map and schematic done, checked against the pin map, the datasheets, KiCad's ERC and JLCPCB's stock (2026-12-27); PCB layout done (90 x 90 mm, 2 layers), checked against the schematic and with KiCad's design rule check. Not built yet. The v1.2 carrier was a transition design and will not be built; it is archived in [../carrier-v1.2](../carrier-v1.2).
 
 ## Files
 
 | File | Use |
 |---|---|
-| `kicad/motor_sensor_control.kicad_pro`, `.kicad_sch` | KiCad 7 project (schematic; the PCB comes next). The top sheet is the index |
+| `kicad/motor_sensor_control.kicad_pro`, `.kicad_sch` | KiCad 7 project, schematic. The top sheet is the index |
 | `kicad/<function>.kicad_sch` | One A4 sheet per function: MCU, MCU support, power, Sabertooth, Jetson, encoders, RC, sonars, ToF, CAN, LEDs |
 | `motor_sensor_control_schematic.pdf` | Schematic, 12 A4 pages |
 | `kicad/MyzharBot.kicad_sym`, `sym-lib-table` | Project symbol library (TPS26600, missing from KiCad 7) |
+| `kicad/motor_sensor_control.kicad_pcb` | The routed board |
+| `manufacturing/` | Gerbers and drill files (zip), JLCPCB parts list and placement file (SMD parts), full parts list, STEP model |
 | `scripts/pinmap.py` | MCU pin map, single source of truth for the pins |
 | `scripts/design.py` | Parts and nets around the MCU, single source of truth for the netlist |
 | `scripts/gen_sch.py` | Generates the KiCad schematic from `design.py` |
 | `scripts/verify_pinmap.py` | Checks the pin map against ST's open pin data and the DS12712 tables |
 | `scripts/check_netlist.py` | Exports the schematic netlist with kicad-cli and compares it with `design.py` |
+| `scripts/placement.json`, `gen_pcb.py` | Part positions, and the generator of the board before routing (outline, parts, silkscreen, ground vias) |
+| `scripts/route.py`, `RouterStop.java` | Routes the board with Freerouting 2.1.0, adds the copper pours and the stitching vias |
+| `scripts/close_gaps/` | Closes the connections the router leaves open, ground pour included |
+| `scripts/check_pcb.py` | Checks the board: nets against the schematic, design rules, supply track widths, distance of the critical capacitors |
+| `scripts/render_pcb.py`, `export_fab.py` | Board images, manufacturing files |
 
 The scripts live in the repo's top-level [scripts](../../scripts) folder. Regenerate and check, from `scripts/`: `python3 gen_sch.py && python3 check_netlist.py && python3 verify_pinmap.py`.
+
+## Board preview
+
+90 x 90 mm, 2 layers, all the parts on the front. The layout is routed and passes KiCad's design rule check; no board has been built yet. The rulers on the four edges make a spare board useful on the bench. The images come from `scripts/render_pcb.py`.
+
+| Front, ruler in millimetres | Back, ruler in inches |
+| --- | --- |
+| ![Front of the v2.0 PCB](motor_sensor_control_front.png) | ![Back of the v2.0 PCB](motor_sensor_control_back.png) |
 
 ## Block diagram
 
@@ -178,7 +193,7 @@ KiCad's ERC (run in the GUI, since the KiCad 7 command line has none) reports 0 
 | J14-J17 | ToF 1-4 | JST XH 6 | 3V3, GND, SDA, SCL, XSHUT, INT |
 | SW1 | RESET | SMD tactile switch | NRST to GND |
 | SW2 | BOOT | SMD tactile switch | BOOT0 to 3.3 V through 330 Ω |
-| TP1-TP7 | Test pads | | +5V, +3V3, GND, SAB_S1, SAB_S2, JET_TX, JET_RX |
+| TP1-TP13 | Test pads | | +5V, +3V3, GND, SAB_S1, SAB_S2, JET_TX, JET_RX, CAN_TX, CAN_RX, ESTOP, US_TRIG_A, US_TRIG_B, GND (in this order; signals on the MCU side, 3.3 V; also listed on the back of the board) |
 
 The board runs from the Sabertooth BEC through J4. J4 has 6 pins (A1 and A2 added for the hardware E-stop), so the v1.2 Sabertooth cable (C2 in the LCSC cart) does not fit, and the E-stop wiring changes: the switch now sits between J6 pin 1 and pin 2, not to GND.
 
@@ -196,19 +211,19 @@ The board runs from the Sabertooth BEC through J4. J4 has 6 pins (A1 and A2 adde
 
 The 3.3 V rail needs about 200 mA, and the whole board about 400-450 mA from the Sabertooth BEC, within its 1 A. The LDL1117S33R (LCSC C435835, SOT-223) drops about 1.5 V at 200 mA, about 0.3 W, up to a 44 °C rise at the datasheet's 120 °C/W with the worst-case input and load (estimate; copper on the tab lowers it). The input chain leaves about 4.67 V on +5V and 4.58 V on the sensor feed in the worst case, just over the 4.5 V of the HC-SR04: measure it at bring-up.
 
-## Cost estimate (5 boards, JLCPCB, rough)
+## Cost estimate (5 boards, 2 of them assembled, JLCPCB, rough)
 
 | Item | Estimate |
 |---|---|
-| PCB, 2 layers, about 80 x 60 mm | about $5-10 |
+| PCB, 2 layers, 90 x 90 mm | about $5-10 |
 | SMT setup, stencil, extended part fees (18 extended parts) | about $60-65 |
 | Parts (MCU $13, eFuse $1.5, LDO, 3 buffers, CAN transceiver and ESD, 3 fuses, protection, crystal, passives, LEDs, connectors) | about $22-24 per board |
-| Total, before shipping | about $175-195, about $35-39 per board |
+| Total, before shipping | about $110-125 |
 
 For comparison, the two separate boards (never built) would have cost about $17-18 per bumper board plus the carrier assembly (Quote A, €40.14 for 5) and 5 WeAct modules. Sensors and cables are the same in both cases and are left out. All figures are estimates; a real JLCPCB quote follows the layout.
 
 ## Next steps
 
-1. Layout, about 80 x 60 mm, connectors on the edges grouped by side (motor, bumper front, bumper rear). The RC header footprint (`Carrier:RC_Header_3x04_P2.54mm`) must be copied from the v1.2 project first.
+1. Review the layout, then get a real JLCPCB quote. Confirm the rotation of every part with a pin 1 or a polarity in JLCPCB's placement preview before ordering: U1 to U7, D1 to D15, and the SOT-23-5 parts (U3, U4, U6) above all, because their drawing changes with the part number.
 2. Bench test of the over-voltage cut-off before connecting the Sabertooth: raise a bench supply on J4 slowly from 5 V and check that +5V disconnects between 5.76 and 6.26 V.
 3. Firmware: test the features on the WeAct STM32G473CEU6 board before building v2.0, then move to the final pin map. See the root [TODO.md](../../TODO.md), Phase 1b.

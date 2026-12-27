@@ -16,7 +16,7 @@ The main design is the **MyzharBot Motor and Sensor Control v2.0**: one board wi
 It merges two earlier designs: the Motor IO Carrier v1.2 (WeAct STM32G473CEU6 module on a carrier) and the
 ultrasonic bumper board redesign. **v1.2 was a transition design and will not be built**: the owner goes directly to v2.0. The WeAct module alone, without the carrier, is the firmware test bench.
 
-Status: v2.0 pin map and schematic are done and checked. **PCB layout is not started. Firmware is not written.**
+Status: v2.0 pin map and schematic are done and checked. PCB layout is routed and passes DRC (`check_pcb.py`), not built. **Firmware is not written.**
 
 ## Working rules (the owner's, apply them every time)
 
@@ -33,7 +33,7 @@ Status: v2.0 pin map and schematic are done and checked. **PCB layout is not sta
 
 | Path | Content |
 |---|---|
-| `hardware/motor-sensor-control/` | v2.0: design notes (README), KiCad 7 project (schematic only), schematic PDF |
+| `hardware/motor-sensor-control/` | v2.0: design notes (README), KiCad 7 project (schematic and PCB), schematic PDF, board images, `manufacturing/` |
 | `scripts/` | v2.0 scripts (see below) |
 | `hardware/carrier-v1.2/` | Archived v1.2 carrier, complete (KiCad, Gerbers, BOM/CPL, STEP, its own generator and wiring diagram). Not built; kept as a reference (its PCB generator is the model for the v2.0 layout) |
 | `docs/` | Datasheets, `DATASHEETS.md` (index: what is there, what to download, what each was checked for), `wiring-diagram.svg` (animated, v2.0) |
@@ -50,6 +50,11 @@ Branch: `main` holds v2.0 (merged from `hardware-v2-design`). Branch from `main`
 | `scripts/gen_sch.py` | Generates `hardware/motor-sensor-control/kicad/motor_sensor_control.kicad_sch` and one A4 sheet per function next to it (nets connect by label: global between sheets, local inside one; `group(title, sheet)` in `design.py` picks the sheet) |
 | `scripts/verify_pinmap.py` | Checks the pin map against ST's open pin data (`pins64.json`) and the DS12712 tables in `docs/` (needs `pdfplumber`) |
 | `scripts/check_netlist.py` | Exports the netlist with `kicad-cli` and compares it with `design.py` |
+| `scripts/placement.json`, `gen_pcb.py` | Part positions; generates the unrouted board in `scripts/build/` (outline, parts, silkscreen, ground vias) |
+| `scripts/route.py`, `RouterStop.java` | Freerouting 2.1.0, then pours, stitching vias, clean-up. `route.py -` only imports `build/board.ses` |
+| `scripts/close_gaps/` | Closes what the router leaves open (usage in its README) |
+| `scripts/check_pcb.py` | Board against schematic, DRC, supply widths, capacitor distances. Must print `RESULT: PASS` |
+| `scripts/render_pcb.py`, `export_fab.py` | Board images; Gerbers, BOM, CPL, STEP |
 | `scripts/gen_wiring_diagram.py` | Generates `docs/wiring-diagram.svg`; its pin labels are hand-kept, update them with `pinmap.py` |
 
 After any change, from `scripts/`:
@@ -77,6 +82,7 @@ KiCad 7's command line has no ERC: run it in the GUI after any schematic change 
 - **Hardware E-stop**: NC switch in a 5 V loop to Sabertooth A1/A2 (DIP switch 6 OFF enables its emergency stops); PC10 only monitors. Sabertooth connector J4 has 6 pins.
 - **Pins**: encoders on TIM4 and TIM3 (frees PB3 for SWO), RC on TIM1, the 4 sonar echoes on one timer (TIM8), triggers in pairs 1/3 and 2/4 from TIM15 one-pulse through SN74LV1T34 buffers, Sabertooth on USART1, Jetson on USART2, ToF on I2C1 (front) and I2C3 (rear) with XSHUT and INT per sensor, CAN FD on FDCAN2 (PB12/PB13) with a TJA1051T/3 and a jumper for the 120 ohm termination.
 - **Removed**: LOG UART, AUX connector, the 74LVC125 RC buffer and jumper JP1 of v1.2.
+- **Board**: 90 x 90 mm, 2 layers, parts on the front only, MCU at the centre, rulers on the edges (mm front, inches back). Connector names are "Jx NAME", with the sensor's LED beside the name. 13 test points, listed on the back. Moving a part means routing again; a label change does not.
 - **LEDs**: 1 blue heartbeat (PC13, open-drain from 5 V), 4 red (sonars), 4 yellow (ToF). All sink current; PC13-PC15 together stay under 3 mA.
 - **Encoder supply diode (B5819W)**: required, not optional. The AMT102-V outputs can swing up to their supply, and the Sabertooth 5 V can reach 5.15 V, above the 5.0 V limit of PB4 and PB6.
 - **Protection**: fused external 5 V and 3.3 V feeds, 74LVC1G17 in front of the Jetson RX pin, pull-up on Sabertooth S1, pull-downs on the trigger buffers, series resistors on every signal that leaves the board.
@@ -85,7 +91,7 @@ Full rationale and the risk table: `hardware/motor-sensor-control/README.md`, se
 
 ## Open items, in order
 
-1. **PCB layout** (about 80 x 60 mm, 2 layers, connectors grouped by side), DRC, manufacturing files, JLCPCB quote. The v1.2 generator (`hardware/carrier-v1.2/generator/gen_pcb.py`, `route.py`, `export.py`) is the model. The RC header footprint `Carrier:RC_Header_3x04_P2.54mm` comes from v1.2.
+1. **JLCPCB quote** (5 boards, 2 assembled). Confirm the part rotations in JLCPCB's placement preview: they come from generic tables, not from JLCPCB's footprints. Ordering needs permission.
 2. **Firmware** (not started): test the features on the WeAct STM32G473CEU6 board **before building v2.0** (`TODO.md`, Phase 1b), then move to the final pin map. Order the v2.0 boards only after those tests.
 
 ## Known risks and bench tests
