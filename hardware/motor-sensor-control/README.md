@@ -13,8 +13,9 @@ Status: pin map and schematic done, checked against the pin map, the datasheets,
 
 | File | Use |
 |---|---|
-| `kicad/motor_sensor_control.kicad_pro`, `.kicad_sch` | KiCad 7 project (schematic; the PCB comes next) |
-| `motor_sensor_control_schematic.pdf` | Schematic |
+| `kicad/motor_sensor_control.kicad_pro`, `.kicad_sch` | KiCad 7 project (schematic; the PCB comes next). The top sheet is the index |
+| `kicad/<function>.kicad_sch` | One A4 sheet per function: MCU, MCU support, power, Sabertooth, Jetson, encoders, RC, sonars, ToF, CAN, LEDs |
+| `motor_sensor_control_schematic.pdf` | Schematic, 12 A4 pages |
 | `kicad/MyzharBot.kicad_sym`, `sym-lib-table` | Project symbol library (TPS26600, missing from KiCad 7) |
 | `scripts/pinmap.py` | MCU pin map, single source of truth for the pins |
 | `scripts/design.py` | Parts and nets around the MCU, single source of truth for the netlist |

@@ -8,12 +8,15 @@ net_file = tempfile.mktemp(suffix=".net")
 subprocess.run(["kicad-cli", "sch", "export", "netlist", "--format", "kicadsexpr", "-o", net_file, sch],
                check=True, capture_output=True)
 t = open(net_file).read()
-got = {}
+got, split = {}, 0
 for m in re.finditer(r'\(net \(code "?\d+"?\) \(name "([^"]+)"\)(.*?)\)\s*(?=\(net |\)\s*\)\s*$)', t, re.S):
-    name = m.group(1).lstrip("/")
+    name = m.group(1).split("/")[-1]      # a local label's net is "/sheet/NET"
     nodes = {f"{r}.{p}" for r, p in re.findall(r'\(node \(ref "([^"]+)"\) \(pin "([^"]+)"', m.group(2))}
     if not name.startswith(("unconnected-", "Net-(")):
-        got[name] = nodes
+        if name in got:      # the same name on two sheets, not joined: a label that should be global
+            print("SPLIT NET", name)
+            split += 1
+        got[name] = got.get(name, set()) | nodes
 # expected, with MCU pins as numbers
 sym = open("/usr/share/kicad/symbols/MCU_ST_STM32G4.kicad_sym").read()
 i = sym.index('\n  (symbol "STM32G474R_B-C-E_Tx"'); j = sym.index('\n  (symbol "', i + 5)
@@ -27,7 +30,7 @@ for p in D.PARTS:
             continue
         for n in (num_of[pin] if p["ref"] == "U1" else [pin]):
             exp.setdefault(net, set()).add(f"{p['ref']}.{n}")
-bad = 0
+bad = split
 for net in sorted(set(exp) | set(got)):
     if exp.get(net) != got.get(net):
         bad += 1

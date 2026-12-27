@@ -47,7 +47,7 @@ Branch: `main` holds v2.0 (merged from `hardware-v2-design`). Branch from `main`
 |---|---|
 | `scripts/pinmap.py` | MCU pin map, single source of truth for the pins |
 | `scripts/design.py` | Parts and nets around the MCU, single source of truth for the netlist |
-| `scripts/gen_sch.py` | Generates `hardware/motor-sensor-control/kicad/motor_sensor_control.kicad_sch` (nets connect by label, one block per function) |
+| `scripts/gen_sch.py` | Generates `hardware/motor-sensor-control/kicad/motor_sensor_control.kicad_sch` and one A4 sheet per function next to it (nets connect by label: global between sheets, local inside one; `group(title, sheet)` in `design.py` picks the sheet) |
 | `scripts/verify_pinmap.py` | Checks the pin map against ST's open pin data (`pins64.json`) and the DS12712 tables in `docs/` (needs `pdfplumber`) |
 | `scripts/check_netlist.py` | Exports the netlist with `kicad-cli` and compares it with `design.py` |
 | `scripts/gen_wiring_diagram.py` | Generates `docs/wiring-diagram.svg`; its pin labels are hand-kept, update them with `pinmap.py` |

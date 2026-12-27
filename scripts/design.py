@@ -4,7 +4,7 @@ MCU pin functions come from pinmap.py (checked by verify_pinmap.py). This file a
 parts around the MCU and names every net. Convention: the MCU-side net uses the pinmap
 name (for example ENC1_A); the connector side of a series resistor adds "_C".
 
-Parts are declared inside group("...") blocks: gen_sch.py draws one block per group.
+Parts are declared inside group("...", "sheet") blocks: gen_sch.py draws one A4 sheet per group.
 LCSC numbers were checked against JLCPCB's parts library and live stock on 2026-12-27; check the
 stock again before ordering. Board placement comes with the PCB step.
 
@@ -59,8 +59,14 @@ _group = [""]
 _n = {"R": 0, "C": 0, "D": 0, "TP": 0}
 
 
-def group(name):
-    _group[0] = name
+SHEETS = []     # (sheet name, title), in page order
+
+
+def group(title, sheet):
+    """The parts that follow go on the sheet <sheet>.kicad_sch; an empty name is the first page (the index)"""
+    _group[0] = sheet
+    if sheet:
+        SHEETS.append((sheet, title))
 
 
 def part(ref, sym, value, fp, pins, smd, desc, lcsc="", mpn=""):
@@ -86,12 +92,13 @@ def TP(net, desc):
 
 
 # === MCU =========================================================================================
-group("MCU, clock, reset and boot")
+group("MCU: STM32G474RET6", "mcu")
 mcu_pins = {name: net for name, (net, *_rest) in PINMAP.items()}
 mcu_pins.update({"VBAT": "+3V3", "VDD": "+3V3", "VSS": "GND", "VDDA": "+3V3A", "VSSA": "GND",
                  "VREF+": "+3V3A"})
 part("U1", "MCU_ST_STM32G4:STM32G474RETx", "STM32G474RET6", FP["QFP64"], mcu_pins, True,
      "MCU, Cortex-M4F 170 MHz, 512 KB flash, 128 KB RAM", "C521608", "STM32G474RET6")
+group("MCU support: decoupling, crystal, reset, boot and debug", "mcu_support")
 for _ in range(4):
     C("100nF", "+3V3", "GND", "VDD decoupling, one per VDD pin")
 C("100nF", "+3V3", "GND", "VBAT decoupling")
@@ -120,7 +127,7 @@ part("J8", "Connector_Generic:Conn_01x06", "SWD", FP["H6"],
      "SWD for ST-LINK/V2: 3V3 (VTref), SWCLK, GND, SWDIO, NRST, SWO", "", "2.54 mm 1x6 header")
 
 # === Power ========================================================================================
-group("Power: Sabertooth 5 V BEC, protection, 3.3 V, fused sensor feeds")
+group("Power: Sabertooth 5 V BEC, protection, 3.3 V, fused sensor feeds", "power")
 # The board runs from the Sabertooth 2x32 5 V BEC (4.85 to 5.15 V, 1 A max) on J4 pin 1.
 # Input chain: J4 -> F1 (fuse) -> U7 (eFuse: over-voltage cut-off, reverse polarity, current limit) -> +5V.
 part("F1", "Device:Polyfuse", "1.1A 33V", FP["FUSE1812"], {"1": "VIN", "2": "VIN_F"}, True,
@@ -170,7 +177,7 @@ TP("+3V3", "Test point +3V3")
 TP("GND", "Test point GND")
 
 # === Sabertooth and E-stop ========================================================================
-group("Sabertooth 2x32: Packet Serial, power in, hardware E-stop loop")
+group("Sabertooth 2x32: Packet Serial, power in, hardware E-stop loop", "sabertooth")
 R("100", "SAB_S1", "SAB_S1_C", "Series 100 ohm to Sabertooth S1")
 R("10k", "+3V3", "SAB_S1", "S1 pull-up: the line idles while the MCU is in reset or in the bootloader")
 R("330", "SAB_S2_C", "SAB_S2", "Series 330 ohm on SAB_S2")
@@ -194,7 +201,7 @@ TP("SAB_S1", "Test point Sabertooth S1")
 TP("SAB_S2", "Test point Sabertooth S2")
 
 # === Jetson =======================================================================================
-group("Jetson UART (USART2, ROM bootloader port)")
+group("Jetson UART (USART2, ROM bootloader port)", "jetson")
 R("100", "JET_TX", "JET_TX_C", "Series 100 ohm to Jetson RX")
 R("100", "JET_RX_C", "JET_RX_B", "Series 100 ohm from Jetson TX")
 R("100k", "+3V3", "JET_RX_B", "Pull-up: cable unplugged = UART idle")
@@ -210,7 +217,7 @@ TP("JET_TX", "Test point Jetson TX")
 TP("JET_RX", "Test point Jetson RX")
 
 # === Encoders =====================================================================================
-group("Encoders (AMT102-V): TIM4 and TIM3, 330 ohm + 100 pF per input")
+group("Encoders (AMT102-V): TIM4 and TIM3, 330 ohm + 100 pF per input", "encoders")
 part(nxt("D"), "Device:D_Schottky", "B5819W", FP["SOD123"], {"1": "+5V_ENC", "2": "+5V_EXT"}, True,
      "Encoder supply diode (as v1.2), required: keeps the encoder A outputs under the 5.0 V limit of PB4 and PB6", "C8598", "B5819W")
 C("100nF", "+5V_ENC", "GND", "Encoder supply decoupling")
@@ -223,7 +230,7 @@ for e in (1, 2):
          f"Encoder {e}, AMT102-V order B 5V A X G (as v1.2)", "", "JST B5B-XH-A")
 
 # === RC receiver ==================================================================================
-group("RC receiver: 4 PWM channels on TIM1")
+group("RC receiver: 4 PWM channels on TIM1", "rc")
 for c in range(1, 5):
     R("330", f"RC{c}_C", f"RC{c}", f"Series 330 ohm on RC{c}")
     C("100pF", f"RC{c}", "GND", f"Filter on RC{c}")
@@ -237,7 +244,7 @@ part("J9", "Connector_Generic:Conn_01x12", "RC IN", FP["RC"], rc, False,
      "RC receiver, 4 channels, S + - per row (v1.2 pinout)", "", "2.54 mm 3x4 header")
 
 # === Sonars =======================================================================================
-group("Sonars (HC-SR04): paired triggers from TIM15 through 5 V buffers, echoes on TIM8")
+group("Sonars (HC-SR04): paired triggers from TIM15 through 5 V buffers, echoes on TIM8", "sonars")
 for pair, trig, ref in (("A", "US_TRIG_A", "U3"), ("B", "US_TRIG_B", "U4")):
     part(ref, "Logic_LevelTranslator:SN74LV1T34DBV", "SN74LV1T34", FP["SOT235"],
          {"1": "", "2": trig, "3": "GND", "4": f"TRIG_{pair}_5V", "5": "+5V"}, True,
@@ -255,7 +262,7 @@ for s in range(1, 5):
          f"HC-SR04 #{s}: 5V, TRIG, ECHO, GND", "", "JST B4B-XH-A")
 
 # === ToF ==========================================================================================
-group("ToF (VL53L4CD): I2C1 front, I2C3 rear, XSHUT and INT per sensor")
+group("ToF (VL53L4CD): I2C1 front, I2C3 rear, XSHUT and INT per sensor", "tof")
 for bus in ("TOFF", "TOFR"):
     for sig in ("SCL", "SDA"):
         R("2k2", "+3V3_EXT", f"{bus}_{sig}", f"I2C pull-up {bus}_{sig}, on the sensor supply")
@@ -274,7 +281,7 @@ for t in range(1, 5):
          "", "JST B6B-XH-A")
 
 # === CAN ==========================================================================================
-group("CAN FD: TJA1051T/3, ESD, jumper termination")
+group("CAN FD: TJA1051T/3, ESD, jumper termination", "can")
 part("U5", "Interface_CAN_LIN:TJA1051T-3", "TJA1051T/3", FP["SOIC8"],
      {"1": "CAN_TX", "2": "GND", "3": "+5V", "4": "CAN_RX", "5": "+3V3", "6": "CANL", "7": "CANH",
       "8": "CAN_S"}, True, "CAN FD transceiver, 5 V supply, 3.3 V VIO", "C38695", "TJA1051T/3/1J")
@@ -293,7 +300,7 @@ for ref in ("J7", "J18"):
          "CAN bus: CANH, CANL, GND (two connectors in parallel for daisy-chaining)", "", "JST B3B-XH-A")
 
 # === LEDs =========================================================================================
-group("LEDs: all sink current; PC13-PC15 together stay under 3 mA (2.3 mA worst case)")
+group("LEDs: all sink current; PC13-PC15 together stay under 3 mA (2.3 mA worst case)", "leds")
 R("3k3", "+5V", "LED_HB_A", "Heartbeat LED resistor, from 5 V, about 0.7 mA")
 part(nxt("D"), "Device:LED", "BLUE", FP["LED"], {"1": "LED_HB", "2": "LED_HB_A"}, True,
      "Heartbeat LED, PC13 open-drain", "C965807", "XL-1608UBC-04")
@@ -307,7 +314,7 @@ for i in range(1, 5):
          f"ToF {i} LED", "C965802", "XL-1608UYC-06")
 
 # === Mechanical ===================================================================================
-group("Mechanical")
+group("Mechanical", "")
 for i in range(4):
     part(f"H{i + 1}", "Mechanical:MountingHole", "M3", FP["HOLE"], {}, False, "M3 mounting hole")
 
