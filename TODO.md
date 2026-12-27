@@ -29,7 +29,7 @@ The board is v2.0. The Motor IO Carrier v1.2 (WeAct module on a carrier) was a t
 | Encoders | 2x CUI/Same Sky AMT102-V | On the rear motor shaft, 2048 PPR, 8192 counts/rev (x4). Supply 3.6 to 5.5 V, 6 mA, CMOS push-pull outputs, 7500 rpm max at 2048 PPR |
 | Motors | Micromotors E192.12.18 or E192.12.25 | 12 V brushed, planetary 18:1 or 25:1 |
 | Driver | Dimension Engineering Sabertooth 2x32 | Packet Serial (max 115200 baud), telemetry readback, 5 V output 4.85 to 5.15 V / 1 A max (powers the board, about 400 to 450 mA estimated) |
-| Host | NVIDIA Jetson AGX Orin | 40-pin header UART, 3.3 V logic through TXB0108 level shifters |
+| Host | NVIDIA Jetson AGX Orin | 40-pin header UART, 3.3 V logic through an SN74LVC4T245 buffer |
 | Debugger | ST-LINK/V2 (original) | SWD + SWO |
 | RC radio | Eachine TX6 (2.4 GHz, 6 channels, pistol grip) and its PWM receiver (4 to 14 V) | Manual override: RC commands beat the Jetson setpoints. CH1 to CH4 on J9 |
 | Sonars | 4x HC-SR04 | 5 V, trigger at least 10 us, measurement cycle over 60 ms |
@@ -56,14 +56,15 @@ Done:
 
 Before layout:
 
-- [ ] Choose the parts still marked "verify" in `scripts/design.py` and check each against its datasheet and JLCPCB's parts library: P-FET, TVS, CAN ESD diode, the three resettable fuses (main one rated 16 V or more), crystal and its load capacitors, tactile switches, LEDs, 74LVC1G17 (confirm its pinout), TJA1051T/3, several resistor and capacitor numbers
-- [ ] Download the datasheets listed in [docs/DATASHEETS.md](docs/DATASHEETS.md) into `docs/`
+- [x] Choose all the parts and check each against its datasheet and JLCPCB's parts library and stock (2026-12-27)
+- [x] Download the datasheets listed in [docs/DATASHEETS.md](docs/DATASHEETS.md) into `docs/` (2026-12-27)
 - [ ] Read AN2606, section "STM32G47xxx/48xxx devices": pin states of the ROM bootloader (not read yet)
-- [ ] Open the schematic in the KiCad editor and run ERC (the KiCad 7 command line has none)
+- [x] Run ERC in the KiCad editor: 0 errors, 0 warnings (2026-12-27; run it again after any schematic change)
 
 Layout and order:
 
 - [ ] PCB layout, 2 layers, about 80 x 60 mm, connectors on the edges grouped by side (motor, bumper front, bumper rear), M3 corner holes
+- [ ] Silkscreen: board name and revision, "CERN-OHL-P v2" and the repository URL
 - [ ] DRC, 3D review, STEP export for Onshape
 - [ ] JLCPCB files (Gerbers, BOM, CPL) and a real quote; check the STM32G474RET6 stock at JLCPCB first
 - [ ] Order the boards (needs explicit approval), after the firmware tests on the WeAct board (Phase 1b)
@@ -122,6 +123,7 @@ Only on v2.0: the final pin map, all the functions connected together, the power
 ## Phase 2: Board bring-up (v2.0)
 
 - [ ] Before power: check for shorts on +5V, +3V3 and the two fused sensor feeds; check the regulator orientation
+- [ ] Over-voltage cut-off, before connecting the Sabertooth: current-limited bench supply on J4 pins 1 and 2, raise it slowly from 5 V; +5V must disconnect between 5.76 and 6.26 V and come back above 5.3 V
 - [ ] Power from the Sabertooth 5 V (or a 5 V bench supply on J4 pins 1 and 2): measure +5V, +3V3 and the sensor feeds at the test points
 - [ ] Wire the ST-LINK/V2 to J8 (table below) and connect
 - [ ] Clock tree: 8 MHz HSE crystal, PLL to 170 MHz
@@ -284,6 +286,8 @@ The ST-LINK/V2 does not power the board: power it from the Sabertooth while flas
 | 2026-12-26 | Regulator LDL1117S33R (SOT-223) | The AP2112K runs too hot in SOT-23-5; the AMS1117 needs a tantalum output capacitor |
 | 2026-12-26 | Fused 5 V and 3.3 V feeds for everything that leaves the board; ToF pull-ups on the fused 3.3 V | A shorted cable should not take the MCU down; XSHUT must not rise before the sensor supply |
 | 2026-12-26 | Scripts in a top-level `scripts/` folder; the schematic is generated from `pinmap.py` and `design.py` | Single source of truth, checked automatically |
+| 2026-12-27 | Over-voltage cut-off on the 5 V input: TPS26600 eFuse, trip at about 6 V; it replaces the reverse polarity P-FET | Fuse and TVS alone let about 9 V reach 7 V parts for seconds if the Sabertooth 5 V fails towards battery voltage |
+| 2026-12-27 | E-stop monitor resistor 1k to 10k; pull-up on CAN TX | In the ROM bootloader PC10 is an output and PB13 has a pull-down (AN2606): neither may act on the E-stop loop or the CAN bus |
 
 ## Open questions
 

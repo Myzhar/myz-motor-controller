@@ -47,7 +47,7 @@ Branch: `main` holds v2.0 (merged from `hardware-v2-design`). Branch from `main`
 |---|---|
 | `scripts/pinmap.py` | MCU pin map, single source of truth for the pins |
 | `scripts/design.py` | Parts and nets around the MCU, single source of truth for the netlist |
-| `scripts/gen_sch.py` | Generates `hardware/motor-sensor-control/kicad/motor_sensor_control.kicad_sch` (nets connect by label, one block per function) |
+| `scripts/gen_sch.py` | Generates `hardware/motor-sensor-control/kicad/motor_sensor_control.kicad_sch` and one A4 sheet per function next to it (nets connect by label: global between sheets, local inside one; `group(title, sheet)` in `design.py` picks the sheet) |
 | `scripts/verify_pinmap.py` | Checks the pin map against ST's open pin data (`pins64.json`) and the DS12712 tables in `docs/` (needs `pdfplumber`) |
 | `scripts/check_netlist.py` | Exports the netlist with `kicad-cli` and compares it with `design.py` |
 | `scripts/gen_wiring_diagram.py` | Generates `docs/wiring-diagram.svg`; its pin labels are hand-kept, update them with `pinmap.py` |
@@ -61,15 +61,18 @@ kicad-cli sch export pdf -o ../hardware/motor-sensor-control/motor_sensor_contro
 ```
 
 Both checks must print `RESULT: PASS`. Then update `hardware/motor-sensor-control/README.md` to match.
-KiCad 7's command line has no ERC: it has never been run on this schematic.
+KiCad 7's command line has no ERC: run it in the GUI after any schematic change (0 errors, 0 warnings on 2026-12-27).
+`verify_pinmap.py` needs `pdfplumber`. References are stable: give a part added later an explicit free number (`ref=`).
 
 ## Decisions taken (and why)
 
-- **MCU**: STM32G474RET6, LQFP64, 512 KB flash (the owner wants flash headroom). G473RET6 is the same but far more expensive on LCSC; G473RCT6 (256 KB) is the pin-compatible fallback. All 52 I/O are used.
+- **MCU**: STM32G474RET6, LQFP64, 512 KB flash (the owner wants flash headroom). Fallback only if it is out of stock: G491RET6 (512 KB flash, 112 KB RAM, same pins; keep the firmware off HRTIM, TIM5, I2C4 and FDCAN3). 512 KB is mandatory (owner's decision): do not propose 256 KB parts. Price table in the v2.0 README. All 52 I/O are used.
 - **No USB**. Full debug on a 2.54 mm 1x6 header (3V3, SWCLK, GND, SWDIO, NRST, SWO) for an ST-LINK/V2.
 - **RESET and BOOT buttons** on the board; the Jetson does not drive NRST or BOOT0 (owner's choice). ROM bootloader on USART2 (the Jetson port): hold BOOT, press RESET.
 - **Power**: from the Sabertooth 5 V output (4.85-5.15 V, 1 A) on J4 pin 1; no separate supply connector. Estimated load 400-450 mA.
 - **Main fuse 1.1 A** (owner's reasoning, accepted): it must be rated 16 V or more, because its job is the fault where the Sabertooth 5 V fails towards battery voltage.
+- **Over-voltage cut-off**: TPS26600 eFuse (U7) after the fuse, trip at 5.95 V typical (5.76 to 6.26 V), 1 A limit, reverse polarity blocking (it replaced the P-FET Q1). Its RTN net (`EF_RTN`, exposed pad included) must never be joined to GND.
+- **E-stop monitor resistor (R10) stays at 10k or more**: PC10 is an output in the ROM bootloader and could re-enable the motors through 1k.
 - **3.3 V regulator**: LDL1117S33R, SOT-223. Not the AP2112K (too hot in SOT-23-5), not the AMS1117 (needs a tantalum output capacitor).
 - **Hardware E-stop**: NC switch in a 5 V loop to Sabertooth A1/A2 (DIP switch 6 OFF enables its emergency stops); PC10 only monitors. Sabertooth connector J4 has 6 pins.
 - **Pins**: encoders on TIM4 and TIM3 (frees PB3 for SWO), RC on TIM1, the 4 sonar echoes on one timer (TIM8), triggers in pairs 1/3 and 2/4 from TIM15 one-pulse through SN74LV1T34 buffers, Sabertooth on USART1, Jetson on USART2, ToF on I2C1 (front) and I2C3 (rear) with XSHUT and INT per sensor, CAN FD on FDCAN2 (PB12/PB13) with a TJA1051T/3 and a jumper for the 120 ohm termination.
@@ -82,12 +85,8 @@ Full rationale and the risk table: `hardware/motor-sensor-control/README.md`, se
 
 ## Open items, in order
 
-1. **Choose the parts marked "verify" in `scripts/design.py`** and check each against its datasheet and JLCPCB's parts library: P-FET, TVS, CAN ESD diode, the three resettable fuses, crystal (and its load capacitors), tactile switches, LEDs, 74LVC1G17 (confirm its pinout on its own datasheet), TJA1051T/3 and several resistor and capacitor LCSC numbers.
-2. **Download the datasheets** listed in `docs/DATASHEETS.md` into `docs/` (the design session could not reach the manufacturer sites).
-3. **Read AN2606, section "STM32G47xxx/48xxx devices"**: the bootloader pin table was not read.
-4. **Run ERC** in the KiCad GUI.
-5. **PCB layout** (about 80 x 60 mm, 2 layers, connectors grouped by side), DRC, manufacturing files, JLCPCB quote. The v1.2 generator (`hardware/carrier-v1.2/generator/gen_pcb.py`, `route.py`, `export.py`) is the model. The RC header footprint `Carrier:RC_Header_3x04_P2.54mm` comes from v1.2.
-6. **Firmware** (not started): test the features on the WeAct STM32G473CEU6 board **before building v2.0** (`TODO.md`, Phase 1b), then move to the final pin map. Order the v2.0 boards only after those tests.
+1. **PCB layout** (about 80 x 60 mm, 2 layers, connectors grouped by side), DRC, manufacturing files, JLCPCB quote. The v1.2 generator (`hardware/carrier-v1.2/generator/gen_pcb.py`, `route.py`, `export.py`) is the model. The RC header footprint `Carrier:RC_Header_3x04_P2.54mm` comes from v1.2.
+2. **Firmware** (not started): test the features on the WeAct STM32G473CEU6 board **before building v2.0** (`TODO.md`, Phase 1b), then move to the final pin map. Order the v2.0 boards only after those tests.
 
 ## Known risks and bench tests
 
