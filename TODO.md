@@ -63,10 +63,12 @@ Before layout:
 
 Layout and order:
 
-- [ ] PCB layout, 2 layers, about 80 x 60 mm, connectors on the edges grouped by side (motor, bumper front, bumper rear), M3 corner holes
-- [ ] Silkscreen: board name and revision, "CERN-OHL-P v2" and the repository URL
-- [ ] DRC, 3D review, STEP export for Onshape
-- [ ] JLCPCB files (Gerbers, BOM, CPL) and a real quote; check the STM32G474RET6 stock at JLCPCB first
+- [x] PCB layout, 2 layers, 90 x 90 mm, connectors on the edges grouped by side (motor, bumper front, bumper rear), M3 corner holes (2026-12-27)
+- [x] Silkscreen: board name and revision, "CERN-OHL-P v2", repository URL, pin map, test point map, rulers
+- [x] DRC: no error (2026-12-27); STEP export for Onshape
+- [ ] 3D review of the STEP model
+- [x] JLCPCB files: Gerbers, BOM, CPL (`scripts/export_fab.py`)
+- [ ] Real JLCPCB quote for 5 boards, 2 of them assembled; confirm the part rotations in the placement preview; check the STM32G474RET6 stock at JLCPCB first
 - [ ] Order the boards (needs explicit approval), after the firmware tests on the WeAct board (Phase 1b)
 - [ ] Order the hand-soldered parts: JST-XH vertical headers (1x 6-pin Sabertooth, 2x 5-pin encoders, 4x 6-pin ToF, 4x 4-pin sonars, 3x 3-pin Jetson and CAN, 1x 2-pin E-stop), pin headers (1x6 SWD, 3x4 RC, 1x2 jumper + shunt)
 - [ ] Cables: the five cables saved in the LCSC cart were for v1.2. Encoder, Jetson and RC cables still fit; the Sabertooth cable must become 6-wire (5V, 0V, S1, S2, A1, A2) and the E-stop cable now connects the switch between the two J6 pins. Add 4 sonar cables, 4 ToF cables and the CAN cables
