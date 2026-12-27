@@ -66,7 +66,7 @@ KiCad 7's command line has no ERC: run it in the GUI after any schematic change 
 
 ## Decisions taken (and why)
 
-- **MCU**: STM32G474RET6, LQFP64, 512 KB flash (the owner wants flash headroom). G473RET6 is the same but far more expensive on LCSC; G473RCT6 (256 KB) is the pin-compatible fallback. All 52 I/O are used.
+- **MCU**: STM32G474RET6, LQFP64, 512 KB flash (the owner wants flash headroom). Fallback only if it is out of stock: G491RET6 (512 KB flash, 112 KB RAM, same pins; keep the firmware off HRTIM, TIM5, I2C4 and FDCAN3). 512 KB is mandatory (owner's decision): do not propose 256 KB parts. Price table in the v2.0 README. All 52 I/O are used.
 - **No USB**. Full debug on a 2.54 mm 1x6 header (3V3, SWCLK, GND, SWDIO, NRST, SWO) for an ST-LINK/V2.
 - **RESET and BOOT buttons** on the board; the Jetson does not drive NRST or BOOT0 (owner's choice). ROM bootloader on USART2 (the Jetson port): hold BOOT, press RESET.
 - **Power**: from the Sabertooth 5 V output (4.85-5.15 V, 1 A) on J4 pin 1; no separate supply connector. Estimated load 400-450 mA.

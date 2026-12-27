@@ -54,13 +54,21 @@ flowchart LR
 
 ## MCU choice
 
-| Part | Flash / RAM | LCSC | Notes |
-|---|---|---|---|
-| STM32G474RET6 (chosen) | 512 KB / 128 KB | C521608 | JLCPCB, 2026-12-27: 3,213 in stock, $13.0 each, $11.2 at 10+ |
-| STM32G473RET6 | 512 KB / 128 KB | C730120 | Same flash, but about $20-24 |
-| STM32G473RCT6 | 256 KB / 128 KB | C529361 | Fallback if flash ever proves oversized; 201 in stock at JLCPCB on 2026-12-27 |
+512 KB of flash is mandatory, to leave room for firmware growth. These are the 512 KB STM32G4 parts in LQFP64 with the same pinout that JLCPCB lists (prices per unit, 2026-12-27; check them again before ordering):
 
-512 KB of flash leaves room for firmware growth during development. All three parts share the LQFP64 pinout and the pin map uses no HRTIM pin, so they are drop-in replacements. RAM is 128 KB on all of them.
+| Part | RAM | LCSC | JLCPCB 1+ / 10+ | LCSC 1+ / 10+ | JLCPCB stock | Role |
+|---|---|---|---|---|---|---|
+| **STM32G474RET6** | 128 KB | C521608 | **$12.97 / $11.24** | $13.10 / $11.35 | 3,213 | **Chosen** |
+| STM32G491RET6 | 112 KB | C3231005 | $13.39 / $12.83 | $13.47 / $12.91 | 238 | Fallback, only if the G474RET6 is out of stock; needs its own firmware build |
+| STM32G473RET6 | 128 KB | C730120 | $24.10 / $23.10 | $24.40 / $23.39 | 109 | Second fallback |
+| STM32G474RET3 | 128 KB | C1236669 | $24.65 / $23.86 | $24.89 / $24.10 | 6 | Same as the chosen part, rated to 125 °C |
+| STM32G491RET3 | 112 KB | C5270293 | $8.71 / $8.50 | $8.64 / $8.44 | 0 | Out of stock |
+| STM32G483RET6 | 128 KB | C730135 | $9.71 / $9.11 | $9.12 / $8.56 | 0 | Out of stock; G473 with AES |
+| STM32G473RET3 | 128 KB | C5270351 | $12.75 / $10.90 | $12.85 / $10.98 | 0 | Out of stock |
+| STM32G484RET6 | 128 KB | C730139 | $17.66 / $16.22 | $16.69 / $15.33 | 0 | Out of stock; G474 with AES |
+| STM32G484RET3 | 128 KB | C5270385 | $18.14 / $17.55 | $17.50 / $16.93 | 0 | Out of stock |
+
+The prices of the parts out of stock are the last listed ones, not an offer. The pin map uses only peripherals that all of these parts have, and ST's pin data gives the same pinout for all of them, so the board does not change. The G491 was also checked against its datasheet (DS13122: 5 V tolerant pins, 3 mA limit on PC13-PC15) and AN2606 (same bootloader UART pins). It lacks HRTIM, TIM5, I2C4, FDCAN3 and two ADCs: keep the firmware off those to preserve the fallback.
 
 ## Pin map
 
