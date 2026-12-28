@@ -190,7 +190,7 @@ def logo(x, y, scale, layer):
 
 def place_logo(cx, top, bottom, name="MyzharBot", scale=0.6, size=1.2, gap=0.8):
     """Logo with the robot's name below it, centred in the free zone around cx: from `top` to `bottom`,
-    and between the nearest parts or texts on the left and on the right. The zone is then kept free."""
+    and between the nearest parts or texts on the left and on the right. The space it takes is then kept free."""
     side = [t for t in taken if t[1] < bottom - 0.2 and t[3] > top + 0.2]
     x0, x1 = max(t[2] for t in side if t[2] < cx), min(t[0] for t in side if t[0] > cx)
     w, h = LOGO["w"] * scale, LOGO["h"] * scale
@@ -199,7 +199,8 @@ def place_logo(cx, top, bottom, name="MyzharBot", scale=0.6, size=1.2, gap=0.8):
         return "no room"
     logo(x, y, scale, pcbnew.F_SilkS)
     silk(name, x, y + h / 2 + gap + size / 2, size, 0, True)
-    taken.append((x0, top, x1, bottom))
+    half = max(w, text_width(name, True) * size) / 2 + 0.5
+    taken.append((x - half, top, x + half, bottom))
     return f"{w:.1f} x {h:.1f} mm at {x:.2f}, {y:.2f}; top and bottom {(bottom - top - h - gap - size) / 2:.2f} mm, zone {x0:.2f} to {x1:.2f}"
 
 
@@ -363,18 +364,26 @@ if free(area):
     taken[-1] = area
 else:
     missing.append(SITE)
-ver = 45.0, spot[1]     # version on the same line as the URL, in the gap between R69 and R33
-area = ver[0] - 2.9, ver[1] - 1.1, ver[0] + 2.9, ver[1] + 1.1
+title = ("Motor", "and", "Sensor", "Control", f"v{D.BOARD_REV}")       # board name in the free area left of the MCU, one word per line
+tx, ty, size, pitch = 30.3, 36.8, 1.8, 2.5
+half, tall = max(text_width(s, True) for s in title) * size / 2 + 0.3, pitch * (len(title) - 1) / 2 + size * 0.6
+area = tx - half, ty - tall, tx + half, ty + tall
 if free(area):
-    silk("v2.0", *ver, 1.5, 0, True)
-    taken[-1] = area
+    for i, s in enumerate(title):
+        silk(s, tx, ty + pitch * (i - (len(title) - 1) / 2), size, 0, True)
+        taken.pop()
+    taken.append(area)
 else:
-    missing.append("v2.0")
+    missing.append("board name")
 for ref in sorted(fps, key=lambda r: (r[0] not in "UYF", r)):       # references: only where there is room
     if ref[0] in "HJ" or ref in ("SW1", "SW2"):
         continue
     spot = place_near(ref, *body(fps[ref]), 0.8, 0.8)
-    if not spot and ref == "D11":       # in the zone kept for the logo, between the LED and the robot's hand
+    if ref in ("C1", "C5", "C6"):       # a tight column beside the MCU: all the names on its left
+        spot = POS[ref][0] - 2.7, POS[ref][1], 0
+    if ref in ("R57", "R58"):       # beside the resistor, as for the other sensor LEDs
+        spot = POS[ref][0] + 2.7, POS[ref][1], 0
+    if ref == "D11":        # in the zone kept for the logo, between the LED and the robot's hand
         spot = POS[ref][0] + 0.6, POS[ref][1] + 1.55, 0
     if spot:
         t = fps[ref].Reference()
@@ -486,6 +495,26 @@ for i, t in enumerate(("Copyright 2026 Walter Lucetti (Myzhar)", "Licensed under
     back(t, W / 2, 68.2 + 2.1 * i, 1.2)
 back("Sabertooth: DIP switch 6 OFF = E-stop inputs A1/A2 enabled", W / 2, 75.4, 1.0)
 back("J4 pins 1 to 6: 5V 0V S1 S2 A1 A2", W / 2, 77.2, 1.0)
+
+# ---- short tracks from the decoupling capacitors to their pins, drawn here so that the router cannot take a detour
+def pad_at(name):
+    ref, n = name.split(".")
+    p = next(p for p in fps[ref].Pads() if p.GetNumber() == n)
+    return p.GetPosition().x / 1e6 - OX, p.GetPosition().y / 1e6 - OY
+
+
+(ax, ay), (bx, by) = pad_at("U1.28"), pad_at("U1.29")
+join = ax + 1.05, (ay + by) / 2         # VREF+ and VDDA leave the MCU together
+SHORT = [("+5V", 0.5, ["C32.1", "U3.5"]), ("+5V", 0.5, ["C33.1", "U4.5"]),
+         ("+3V3", 0.35, ["C5.1", (pad_at("U1.1")[0], pad_at("C5.1")[1])]),
+         ("+3V3A", 0.2, ["U1.28", (ax + 0.8, ay), join]), ("+3V3A", 0.2, ["U1.29", (bx + 0.8, by), join]),
+         ("+3V3A", 0.35, [join, (join[0] + 0.5, join[1]), "C8.1"]), ("+3V3A", 0.35, [(join[0] + 0.5, join[1]), "C9.1", "C7.1"])]
+for net, width, path in SHORT:
+    path = [pad_at(p) if isinstance(p, str) else p for p in path]
+    for a, b in zip(path, path[1:]):
+        t = pcbnew.PCB_TRACK(board)
+        t.SetStart(V(*a)); t.SetEnd(V(*b)); t.SetWidth(mm(width)); t.SetLayer(F); t.SetNet(nets[net]); t.SetLocked(True)
+        board.Add(t)
 
 # ---- ground: one via per SMD ground pad, down to the pour; route.py keeps the router off this net
 pads = [(p, fp.GetReference()) for fp in fps.values() for p in fp.Pads()]

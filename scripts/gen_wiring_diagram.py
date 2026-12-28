@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Generate docs/wiring-diagram.svg, the animated wiring diagram of the
+"""Generate docs/images/wiring-diagram.svg, the animated wiring diagram of the
 MyzharBot Motor and Sensor Control v2.0 (hardware/motor-sensor-control).
 
 Usage: python3 scripts/gen_wiring_diagram.py [output.svg]
-Without an argument it writes docs/wiring-diagram.svg.
+Without an argument it writes docs/images/wiring-diagram.svg.
 The MCU pins below follow scripts/pinmap.py: edit both together.
 """
 import os
@@ -333,6 +333,6 @@ a('<text x="40" y="1270" class="sub" style="font-size:12px">The board and the en
   '(encoders through a B5819W). The E-stop switch opens the 5 V enable to Sabertooth A1/A2. The Jetson can reflash the MCU over the same UART after BOOT + RESET.</text>')
 a('</svg>')
 
-dst = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs", "wiring-diagram.svg")
+dst = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs", "images", "wiring-diagram.svg")
 with open(dst, "w") as f:
     f.write("\n".join(out) + "\n")

@@ -57,7 +57,7 @@ Done:
 Before layout:
 
 - [x] Choose all the parts and check each against its datasheet and JLCPCB's parts library and stock (2026-12-27)
-- [x] Download the datasheets listed in [docs/DATASHEETS.md](docs/DATASHEETS.md) into `docs/` (2026-12-27)
+- [x] Download the datasheets listed in [docs/DATASHEETS.md](docs/DATASHEETS.md) into `docs/datasheets/` and `docs/manuals/` (2026-12-27)
 - [ ] Read AN2606, section "STM32G47xxx/48xxx devices": pin states of the ROM bootloader (not read yet)
 - [x] Run ERC in the KiCad editor: 0 errors, 0 warnings (2026-12-27; run it again after any schematic change)
 
@@ -290,6 +290,7 @@ The ST-LINK/V2 does not power the board: power it from the Sabertooth while flas
 | 2026-12-26 | Scripts in a top-level `scripts/` folder; the schematic is generated from `pinmap.py` and `design.py` | Single source of truth, checked automatically |
 | 2026-12-27 | Over-voltage cut-off on the 5 V input: TPS26600 eFuse, trip at about 6 V; it replaces the reverse polarity P-FET | Fuse and TVS alone let about 9 V reach 7 V parts for seconds if the Sabertooth 5 V fails towards battery voltage |
 | 2026-12-27 | E-stop monitor resistor 1k to 10k; pull-up on CAN TX | In the ROM bootloader PC10 is an output and PB13 has a pull-down (AN2606): neither may act on the E-stop loop or the CAN bus |
+| 2026-12-28 | New part placement: one block per connector, in aligned rows; board routed again | The first placement looked random; rows are easier to inspect, solder and debug |
 
 ## Open questions
 
