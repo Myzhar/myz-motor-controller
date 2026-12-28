@@ -492,9 +492,17 @@ for i, (ref, net) in enumerate(TPS.items()):
     if back(s, x + 3.9, y, 0.8, width=0.62, left=True) > x + DX - 0.5:
         print("test points: text too wide:", s)
 for i, t in enumerate(("Copyright 2026 Walter Lucetti (Myzhar)", "Licensed under CERN-OHL-P v2", D.BOARD_URL.replace("https://", ""))):
-    back(t, W / 2, 68.2 + 2.1 * i, 1.2)
-back("Sabertooth: DIP switch 6 OFF = E-stop inputs A1/A2 enabled", W / 2, 75.4, 1.0)
-back("J4 pins 1 to 6: 5V 0V S1 S2 A1 A2", W / 2, 77.2, 1.0)
+    back(t, 55.5, 22.0 + 1.7 * i, 1.0)
+# Sabertooth DIP switches: the same table is in the README
+DIP = (("OFF", "Serial mode, with switch 2"), ("OFF", "Serial mode, with switch 1"),
+       ("OFF", "Battery protection  (ON: bench power supply)"), ("ON", "Packet Serial  (OFF: legacy simplified serial)"),
+       ("ON", "Packet Serial address 128  (OFF: 129)"), ("OFF", "E-STOP ENABLED on A1/A2  (ON: E-STOP DOES NOT WORK)"))
+back("SABERTOOTH 2x32 DIP SWITCHES", W / 2, 67.9, 1.0, True)
+for i, (position, meaning) in enumerate(DIP):
+    y, safety = 69.7 + 1.58 * i, i == 5
+    for s, x, bold in ((str(i + 1), TX, True), (position, TX + 3.9, True), (meaning, TX + 8.5, safety)):
+        if back(s, x, y, 0.9, bold, width=0.76, left=True) > W - TX:
+            print("DIP switch table: text too wide:", s)
 
 # ---- short tracks from the decoupling capacitors to their pins, drawn here so that the router cannot take a detour
 def pad_at(name):
