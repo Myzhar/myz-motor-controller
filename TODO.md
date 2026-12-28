@@ -167,7 +167,8 @@ The ST-LINK/V2 does not power the board: power it from the Sabertooth while flas
 
 ## Phase 4: Sabertooth 2x32 driver
 
-- [ ] DIP switches: 1 and 2 OFF (serial), 4 ON (packet serial), 5 for the address, 6 OFF (emergency stops enabled on A1/A2)
+- [ ] DIP switches: 1, 2, 3 and 6 OFF, 4 and 5 ON (table in the README). With switch 6 ON the E-stop does not work: test the E-stop after any change
+- [ ] DEScribe: battery type LiFePO4, 4 cells, minimum cell voltage from the battery's datasheet; check that the Status LED blinks 4 times
 - [ ] DEScribe: raise the baud rate to 115200 (default 9600), set the serial timeout (failsafe if the MCU stops sending), leave S2 line sharing disabled
 - [ ] Wiring (J4): 5V and 0V power the board; S1 from USART1 TX (PC4); S2 to USART1 RX (PA10); A1 and A2 from the E-stop loop
 - [ ] **Bench test the hardware E-stop**: in Packet Serial mode, opening the J6 loop must stop both motors with the MCU held in reset

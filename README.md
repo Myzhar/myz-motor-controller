@@ -30,6 +30,7 @@ The animated dashes show the direction of each signal and the LEDs blink. The SV
 | Encoders | 2x Same Sky (CUI) AMT102-V | 2048 PPR, 8192 counts/rev (x4), index, 5 V supply, CMOS push-pull outputs |
 | Motors | Micromotors E192.12.18 or E192.12.25 | 12 V brushed, planetary 18:1 or 25:1 |
 | Driver | Dimension Engineering Sabertooth 2x32 | Packet Serial with telemetry, max 115200 baud; its 5 V output (1 A max) powers the board and every sensor |
+| Battery | "12 V" LiFePO4, 30 Ah | 4 cells, 12.8 V nominal, about 14.6 V fully charged; feeds the Sabertooth |
 | Host | NVIDIA Jetson AGX Orin | 40-pin header UART, 3.3 V logic; the same UART reflashes the MCU through the ROM bootloader |
 | RC radio | Eachine TX6 and its PWM receiver | Manual override: the RC commands always win over the Jetson |
 | Sonars | 4x HC-SR04 | Obstacles that cameras and lidars miss (glass, mirrors); fired in pairs |
@@ -68,8 +69,22 @@ AMT102-V connector order: B, 5V, A, X, G. J2 and J3 use the same order, so the c
 
 ### Sabertooth settings the board relies on
 
-- DIP switches 1 and 2 OFF (serial), 4 ON (packet serial), 6 OFF (emergency stops enabled on A1/A2).
-- A serial timeout, set in DEScribe or with the Packet Serial Set command, so the motors stop when commands stop.
+DIP switches (they can be changed while the Sabertooth is running, so check them before power-up):
+
+| Switch | Position | Why |
+| --- | --- | --- |
+| 1 | OFF | Serial mode, with switch 2 |
+| 2 | OFF | Serial mode, with switch 1 |
+| 3 | OFF | Battery protection: the motors stop when the battery is depleted. ON only on a bench supply |
+| 4 | ON | Packet Serial |
+| 5 | ON | Packet Serial address 128 (OFF = 129 by default); the firmware must use the same one |
+| 6 | **OFF** | Enables the emergency stops on A1/A2. **If it is ON, the E-stop switch does not stop the motors**, and the board cannot detect it |
+
+In the DEScribe software:
+
+- Battery type LiFePO4, 4 cells. The default is lithium polymer with automatic cell count, which is wrong for this battery. Take the minimum cell voltage from the battery's datasheet.
+- Serial timeout, so the motors stop when commands stop (also possible with the Packet Serial Set command).
+- Baud rate 115200 (default 9600).
 
 ## Development
 
