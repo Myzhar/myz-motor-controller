@@ -34,7 +34,7 @@ The scripts live in the repo's top-level [scripts](../../scripts) folder. Regene
 
 ## Board preview
 
-90 x 90 mm, 2 layers, all the parts on the front. The layout is routed and passes KiCad's design rule check; no board has been built yet. The rulers on the four edges make a spare board useful on the bench. The images come from `scripts/render_pcb.py`.
+90 x 90 mm, 2 layers, all the parts on the front. The small parts of each connector sit together in straight rows, turned the same way. The layout is routed and passes KiCad's design rule check; no board has been built yet. The rulers on the four edges make a spare board useful on the bench. The images come from `scripts/render_pcb.py`.
 
 | Front, ruler in millimetres | Back, ruler in inches |
 | --- | --- |
