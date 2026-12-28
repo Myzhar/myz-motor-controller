@@ -1,0 +1,294 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1420" height="960" viewBox="0 0 1420 960" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
+<title id="t">MyzharBot power diagram</title>
+<desc id="d">The battery feeds the RUN / OFF / RECHARGE selector. In RUN it feeds, through the 40 A fuse, the Jetson converter, and through the POWER switch the Sabertooth, which powers the motors and the control board. In RECHARGE the battery is connected only to the XT60 charging port, through the recharge fuse.</desc>
+<style>
+  .box { fill: #f7f7f7; stroke: #333; stroke-width: 2; }
+  .panel { fill: #fff8dc; stroke: #333; stroke-width: 2; }
+  .title { font-size: 15px; font-weight: bold; fill: #222; }
+  .sub { font-size: 12px; fill: #444; }
+  .lab { font-size: 12px; font-weight: bold; fill: #222; }
+  .state { font-size: 18px; font-weight: bold; fill: #222; }
+  .w { fill: none; stroke-linejoin: round; }
+  .dead { stroke: #c4c4c4; stroke-width: 1.5; }
+  .bat { stroke-width: 6; }
+  .mark { stroke-width: 3; stroke: #ffffff; stroke-dasharray: 9 15; }
+  .v12 { stroke-width: 4; stroke-dasharray: 16 5; }
+  .v5 { stroke-width: 3; stroke-dasharray: 7 5; }
+  .chg { stroke-width: 5; stroke-dasharray: 2 5; }
+  .usb { fill: none; stroke: #222; stroke-width: 2; stroke-dasharray: 10 4 2 4; }
+  .lever { stroke: #222; stroke-width: 5; stroke-linecap: round; }
+  .f-mark { animation: f-mark 0.8s linear infinite; }
+  .f-v12 { animation: f-v12 0.7s linear infinite; }
+  .f-v5 { animation: f-v5 0.5s linear infinite; }
+  .r-mark { animation: f-mark 0.8s linear infinite reverse; }
+  .r-chg { animation: f-chg 0.4s linear infinite reverse; }
+  @keyframes f-mark { to { stroke-dashoffset: -24; } }
+  @keyframes f-v12 { to { stroke-dashoffset: -21; } }
+  @keyframes f-v5 { to { stroke-dashoffset: -12; } }
+  @keyframes f-chg { to { stroke-dashoffset: -7; } }
+  .spin { animation: spin 1.5s linear infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .s-run { opacity: 1; animation: s-run 24s linear infinite; }
+  @keyframes s-run { 0% { opacity: 1; } 50% { opacity: 1; } 50.8% { opacity: 0; } 100% { opacity: 0; } }
+
+  .s-pow { opacity: 1; animation: s-pow 24s linear infinite; }
+  @keyframes s-pow { 0% { opacity: 1; } 30% { opacity: 1; } 30.8% { opacity: 0; } 100% { opacity: 0; } }
+
+  .s-nopow { opacity: 0; animation: s-nopow 24s linear infinite; }
+  @keyframes s-nopow { 0% { opacity: 0; } 30% { opacity: 0; } 30.8% { opacity: 1; } 50% { opacity: 1; } 50.8% { opacity: 0; } 100% { opacity: 0; } }
+
+  .s-off { opacity: 0; animation: s-off 24s linear infinite; }
+  @keyframes s-off { 0% { opacity: 0; } 50% { opacity: 0; } 50.8% { opacity: 1; } 62% { opacity: 1; } 62.8% { opacity: 0; } 90% { opacity: 0; } 90.8% { opacity: 1; } 100% { opacity: 1; } }
+
+  .s-charge { opacity: 0; animation: s-charge 24s linear infinite; }
+  @keyframes s-charge { 0% { opacity: 0; } 62% { opacity: 0; } 62.8% { opacity: 1; } 90% { opacity: 1; } 90.8% { opacity: 0; } 100% { opacity: 0; } }
+
+  .s-pon { opacity: 1; animation: s-pon 24s linear infinite; }
+  @keyframes s-pon { 0% { opacity: 1; } 30% { opacity: 1; } 30.8% { opacity: 0; } 95% { opacity: 0; } 95.8% { opacity: 1; } 100% { opacity: 1; } }
+
+  .s-poff { opacity: 0; animation: s-poff 24s linear infinite; }
+  @keyframes s-poff { 0% { opacity: 0; } 30% { opacity: 0; } 30.8% { opacity: 1; } 95% { opacity: 1; } 95.8% { opacity: 0; } 100% { opacity: 0; } }
+
+  .d-run { opacity: 1; animation: d-run 24s linear infinite; }
+  @keyframes d-run { 0% { opacity: 1; } 50% { opacity: 1; } 50.8% { opacity: 0.3; } 100% { opacity: 0.3; } }
+  .d-pow { opacity: 1; animation: d-pow 24s linear infinite; }
+  @keyframes d-pow { 0% { opacity: 1; } 30% { opacity: 1; } 30.8% { opacity: 0.3; } 100% { opacity: 0.3; } }
+  .d-charge { opacity: 0.3; animation: d-charge 24s linear infinite; }
+  @keyframes d-charge { 0% { opacity: 0.3; } 62% { opacity: 0.3; } 62.8% { opacity: 1; } 90% { opacity: 1; } 90.8% { opacity: 0.3; } 100% { opacity: 0.3; } }
+
+  .selector { transform-origin: 360px 330px; transform: rotate(-23.2deg); animation: selector 24s linear infinite; }
+  @keyframes selector { 0%, 50% { transform: rotate(-23.2deg); } 51%, 62% { transform: rotate(0deg); }
+    63%, 90% { transform: rotate(23.2deg); } 91%, 99% { transform: rotate(0deg); } 100% { transform: rotate(-23.2deg); } }
+  .psw { transform-origin: 790px 170px; animation: psw 24s linear infinite; }
+  @keyframes psw { 0%, 30% { transform: rotate(0deg); } 31%, 95% { transform: rotate(-22deg); }
+    96%, 100% { transform: rotate(0deg); } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+<rect width="1420" height="960" fill="#ffffff"/>
+<text x="40" y="44" style="font-size:22px;font-weight:bold;fill:#222" text-anchor="start">MyzharBot: power diagram</text>
+<text x="40" y="68" class="sub" text-anchor="start">Positive wires only: every negative returns to the battery negative. On the power panel: selector, POWER switch, two fuses, XT60 charging port.</text>
+<g class="s-pow">
+<text x="40" y="130" class="state" text-anchor="start">RUN, POWER switch ON</text>
+</g>
+<g class="s-nopow">
+<text x="40" y="130" class="state" text-anchor="start">RUN, POWER switch OFF: only the Jetson is on</text>
+</g>
+<g class="s-off">
+<text x="40" y="130" class="state" text-anchor="start">OFF: everything is disconnected</text>
+</g>
+<g class="s-charge">
+<text x="40" y="130" class="state" text-anchor="start">RECHARGE: only the battery and the charger</text>
+</g>
+<path d="M250,330 H332" class="w dead"/>
+<g class=""><path d="M250,330 H332" class="w bat" stroke="#8a4b08"/></g>
+<g class="s-run"><path d="M250,330 H332" class="w mark f-mark"/></g>
+<g class="s-charge"><path d="M250,330 H332" class="w mark r-mark"/></g>
+<rect x="40" y="265" width="210" height="130" rx="8" class="box"/>
+<text x="145.0" y="288" class="title" text-anchor="middle">Battery</text>
+<text x="145.0" y="308" class="sub" text-anchor="middle">ECO-WORTHY LiFePO4</text>
+<text x="145.0" y="325" class="sub" text-anchor="middle">12.8 V, 30 Ah, 4 cells</text>
+<text x="145.0" y="342" class="sub" text-anchor="middle">30 A maximum, with BMS</text>
+<text x="145.0" y="359" class="sub" text-anchor="middle">10 V to 14.6 V</text>
+<g class="s-run">
+<text x="145" y="383" class="lab" text-anchor="middle">supplying</text>
+</g>
+<g class="s-off">
+<text x="145" y="383" class="lab" text-anchor="middle">idle</text>
+</g>
+<g class="s-charge">
+<text x="145" y="383" class="lab" text-anchor="middle">charging</text>
+</g>
+<text x="262" y="318" class="title" text-anchor="start">+</text>
+<text x="290" y="358" class="lab" text-anchor="middle">no fuse</text>
+<rect x="330" y="225" width="195" height="210" rx="8" class="panel"/>
+<text x="427" y="213" class="title" text-anchor="middle">SELECTOR</text>
+<path d="M328,330 H360" class="w dead"/>
+<g class=""><path d="M328,330 H360" class="w bat" stroke="#8a4b08"/></g>
+<g class="s-run"><path d="M328,330 H360" class="w mark f-mark"/></g>
+<g class="s-charge"><path d="M328,330 H360" class="w mark r-mark"/></g>
+<circle cx="500" cy="270" r="6" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="486" y="256" class="lab" text-anchor="end">RUN</text>
+<circle cx="500" cy="330" r="6" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="486" y="320" class="lab" text-anchor="end">OFF</text>
+<circle cx="500" cy="390" r="6" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="486" y="414" class="lab" text-anchor="end">RECHARGE</text>
+<path d="M360,330 H501" class="lever selector"/>
+<circle cx="360" cy="330" r="6" fill="#222" stroke="#222" stroke-width="2"/>
+<path d="M506,270 H700" class="w dead"/>
+<g class="s-run"><path d="M506,270 H700" class="w bat" stroke="#8a4b08"/></g>
+<g class="s-run"><path d="M506,270 H700" class="w mark f-mark"/></g>
+<rect x="575" y="256" width="80" height="28" rx="4" class="panel"/>
+<path d="M575,270 H655" stroke="#222" stroke-width="1.5"/>
+<text x="615" y="230" class="lab" text-anchor="middle">RUN FUSE</text>
+<text x="615" y="247" class="lab" text-anchor="middle">40 A</text>
+<text x="615" y="303" class="sub" text-anchor="middle">20 A planned</text>
+<path d="M700,270 V170 H748" class="w dead"/>
+<g class="s-run"><path d="M700,270 V170 H748" class="w bat" stroke="#8a4b08"/></g>
+<g class="s-pow"><path d="M700,270 V170 H748" class="w mark f-mark"/></g>
+<path d="M700,270 V480 H748" class="w dead"/>
+<g class="s-run"><path d="M700,270 V480 H748" class="w bat" stroke="#8a4b08"/></g>
+<g class="s-run"><path d="M700,270 V480 H748" class="w mark f-mark"/></g>
+<circle cx="700" cy="270" r="6" fill="#222" stroke="#222" stroke-width="2"/>
+<text x="712" y="262" class="lab" text-anchor="start">Battery power</text>
+<g class="s-run">
+<polygon points="760,170 747,162 747,178" fill="#8a4b08"/>
+<polygon points="760,480 747,472 747,488" fill="#8a4b08"/>
+</g>
+<rect x="760" y="105" width="130" height="110" rx="8" class="panel"/>
+<text x="825" y="128" class="title" text-anchor="middle">POWER switch</text>
+<path d="M760,170 H790" class="w dead"/>
+<g class="s-run"><path d="M760,170 H790" class="w bat" stroke="#8a4b08"/></g>
+<g class="s-pow"><path d="M760,170 H790" class="w mark f-mark"/></g>
+<path d="M860,170 H948" class="w dead"/>
+<g class="s-pow"><path d="M860,170 H948" class="w bat" stroke="#8a4b08"/></g>
+<g class="s-pow"><path d="M860,170 H948" class="w mark f-mark"/></g>
+<circle cx="860" cy="170" r="5" fill="#fff" stroke="#222" stroke-width="2"/>
+<path d="M790,170 H860" class="lever psw"/>
+<circle cx="790" cy="170" r="5" fill="#222" stroke="#222" stroke-width="2"/>
+<g class="s-pon">
+<text x="825" y="203" class="lab" text-anchor="middle">ON</text>
+</g>
+<g class="s-poff">
+<text x="825" y="203" class="lab" text-anchor="middle">OFF</text>
+</g>
+<path d="M1170,140 H1238" class="w dead"/>
+<g class="s-pow"><path d="M1170,140 H1238" class="w bat" stroke="#8a4b08"/></g>
+<g class="s-pow"><path d="M1170,140 H1238" class="w mark f-mark"/></g>
+<path d="M1170,200 H1238" class="w dead"/>
+<g class="s-pow"><path d="M1170,200 H1238" class="w bat" stroke="#8a4b08"/></g>
+<g class="s-pow"><path d="M1170,200 H1238" class="w mark f-mark"/></g>
+<path d="M1065,235 V288" class="w dead"/>
+<g class="s-pow"><path d="M1065,235 V288" class="w v5 f-v5" stroke="#444444"/></g>
+<path d="M1170,345 H1238" class="w dead"/>
+<g class="s-pow"><path d="M1170,345 H1238" class="w v5 f-v5" stroke="#444444"/></g>
+<g class="d-pow">
+<polygon points="960,170 947,162 947,178" fill="#8a4b08"/>
+<rect x="960" y="105" width="210" height="130" rx="8" class="box"/>
+<text x="1065.0" y="128" class="title" text-anchor="middle">Sabertooth 2x32</text>
+<text x="1065.0" y="148" class="sub" text-anchor="middle">motor driver</text>
+<text x="1065.0" y="165" class="sub" text-anchor="middle">limit 3 A per motor (planned)</text>
+<text x="1065.0" y="182" class="sub" text-anchor="middle">stops at 11.6 V (planned)</text>
+<text x="1065.0" y="199" class="sub" text-anchor="middle">E-stop opens A1/A2</text>
+<polygon points="1250,140 1237,132 1237,148" fill="#8a4b08"/>
+<rect x="1250" y="116" width="130" height="48" rx="8" class="box"/>
+<text x="1332" y="145" class="title" text-anchor="middle">Motor 1</text>
+<circle cx="1276" cy="140" r="13" fill="#fff" stroke="#222" stroke-width="2"/>
+<g class="s-pow"><path d="M1263,140 H1289 M1276,127 V153" stroke="#222" stroke-width="2" class="spin"/></g>
+<polygon points="1250,200 1237,192 1237,208" fill="#8a4b08"/>
+<rect x="1250" y="176" width="130" height="48" rx="8" class="box"/>
+<text x="1332" y="205" class="title" text-anchor="middle">Motor 2</text>
+<circle cx="1276" cy="200" r="13" fill="#fff" stroke="#222" stroke-width="2"/>
+<g class="s-pow"><path d="M1263,200 H1289 M1276,187 V213" stroke="#222" stroke-width="2" class="spin"/></g>
+<polygon points="1065,300 1057,287 1073,287" fill="#444444"/>
+<rect x="960" y="300" width="210" height="90" rx="8" class="box"/>
+<text x="1065.0" y="323" class="title" text-anchor="middle">Control board v2.0</text>
+<text x="1065.0" y="343" class="sub" text-anchor="middle">Motor and Sensor Control</text>
+<text x="1065.0" y="360" class="sub" text-anchor="middle">3.3 V made on the board</text>
+<polygon points="1250,345 1237,337 1237,353" fill="#444444"/>
+<rect x="1250" y="300" width="130" height="90" rx="8" class="box"/>
+<text x="1315.0" y="323" class="title" text-anchor="middle">Sensors</text>
+<text x="1315.0" y="343" class="sub" text-anchor="middle">encoders, sonars,</text>
+<text x="1315.0" y="360" class="sub" text-anchor="middle">ToF, RC receiver</text>
+</g>
+<text x="1078" y="272" class="lab" text-anchor="start">5 V, 1 A max</text>
+<path d="M940,480 H1168" class="w dead"/>
+<g class="s-run"><path d="M940,480 H1168" class="w v12 f-v12" stroke="#0072b2"/></g>
+<path d="M1010,480 V543" class="w dead"/>
+<g class="s-run"><path d="M1010,480 V543" class="w v12 f-v12" stroke="#0072b2"/></g>
+<circle cx="1010" cy="480" r="6" fill="#222" stroke="#222" stroke-width="2"/>
+<text x="1060" y="466" class="lab" text-anchor="middle">12 V, 8 A max</text>
+<g class="d-run">
+<path d="M940,440 H1168" class="usb"/>
+<polygon points="1180,440 1167,432 1167,448" fill="#222"/>
+<text x="1060" y="431" class="lab" text-anchor="middle">USB data: battery voltage</text>
+<rect x="760" y="430" width="180" height="100" rx="8" class="box"/>
+<text x="850.0" y="453" class="title" text-anchor="middle">DCDC-USB</text>
+<text x="850.0" y="473" class="sub" text-anchor="middle">Jetson converter</text>
+<text x="850.0" y="490" class="sub" text-anchor="middle">10 A input fuse</text>
+<text x="850.0" y="507" class="sub" text-anchor="middle">fan above 40 W</text>
+<polygon points="1180,480 1167,472 1167,488" fill="#0072b2"/>
+<polygon points="1010,555 1002,542 1018,542" fill="#0072b2"/>
+<rect x="945" y="555" width="130" height="43" rx="8" class="box"/>
+<text x="1010.0" y="578" class="title" text-anchor="middle">Voltmeter</text>
+<rect x="1180" y="430" width="200" height="100" rx="8" class="box"/>
+<text x="1280.0" y="453" class="title" text-anchor="middle">Jetson AGX Orin</text>
+<text x="1280.0" y="473" class="sub" text-anchor="middle">stays on with the</text>
+<text x="1280.0" y="490" class="sub" text-anchor="middle">POWER switch off</text>
+</g>
+<path d="M506,390 H545 V670 H760" class="w dead"/>
+<g class="s-charge"><path d="M506,390 H545 V670 H760" class="w chg r-chg" stroke="#7a7a7a"/></g>
+<path d="M840,670 H895" class="w dead"/>
+<g class="s-charge"><path d="M840,670 H895" class="w chg r-chg" stroke="#7a7a7a"/></g>
+<path d="M1015,670 H1090" class="w dead"/>
+<g class="s-charge"><path d="M1015,670 H1090" class="w chg r-chg" stroke="#7a7a7a"/></g>
+<rect x="760" y="656" width="80" height="28" rx="4" class="panel"/>
+<path d="M760,670 H840" stroke="#222" stroke-width="1.5"/>
+<text x="800" y="630" class="lab" text-anchor="middle">RECHARGE FUSE</text>
+<text x="800" y="647" class="lab" text-anchor="middle">15 A</text>
+<g class="d-charge">
+<polygon points="853,670 866,662 866,678" fill="#7a7a7a"/>
+<polygon points="1028,670 1041,662 1041,678" fill="#7a7a7a"/>
+<rect x="895" y="635" width="120" height="70" rx="8" class="panel"/>
+<text x="955.0" y="658" class="title" text-anchor="middle">XT60E-F</text>
+<text x="955.0" y="678" class="sub" text-anchor="middle">charging port,</text>
+<text x="955.0" y="695" class="sub" text-anchor="middle">female, with cap</text>
+<rect x="1090" y="615" width="290" height="110" rx="8" class="box"/>
+<text x="1235.0" y="638" class="title" text-anchor="middle">Charger (external)</text>
+<text x="1235.0" y="658" class="sub" text-anchor="middle">ECO-WORTHY 12 V, 5 A or 10 A</text>
+<text x="1235.0" y="675" class="sub" text-anchor="middle">lithium (LI) mode: 14.6 V</text>
+<text x="1235.0" y="692" class="sub" text-anchor="middle">plugged in only to recharge</text>
+</g>
+<g class="s-charge">
+<text x="558" y="580" class="lab" text-anchor="start">Charging current,</text>
+<text x="558" y="597" class="lab" text-anchor="start">towards the battery</text>
+</g>
+<text x="40" y="485" class="title" text-anchor="start">Lines</text>
+<path d="M40,512 H120" class="w bat" stroke="#8a4b08"/>
+<text x="135" y="516" class="sub" text-anchor="start">thick solid: battery power</text>
+<path d="M40,538 H120" class="w v12" stroke="#0072b2"/>
+<text x="135" y="542" class="sub" text-anchor="start">long dashes: regulated 12 V</text>
+<path d="M40,564 H120" class="w v5" stroke="#444444"/>
+<text x="135" y="568" class="sub" text-anchor="start">short dashes: 5 V from the Sabertooth</text>
+<path d="M40,590 H120" class="w chg" stroke="#7a7a7a"/>
+<text x="135" y="594" class="sub" text-anchor="start">dots: recharge path</text>
+<path d="M40,616 H120" class="w dead"/>
+<text x="135" y="620" class="sub" text-anchor="start">thin line: no voltage</text>
+<path d="M40,642 H120" class="usb"/>
+<text x="135" y="646" class="sub" text-anchor="start">dash and dot: USB data, no power</text>
+<text x="40" y="672" class="sub" text-anchor="start">Moving marks: current flows</text>
+<rect x="40" y="765" width="1340" height="32" fill="#e6e6e6" stroke="#999"/>
+<text x="52" y="786" class="lab" text-anchor="start">Selector</text>
+<text x="222" y="786" class="lab" text-anchor="start">POWER switch</text>
+<text x="392" y="786" class="lab" text-anchor="start">Sabertooth, motors, board, sensors</text>
+<text x="772" y="786" class="lab" text-anchor="start">Jetson</text>
+<text x="972" y="786" class="lab" text-anchor="start">XT60 port</text>
+<rect x="40" y="797" width="1340" height="32" fill="#ffffff" stroke="#999"/>
+<g class="s-pow"><rect x="41" y="798" width="1338" height="30" fill="#fff1b8" stroke="#222" stroke-width="3"/><polygon points="16,805 32,813 16,821" fill="#222"/></g>
+<text x="52" y="818" class="lab" text-anchor="start">RUN</text>
+<text x="222" y="818" class="lab" text-anchor="start">ON</text>
+<text x="392" y="818" class="lab" text-anchor="start">ON</text>
+<text x="772" y="818" class="lab" text-anchor="start">ON</text>
+<text x="972" y="818" class="sub" text-anchor="start">Disconnected</text>
+<rect x="40" y="829" width="1340" height="32" fill="#ffffff" stroke="#999"/>
+<g class="s-nopow"><rect x="41" y="830" width="1338" height="30" fill="#fff1b8" stroke="#222" stroke-width="3"/><polygon points="16,837 32,845 16,853" fill="#222"/></g>
+<text x="52" y="850" class="lab" text-anchor="start">RUN</text>
+<text x="222" y="850" class="sub" text-anchor="start">OFF</text>
+<text x="392" y="850" class="sub" text-anchor="start">OFF</text>
+<text x="772" y="850" class="lab" text-anchor="start">ON</text>
+<text x="972" y="850" class="sub" text-anchor="start">Disconnected</text>
+<rect x="40" y="861" width="1340" height="32" fill="#ffffff" stroke="#999"/>
+<g class="s-off"><rect x="41" y="862" width="1338" height="30" fill="#fff1b8" stroke="#222" stroke-width="3"/><polygon points="16,869 32,877 16,885" fill="#222"/></g>
+<text x="52" y="882" class="sub" text-anchor="start">OFF (middle)</text>
+<text x="222" y="882" class="sub" text-anchor="start">any</text>
+<text x="392" y="882" class="sub" text-anchor="start">OFF</text>
+<text x="772" y="882" class="sub" text-anchor="start">OFF</text>
+<text x="972" y="882" class="sub" text-anchor="start">Disconnected</text>
+<rect x="40" y="893" width="1340" height="32" fill="#ffffff" stroke="#999"/>
+<g class="s-charge"><rect x="41" y="894" width="1338" height="30" fill="#fff1b8" stroke="#222" stroke-width="3"/><polygon points="16,901 32,909 16,917" fill="#222"/></g>
+<text x="52" y="914" class="lab" text-anchor="start">RECHARGE</text>
+<text x="222" y="914" class="sub" text-anchor="start">any</text>
+<text x="392" y="914" class="sub" text-anchor="start">OFF</text>
+<text x="772" y="914" class="sub" text-anchor="start">OFF</text>
+<text x="972" y="914" class="sub" text-anchor="start">Connected to the battery</text>
+</svg>

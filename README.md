@@ -30,7 +30,10 @@ The animated dashes show the direction of each signal and the LEDs blink. The SV
 | Encoders | 2x Same Sky (CUI) AMT102-V | 2048 PPR, 8192 counts/rev (x4), index, 5 V supply, CMOS push-pull outputs |
 | Motors | Micromotors E192.12.18 or E192.12.25 | 12 V brushed, planetary 18:1 or 25:1 |
 | Driver | Dimension Engineering Sabertooth 2x32 | Packet Serial with telemetry, max 115200 baud; its 5 V output (1 A max) powers the board and every sensor |
-| Battery | "12 V" LiFePO4, 30 Ah | 4 cells, 12.8 V nominal, about 14.6 V fully charged; feeds the Sabertooth |
+| Battery | [ECO-WORTHY 12 V 30 Ah](https://it.eco-worthy.com/products/batteria-al-litio-ferro-fosfato-lifepo4-12v-30ah) LiFePO4 | 4 cells, 12.8 V nominal, 30 A maximum discharge, built-in protection (BMS); feeds the Sabertooth and the Jetson converter ([datasheet](docs/datasheets/ECO-WORTHY-battery-12V-30Ah-LiFePO4.pdf)) |
+| Jetson supply | [Mini-Box DCDC-USB](https://www.mini-box.com/DCDC-USB), set to 12 V | 6 to 34 V in, 8 A at 12 V out; needs a fan above 40 W; connected to the Jetson over USB for monitoring |
+| Power panel | Two switches, two fuses, XT60E-F charging port | RUN / off / RECHARGE selector; POWER switch for the motors; 40 A fuse on the RUN output, 15 A recharge fuse; the port is female, with a protection cap. A voltmeter in the robot shows the 12 V output of the Jetson converter |
+| Charger | [ECO-WORTHY 12 V, 5 A or 10 A](https://it.eco-worthy.com/products/caricabatteria-ntelligente-automatico-da-5a-e-10a-12v-con-display-lcd-per-batterie-al-piombo-e-al-litio-lifepo4) | External, plugged into the XT60 port; use its lithium (LI) mode, 14.6 V |
 | Host | NVIDIA Jetson AGX Orin | 40-pin header UART, 3.3 V logic; the same UART reflashes the MCU through the ROM bootloader |
 | RC radio | Eachine TX6 and its PWM receiver | Manual override: the RC commands always win over the Jetson |
 | Sonars | 4x HC-SR04 | Obstacles that cameras and lidars miss (glass, mirrors); fired in pairs |
@@ -82,9 +85,46 @@ DIP switches (they can be changed while the Sabertooth is running, so check them
 
 In the DEScribe software:
 
-- Battery type LiFePO4, 4 cells. The default is lithium polymer with automatic cell count, which is wrong for this battery. Take the minimum cell voltage from the battery's datasheet.
+- Battery type LiFePO4, 4 cells. The default is lithium polymer with automatic cell count, which is wrong for this battery. Minimum cell voltage 2.9 V (11.6 V for the battery).
+- Current limit 3 A per motor to start with (the motors take 1.65 to 1.75 A at their maximum torque); raise it in steps if the robot cannot turn on the spot.
 - Serial timeout, so the motors stop when commands stop (also possible with the Packet Serial Set command).
 - Baud rate 115200 (default 9600).
+
+### Power
+
+![Animated power diagram](docs/images/power-diagram.svg)
+
+| Selector | POWER switch | Sabertooth, motors and this board | Jetson |
+| --- | --- | --- | --- |
+| RUN | ON | On | On |
+| RUN | OFF | Off | On |
+| Middle | Any | Off | Off |
+| RECHARGE | Any | Off | Off; the battery is connected only to the XT60 charging port |
+
+The 40 A fuse is on the RUN output of the selector: it protects the motor and Jetson branches. It is above the 30 A maximum discharge of the battery; the estimated worst case is about 16 A (3 A per motor and the Jetson converter at its full 100 W), so a 20 A fuse is planned.
+
+The wire from the battery to the selector, and the selector itself, have no fuse: a short there is limited only by the BMS. A 30 A fuse next to the battery positive is planned.
+
+The POWER switch also turns this board off, because the board runs from the Sabertooth 5 V. The Jetson then loses the sonars, the ToF sensors, the encoders and the battery voltage in the Sabertooth telemetry, and must reconnect when the board comes back.
+
+To stop the robot, use the E-stop, not the POWER switch: with the battery disconnected, the energy of the braking motors has nowhere to go and raises the Sabertooth supply voltage.
+
+### Low battery
+
+The battery feeds the Sabertooth through the POWER switch and the Jetson through the DCDC-USB. The Sabertooth stops only the motors, and the converter runs without the ignition wire (DUMB mode), where its manual gives no battery cut-off: without a clean Jetson shutdown, the Jetson can drain the battery until the BMS cuts everything. The steps are planned, to be tuned on the robot:
+
+| Battery voltage | What happens | Who does it |
+| --- | --- | --- |
+| 12.0 V | Low battery warning | ROS 2, from the battery voltage |
+| 11.6 V | The motors stop | Sabertooth, DIP switch 3 OFF and 2.9 V per cell |
+| 11.4 V for several seconds | The Jetson shuts down cleanly | ROS 2 or a service on the Jetson |
+| 10 V | Discharge cut-off in the battery datasheet | Battery BMS; must never be reached |
+
+The battery voltage comes from the Sabertooth telemetry, through this board. The backup is the DCDC-USB, which measures its input voltage and reports it to the Jetson over USB, where a ROS 2 node will monitor it. With the POWER switch off, the Sabertooth and this board are off too, and the backup is the only reading. It moves in steps of about 0.16 V, so the thresholds below 12 V are only one or two steps apart: they must hold for several seconds, and the backup reading must be compared with a multimeter. The voltmeter does not help here: it shows the regulated 12 V, which stays the same while the battery drains.
+
+The converter still draws a little current after the Jetson is off: put the selector in the middle position for storage.
+
+Charging: up to 14.6 V, 15 A recommended (30 A maximum). The battery has no low temperature protection: do not charge it below 0 °C. The charger also has lead-acid modes: check that its display shows the lithium one before each charge.
 
 ## Development
 
@@ -112,9 +152,11 @@ Firmware RTOS: **FreeRTOS**, generated by STM32CubeMX (CMSIS-RTOS2 interface, HA
 | [hardware/motor-sensor-control](hardware/motor-sensor-control) | v2.0 design notes (pin map, design rules, safety and protection, connectors, power and cost), KiCad schematic, schematic PDF |
 | [scripts](scripts) | Pin map, part and net list, schematic generator, pin map and netlist checks, wiring diagram generator |
 | [docs/images/wiring-diagram.svg](docs/images/wiring-diagram.svg) | Animated wiring diagram |
+| [docs/images/power-diagram.svg](docs/images/power-diagram.svg) | Animated power diagram of the robot, in each switch position: battery, fuses, switches, converter, charger |
 | [docs/DATASHEETS.md](docs/DATASHEETS.md) | Index of the datasheets and manuals: what is in `docs/datasheets/` and `docs/manuals/`, what to download, what each was checked for |
 | [docs/datasheets/STM32G473-datasheet-DS12712.pdf](docs/datasheets/STM32G473-datasheet-DS12712.pdf) | STMicroelectronics STM32G473xB/xC/xE datasheet, DS12712 Rev 5 (same LQFP64 pinout and I/O limits as the G474) |
 | [docs/datasheets/AMT10-encoder-datasheet.pdf](docs/datasheets/AMT10-encoder-datasheet.pdf) | Same Sky AMT10 series (AMT102-V) encoder datasheet |
+| [docs/datasheets/ECO-WORTHY-battery-12V-30Ah-LiFePO4.pdf](docs/datasheets/ECO-WORTHY-battery-12V-30Ah-LiFePO4.pdf) | ECO-WORTHY 12.8 V 30 Ah LiFePO4 battery datasheet, in Italian: voltage and current limits, size |
 | [docs/manuals/Sabertooth2x32-user-manual.pdf](docs/manuals/Sabertooth2x32-user-manual.pdf) | Sabertooth 2x32 user manual: specifications, wiring, operating modes, DEScribe settings |
 | [docs/manuals/Sabertooth2x32-quick-start.pdf](docs/manuals/Sabertooth2x32-quick-start.pdf) | Sabertooth 2x32 quick start: DIP switches and first setup |
 | [docs/manuals/Sabertooth-packet-serial-reference.pdf](docs/manuals/Sabertooth-packet-serial-reference.pdf) | Packet Serial reference for USB-capable Sabertooth drivers: checksum and CRC framing, set and get commands (battery, current, temperature) |
