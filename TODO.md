@@ -57,7 +57,7 @@ Done:
 Before layout:
 
 - [x] Choose all the parts and check each against its datasheet and JLCPCB's parts library and stock (2026-12-27)
-- [x] Download the datasheets listed in [docs/DATASHEETS.md](docs/DATASHEETS.md) into `docs/` (2026-12-27)
+- [x] Download the datasheets listed in [docs/DATASHEETS.md](docs/DATASHEETS.md) into `docs/datasheets/` and `docs/manuals/` (2026-12-27)
 - [ ] Read AN2606, section "STM32G47xxx/48xxx devices": pin states of the ROM bootloader (not read yet)
 - [x] Run ERC in the KiCad editor: 0 errors, 0 warnings (2026-12-27; run it again after any schematic change)
 

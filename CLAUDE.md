@@ -36,7 +36,7 @@ Status: v2.0 pin map and schematic are done and checked. PCB layout is routed an
 | `hardware/motor-sensor-control/` | v2.0: design notes (README), KiCad 7 project (schematic and PCB), schematic PDF, board images, `manufacturing/` |
 | `scripts/` | v2.0 scripts (see below) |
 | `hardware/carrier-v1.2/` | Archived v1.2 carrier, complete (KiCad, Gerbers, BOM/CPL, STEP, its own generator and wiring diagram). Not built; kept as a reference (its PCB generator is the model for the v2.0 layout) |
-| `docs/` | Datasheets, `DATASHEETS.md` (index: what is there, what to download, what each was checked for), `wiring-diagram.svg` (animated, v2.0) |
+| `docs/` | `datasheets/` (part datasheets), `manuals/` (Sabertooth manuals, ST application notes), `DATASHEETS.md` (index of both: what is there, what to download, what each was checked for), `images/wiring-diagram.svg` (animated, v2.0) |
 | `README.md`, `TODO.md` | Root docs, updated to v2.0: hardware, pin map, roadmap by phase, decision log, open questions |
 
 Branch: `main` holds v2.0 (merged from `hardware-v2-design`). Branch from `main` for new work.
@@ -48,14 +48,14 @@ Branch: `main` holds v2.0 (merged from `hardware-v2-design`). Branch from `main`
 | `scripts/pinmap.py` | MCU pin map, single source of truth for the pins |
 | `scripts/design.py` | Parts and nets around the MCU, single source of truth for the netlist |
 | `scripts/gen_sch.py` | Generates `hardware/motor-sensor-control/kicad/motor_sensor_control.kicad_sch` and one A4 sheet per function next to it (nets connect by label: global between sheets, local inside one; `group(title, sheet)` in `design.py` picks the sheet) |
-| `scripts/verify_pinmap.py` | Checks the pin map against ST's open pin data (`pins64.json`) and the DS12712 tables in `docs/` (needs `pdfplumber`) |
+| `scripts/verify_pinmap.py` | Checks the pin map against ST's open pin data (`pins64.json`) and the DS12712 tables in `docs/datasheets/` (needs `pdfplumber`) |
 | `scripts/check_netlist.py` | Exports the netlist with `kicad-cli` and compares it with `design.py` |
 | `scripts/placement.json`, `gen_pcb.py` | Part positions; generates the unrouted board in `scripts/build/` (outline, parts, silkscreen, ground vias) |
 | `scripts/route.py`, `RouterStop.java` | Freerouting 2.1.0, then pours, stitching vias, clean-up. `route.py -` only imports `build/board.ses` |
 | `scripts/close_gaps/` | Closes what the router leaves open (usage in its README) |
 | `scripts/check_pcb.py` | Board against schematic, DRC, supply widths, capacitor distances. Must print `RESULT: PASS` |
 | `scripts/render_pcb.py`, `export_fab.py` | Board images; Gerbers, BOM, CPL, STEP |
-| `scripts/gen_wiring_diagram.py` | Generates `docs/wiring-diagram.svg`; its pin labels are hand-kept, update them with `pinmap.py` |
+| `scripts/gen_wiring_diagram.py` | Generates `docs/images/wiring-diagram.svg`; its pin labels are hand-kept, update them with `pinmap.py` |
 
 After any change, from `scripts/`:
 
