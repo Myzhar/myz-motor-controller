@@ -29,6 +29,9 @@ The board is v2.0. The Motor IO Carrier v1.2 (WeAct module on a carrier) was a t
 | Encoders | 2x CUI/Same Sky AMT102-V | On the rear motor shaft, 2048 PPR, 8192 counts/rev (x4). Supply 3.6 to 5.5 V, 6 mA, CMOS push-pull outputs, 7500 rpm max at 2048 PPR |
 | Motors | Micromotors E192.12.18 or E192.12.25 | 12 V brushed, planetary 18:1 or 25:1 |
 | Driver | Dimension Engineering Sabertooth 2x32 | Packet Serial (max 115200 baud), telemetry readback, 5 V output 4.85 to 5.15 V / 1 A max (powers the board, about 400 to 450 mA estimated) |
+| Battery | [ECO-WORTHY 12 V 30 Ah](https://it.eco-worthy.com/products/batteria-al-litio-ferro-fosfato-lifepo4-12v-30ah) LiFePO4 | 4 cells, 12.8 V nominal, 14.6 V charge cut-off, 10 V discharge cut-off, 30 A maximum discharge, 15 A recommended charge, 25 mohm, M5 terminals, 183 x 83 x 176 mm, 3.2 kg ([datasheet](docs/datasheets/ECO-WORTHY-battery-12V-30Ah-LiFePO4.pdf)) |
+| Jetson supply | [Mini-Box DCDC-USB](https://www.mini-box.com/DCDC-USB), set to 12 V | 6 to 34 V in, 8 A at 12 V out, 10 A input fuse, fan needed above 40 W |
+| Power panel | RUN / off / RECHARGE selector, POWER switch (motors, Sabertooth and this board), 40 A fuse on the RUN output, 15 A recharge fuse, XT60E-F charging port (female, with cap); voltmeter on the DCDC-USB output | Already on the robot; RUN fuse to be reduced and a battery fuse to be added, see Phase 8 |
 | Host | NVIDIA Jetson AGX Orin | 40-pin header UART, 3.3 V logic through an SN74LVC4T245 buffer |
 | Debugger | ST-LINK/V2 (original) | SWD + SWO |
 | RC radio | Eachine TX6 (2.4 GHz, 6 channels, pistol grip) and its PWM receiver (4 to 14 V) | Manual override: RC commands beat the Jetson setpoints. CH1 to CH4 on J9 |
@@ -168,7 +171,10 @@ The ST-LINK/V2 does not power the board: power it from the Sabertooth while flas
 ## Phase 4: Sabertooth 2x32 driver
 
 - [ ] DIP switches: 1, 2, 3 and 6 OFF, 4 and 5 ON (table in the README). With switch 6 ON the E-stop does not work: test the E-stop after any change
-- [ ] DEScribe: battery type LiFePO4, 4 cells, minimum cell voltage from the battery's datasheet; check that the Status LED blinks 4 times
+- [ ] DEScribe: battery type LiFePO4, 4 cells, minimum cell voltage 2.9 V (11.6 V); check that the Status LED blinks 4 times
+- [ ] DEScribe: current limit 3 A per motor to start; raise it in steps if the robot cannot turn on the spot. The stall current is not published (estimate: about 5 A per motor): measure it
+- [ ] Braking on a full battery: watch the voltage in the telemetry; if it climbs towards 14.6 V, the charge cut-off of the battery, add a clamp resistor on P1 or P2
+- [ ] POWER switch opened while the motors turn: the braking energy has no battery to go to. Test at low speed first and watch the Sabertooth supply voltage; if it rises too much, add the clamp resistor on P1 or P2, wired on the Sabertooth side of the switch
 - [ ] DEScribe: raise the baud rate to 115200 (default 9600), set the serial timeout (failsafe if the MCU stops sending), leave S2 line sharing disabled
 - [ ] Wiring (J4): 5V and 0V power the board; S1 from USART1 TX (PC4); S2 to USART1 RX (PA10); A1 and A2 from the E-stop loop
 - [ ] **Bench test the hardware E-stop**: in Packet Serial mode, opening the J6 loop must stop both motors with the MCU held in reset
@@ -237,7 +243,14 @@ The ST-LINK/V2 does not power the board: power it from the Sabertooth while flas
 - [ ] Create a `ros2_control` hardware interface (C++) for the serial protocol
 - [ ] Export joint state (position, velocity) and velocity command interfaces for both wheels
 - [ ] Configure `diff_drive_controller` (wheel radius, separation, odometry, TF)
-- [ ] Publish Sabertooth telemetry (battery, currents, temperature) as diagnostics
+- [ ] Publish Sabertooth telemetry (battery, currents, temperature) as diagnostics, with a low battery warning at 12.0 V
+- [ ] ROS 2 node for the DCDC-USB: port [ros_dcdc_usb](https://github.com/Myzhar/ros_dcdc_usb) (ROS 1, 2016), which already reads the input and output voltage. It is the backup of the Sabertooth telemetry, and the only battery reading with the POWER switch off
+- [ ] Same node, to change in the port: after a failed read it keeps publishing the last voltage as valid and never reconnects. A lost link must be reported as "no reading", and the node must reconnect
+- [ ] Same node: thresholds 12.0 V (warning) and 11.4 V (critical) instead of 13.0 V and 12.3 V; udev rule for USB 04d8:d003, so it runs without root
+- [ ] Compare the DCDC-USB input voltage with a multimeter near 11.4 V and 12 V (one step is 0.156 V)
+- [ ] Battery voltage source: Sabertooth telemetry first, DCDC-USB when it is missing or stale; warn if the two disagree by more than about 0.5 V, or if both are lost (no shutdown on a lost reading alone)
+- [ ] Board off is a normal state (POWER switch): the driver reports it, reconnects by itself, sends no old command, and keeps the odometry continuous when the encoder counts restart from zero
+- [ ] Clean Jetson shutdown when the battery stays below 11.4 V for several seconds; it must also work with the motors already stopped by the Sabertooth, and with the POWER switch off
 - [ ] Publish the sonar and ToF ranges (`sensor_msgs/Range`) and the bumper, hole and E-stop states
 - [ ] URDF / xacro for the base, with the sensor frames
 - [ ] Test teleop (`teleop_twist_keyboard`) and odometry accuracy
@@ -249,6 +262,16 @@ The ST-LINK/V2 does not power the board: power it from the Sabertooth while flas
 - [ ] Import the board STEP in Onshape for the robot frame
 - [ ] ToF sensors at the corners, ahead of the tracks, looking down; sonars front and rear
 - [ ] Cable routing: encoder, I2C and sonar cables away from motor leads, star ground at the power distribution
+- [ ] Jetson supply: DCDC-USB in DUMB mode (ignition wire not used); measure its 12 V output before connecting the Jetson; fan on the converter, needed above 40 W
+- [x] Main switch: the middle position of the RUN / RECHARGE selector disconnects everything
+- [x] XT60 port: female XT60E-F with a protection cap (its contacts are live from the battery with the selector on RECHARGE)
+- [x] Voltmeter on the DCDC-USB output
+- [ ] Battery fuse: add 30 A next to the battery positive; today the wire to the selector and the selector have no fuse
+- [ ] RUN fuse: replace the 40 A with 20 A. 40 A is above the 30 A battery limit; the estimated worst case is about 16 A (2 x 3 A motor limit, converter at 100 W and 90 % efficiency on 11.4 V). Check it again if the motor current limit is raised
+- [ ] Check that the wires from the battery and the two panel switches (DC rating) carry more than the fuse in front of them (30 A for the battery wire and the selector, 20 A for the RUN wires and the POWER switch); if the selector is rated less than 30 A, use a smaller battery fuse, above the RUN fuse
+- [x] USB cable from the DCDC-USB to the Jetson, to read the battery voltage
+- [x] Battery limits confirmed on its datasheet: 30 A maximum discharge, 10 V cut-off
+- [ ] Charger (ECO-WORTHY 12 V, 5 A or 10 A, on the XT60 port): lithium (LI) mode, not a lead-acid one; measure that it stops at 14.6 V; do not charge below 0 °C (the battery has no low temperature protection)
 - [ ] Strain relief and locking connectors on all cables
 
 ## Phase 9: Testing and validation
@@ -257,6 +280,8 @@ The ST-LINK/V2 does not power the board: power it from the Sabertooth while flas
 - [ ] Step response and PID tuning on the ground, both wheels
 - [ ] Long-run test (1 h): no lost frames, no encoder count errors, no I2C faults, stable temperatures (regulator included)
 - [ ] Failsafe tests: unplug the Jetson UART, kill the host node, reset the MCU, unplug the Sabertooth link, open the E-stop, switch the transmitter off, unplug a sonar and a ToF sensor, short a sensor supply
+- [ ] POWER switch test: turn it off and on with the Jetson running; the motors must stay stopped until a new command arrives, and the ROS 2 driver must reconnect
+- [ ] Low battery test, motors unloaded, on a bench supply lowered slowly from 13 V (DIP switch 3 stays OFF): warning, motors stop, Jetson shuts down, in this order. Repeat with the POWER switch off: the Jetson must still shut down
 - [ ] Odometry test: straight line and in-place rotation, compare with ground truth
 
 ---
@@ -292,6 +317,7 @@ The ST-LINK/V2 does not power the board: power it from the Sabertooth while flas
 | 2026-12-27 | Over-voltage cut-off on the 5 V input: TPS26600 eFuse, trip at about 6 V; it replaces the reverse polarity P-FET | Fuse and TVS alone let about 9 V reach 7 V parts for seconds if the Sabertooth 5 V fails towards battery voltage |
 | 2026-12-27 | E-stop monitor resistor 1k to 10k; pull-up on CAN TX | In the ROM bootloader PC10 is an output and PB13 has a pull-down (AN2606): neither may act on the E-stop loop or the CAN bus |
 | 2026-12-28 | New part placement: one block per connector, in aligned rows; board routed again | The first placement looked random; rows are easier to inspect, solder and debug |
+| 2026-12-28 | Low battery in steps: warning at 12.0 V, motors stop at 11.6 V, Jetson shutdown at 11.4 V | The Sabertooth stops only the motors and the Jetson converter, used without the ignition wire (DUMB mode), has no documented cut-off; the BMS would cut all power without warning |
 
 ## Open questions
 
