@@ -69,17 +69,55 @@ Layout and order:
 - [x] PCB layout, 2 layers, 90 x 90 mm, connectors on the edges grouped by side (motor, bumper front, bumper rear), M3 corner holes (2026-12-27)
 - [x] Silkscreen: board name and revision, "CERN-OHL-P v2", repository URL, pin map, test point map, rulers
 - [x] DRC: no error (2026-12-27); STEP export for Onshape
+- [ ] Repeat the layout, DRC, STEP and JLCPCB files after the connector change below
 - [ ] 3D review of the STEP model
 - [x] JLCPCB files: Gerbers, BOM, CPL (`scripts/export_fab.py`)
 - [ ] Real JLCPCB quote for 5 boards, 2 of them assembled; confirm the part rotations in the placement preview; check the STM32G474RET6 stock at JLCPCB first
 - [ ] Order the boards (needs explicit approval), after the firmware tests on the WeAct board (Phase 1b)
-- [ ] Order the hand-soldered parts: JST-XH vertical headers (1x 6-pin Sabertooth, 2x 5-pin encoders, 4x 6-pin ToF, 4x 4-pin sonars, 3x 3-pin Jetson and CAN, 1x 2-pin E-stop), pin headers (1x6 SWD, 3x4 RC, 1x2 jumper + shunt)
-- [ ] Cables: the five cables saved in the LCSC cart were for v1.2. Encoder, Jetson and RC cables still fit; the Sabertooth cable must become 6-wire (5V, 0V, S1, S2, A1, A2) and the E-stop cable now connects the switch between the two J6 pins. Add 4 sonar cables, 4 ToF cables and the CAN cables
+- [ ] Order the hand-soldered parts: JST PA headers (1x 6-pin Sabertooth, 1x 2-pin E-stop), pin headers (1x6 SWD, 3x4 RC, 2x 1x2 jumper + shunt). The JST GH headers are surface mount: have JLCPCB place them, or add them here
+- [ ] Cables: the cables saved in the LCSC cart were for v1.2, with JST XH plugs: only the RC one still fits. New ones: Sabertooth (PA, 6 wires: 5V, 0V, S1, S2, A1, A2), E-stop (PA, 2 wires, NC switch between the two pins), 2 encoders, Jetson, 4 sonars, 4 ToF and CAN (GH)
 - [ ] Encoder-side mating connectors (AMT102 header, 2.54 mm): 2 x Molex 50-57-9405 housing + Molex 16-02-0086 terminals, or a ready-made AMT cable. J2/J3 use the AMT102 order (B, 5V, A, X, G), so the cable is wired straight through
 - [ ] 4x Pololu VL53L4CD carriers (or own satellite boards later), 4x HC-SR04
 - [ ] E-stop: normally-closed switch
 - [ ] Prepare a 12 V bench supply with current limit for the first motor tests
 - [ ] Update ST-LINK/V2 firmware with STM32CubeProgrammer
+
+### Connector change: JST GH and PA instead of XH (decided 2026-12-30, not in the design yet)
+
+XH holds by friction only; GH and PA have a latch, needed on a tracked robot. To do before ordering the boards.
+
+| Connector | Now | New | Pinout |
+|---|---|---|---|
+| J4 Sabertooth | XH 6 | PA 6 | Unchanged |
+| J6 E-stop | XH 2 | PA 2 | Unchanged |
+| J2, J3 encoders | XH 5 | GH 5 | Unchanged |
+| J5 Jetson | XH 3 | GH 3 | Unchanged |
+| J10 to J13 sonars | XH 4 | GH 4 | Unchanged (5V, TRIG, ECHO, GND) |
+| J14 to J17 ToF | XH 6 | GH 6 | Unchanged |
+| J7, J18 CAN | XH 3 | GH 4 | New: 1 5V, 2 CAN_H, 3 CAN_L, 4 GND (like ODrive and Pixhawk) |
+| J8 SWD, J9 RC, JP1 | 2.54 mm headers | No change | Unchanged |
+
+| | JST XH (old) | JST GH | JST PA |
+|---|---|---|---|
+| Pitch | 2.5 mm | 1.25 mm | 2.0 mm |
+| Current per contact | 3 A (22 AWG) | 1 A (26 AWG) | 3 A (22 AWG) |
+| Wire | 22 to 30 AWG | 26 to 30 AWG | 22 to 28 AWG |
+| Latch | No | Yes | Yes |
+| Housing, contact | XHP-n, SXH-001T-P0.6 | GHR-0nV-S, SSHL-002T-P0.2 | PAP-0nV-S, contact to be checked |
+
+- [ ] Choose the headers: GH top entry (BM0nB-GHS-TBT) or side entry (SM0nB-GHS-TB), PA (B0nB-PASK-1); check datasheets, JLCPCB stock and assembly
+- [ ] `scripts/design.py`: new footprints and part numbers, 4-pin CAN connectors, CAN 5 V jumper
+- [x] CAN pin order checked on the drawing of the [ODrive USB-CAN adapter](https://docs.odriverobotics.com/v/latest/hardware/usb-can-datasheet.html#pinout): VBUS, CANH, CANL, GND, with the pin 1 mark of the footprint next to VBUS. Same order as the Pixhawk standard, so cables for either fit (housing GHR-04V-S)
+- [ ] CAN: check the order on the ODrive S1 drawing too before connecting one
+- [ ] CAN 5 V: new jumper JP2 between the board's fused 5 V and pin 1. Jumper off (default) = 5 V disabled; pin 1 of J7 and J18 stay joined, so the 5 V of another node still passes along the chain
+- [ ] CAN 5 V: Schottky diode in series with JP2, so another node cannot feed the board. The E-stop loop uses the same fused 5 V: back-feed could keep the motors enabled with the board supply off. Choose its reverse voltage for the bus: ODrive allows up to 30 V on that pin
+- [ ] CAN 5 V: check the current budget (0.5 A fuse shared with sonars, RC and encoders; 1 A Sabertooth supply)
+- [ ] Silkscreen: pin 1 and signal names on every connector, "5V" on JP2, clear CAN and SONAR labels
+- [ ] Place and route again, then ERC, DRC, `check_netlist.py`, `verify_pinmap.py`, STEP and JLCPCB files
+- [ ] Update the design notes, wiring diagram, `CLAUDE.md` and the project page on myzhar.tech
+- [ ] Crimping: GH contacts are very small; buy pre-crimped wires or finished cables. PA needs its own contacts and tool
+
+CAN and sonar plugs are both GH 4-pin. A swap does not reverse the supply (5 V on pin 1 and GND on pin 4 in both), but the signals are wrong and a sonar on the CAN connector disturbs the bus: keep the labels clear.
 
 ## Phase 1: Toolchain and RTOS (decided: FreeRTOS)
 
@@ -236,7 +274,7 @@ The ST-LINK/V2 does not power the board: power it from the Sabertooth while flas
 ## Phase 6d: CAN FD (optional)
 
 - [ ] FDCAN2 on PB12/PB13, PB10 low for normal mode; bit timing from the 170 MHz clock
-- [ ] Decide what goes on the bus (no user yet); JP1 only on the two end nodes
+- [ ] Decide what goes on the bus (no user yet); JP1 (termination) only on the two end nodes, JP2 (5 V) only if this board must power another node
 
 ## Phase 7: ROS 2 integration
 
@@ -272,7 +310,7 @@ The ST-LINK/V2 does not power the board: power it from the Sabertooth while flas
 - [x] USB cable from the DCDC-USB to the Jetson, to read the battery voltage
 - [x] Battery limits confirmed on its datasheet: 30 A maximum discharge, 10 V cut-off
 - [ ] Charger (ECO-WORTHY 12 V, 5 A or 10 A, on the XT60 port): lithium (LI) mode, not a lead-acid one; measure that it stops at 14.6 V; do not charge below 0 °C (the battery has no low temperature protection)
-- [ ] Strain relief and locking connectors on all cables
+- [ ] Strain relief on all cables, fixed to the frame near the board: a pulled cable can tear the surface-mount GH connectors off
 
 ## Phase 9: Testing and validation
 
@@ -297,7 +335,7 @@ The ST-LINK/V2 does not power the board: power it from the Sabertooth while flas
 | 2026-12-22 | ~~Custom carrier PCB for the WeAct module (v1.1, then v1.2)~~ | Superseded on 2026-12-26: v1.2 was a transition design and is not built |
 | 2026-12-22 | Encoder connectors in the AMT102-V order (B, 5V, A, X, G) | Straight-through cables |
 | 2026-12-22 | Motors: support both E192.12.18 and E192.12.25, gear ratio selectable by a parameter | Same firmware for either gearbox |
-| 2026-12-22 | Vertical JST-XH connectors | Locking, cheap, easy to crimp |
+| 2026-12-22 | ~~Vertical JST-XH connectors~~ | Superseded on 2026-12-30: XH holds by friction, it has no latch |
 | 2026-12-22 | Velocity PID on the MCU | Determinism: fixed-rate loop next to the encoders, Jetson sends setpoints only |
 | 2026-12-22 | RTOS: FreeRTOS (STM32CubeMX, CMSIS-RTOS2, HAL/LL) | Decided by Walter; full HAL/LL access to the timers (ETR index, input capture), see Phase 1 |
 | 2026-12-22 | RC receiver input with priority over the Jetson, for the Eachine TX6 | The Kangaroo x2 can't use RC and serial together (Dimension Engineering support, 2020); manual takeover at any time is a safety need |
@@ -318,6 +356,8 @@ The ST-LINK/V2 does not power the board: power it from the Sabertooth while flas
 | 2026-12-27 | E-stop monitor resistor 1k to 10k; pull-up on CAN TX | In the ROM bootloader PC10 is an output and PB13 has a pull-down (AN2606): neither may act on the E-stop loop or the CAN bus |
 | 2026-12-28 | New part placement: one block per connector, in aligned rows; board routed again | The first placement looked random; rows are easier to inspect, solder and debug |
 | 2026-12-28 | Low battery in steps: warning at 12.0 V, motors stop at 11.6 V, Jetson shutdown at 11.4 V | The Sabertooth stops only the motors and the Jetson converter, used without the ignition wire (DUMB mode), has no documented cut-off; the BMS would cut all power without warning |
+| 2026-12-30 | JST GH for the signal connectors, JST PA for the Sabertooth and the E-stop | Both latch. GH is the Pixhawk standard, and ODrive uses it for CAN; PA carries 3 A in 2.0 mm pitch, smaller than Molex Micro-Fit (3.0 mm). A ToF plug no longer fits the Sabertooth connector, nor a Jetson plug the CAN one |
+| 2026-12-30 | CAN connectors with 4 pins: 5V, CAN_H, CAN_L, GND, with a jumper to disable the 5 V | Decided by Walter; same order as ODrive and Pixhawk |
 
 ## Open questions
 
