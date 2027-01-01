@@ -100,7 +100,7 @@ def rc_header():
 fps = {}
 for p in D.PARTS:
     lib, name = p["fp"].split(":")
-    fp = rc_header() if lib == "Carrier" else pcbnew.FootprintLoad(f"{FPLIB}/{lib}.pretty", name)
+    fp = rc_header() if lib == "Carrier" else pcbnew.FootprintLoad(f"{KICAD if lib == 'MyzharBot' else FPLIB}/{lib}.pretty", name)
     fp.SetFPID(pcbnew.LIB_ID(lib, name)); fp.SetReference(p["ref"]); fp.SetValue(p["value"]); fp.SetPath(symbol_path(p))
     board.Add(fp)
     x, y, rot = POS[p["ref"]]
@@ -112,6 +112,8 @@ for p in D.PARTS:
         if p["ref"] == "U7" and pad.GetAttribute() == pcbnew.PAD_ATTRIB_PTH:
             pad.SetDrillSize(Vrel(DRILL, DRILL)); pad.SetSize(Vrel(VIA + 0.1, VIA + 0.1))     # library: 0.2 mm holes, extra cost
     fp.Value().SetVisible(False); fp.Reference().SetVisible(False)
+    if not p["fitted"]:
+        fp.SetAttributes(fp.GetAttributes() | pcbnew.FP_EXCLUDE_FROM_POS_FILES | pcbnew.FP_EXCLUDE_FROM_BOM)
     fps[p["ref"]] = fp
 assert set(POS) == set(fps), "placement.json does not match the parts in design.py"
 
@@ -243,17 +245,38 @@ def body(fp):
 
 SITE = "https://myzhar.tech"
 bodies = {r: body(f) for r, f in fps.items()}
-ENC, TOF, SON = "B 5V A X G", "3V3 G SDA SCL XSH INT", "5V TRG ECH G"
-PIN_NAMES = {"J2": ENC, "J3": ENC, "J4": "5V 0V S1 S2 A1 A2", "J5": "G TX RX", "J6": "5V LP", "J7": "H L G", "J18": "H L G",
+ENC, TOF, SON = "B 5V A X G", "3V3 G SCL SDA INT XSH", "5V TRG ECH G"
+PIN_NAMES = {"J2": ENC, "J3": ENC, "J4": "5V 0V S1 S2 A1 A2", "J5": "G TX RX", "J6": "5V LP", "J7": "V+ H L G", "J18": "V+ H L G",
              **{f"J{i}": SON for i in range(10, 14)}, **{f"J{i}": TOF for i in range(14, 18)}}
 NAMES = {"J2": "ENC1", "J3": "ENC2", "J4": "SABERTOOTH", "J5": "JETSON", "J6": "E-STOP", "J7": "CAN", "J18": "CAN", "J8": "SWD",
-         "J9": "RC IN", "JP1": "CAN TERM 120R", "SW1": "RESET", "SW2": "BOOT", "D2": "PWR",
+         "J9": "RC IN", "R81": "CAN TERM 120R", "SW1": "RESET", "SW2": "BOOT", "D2": "PWR",
          **{f"J{9 + i}": f"SONAR{i}" for i in range(1, 5)}, **{f"J{13 + i}": f"TOF{i}" for i in range(1, 5)}}
-for ref, names in PIN_NAMES.items():
-    x, y, rot = POS[ref]
-    for i, s in enumerate(names.split()):
-        c = {0: (2.5 * i, -3.55), 90: (-3.55, -2.5 * i), 180: (-2.5 * i, 3.55), 270: (3.55, 2.5 * i)}[rot]
-        silk(s, x + c[0], y + c[1], 0.8, 90 if rot % 180 else 0)
+
+
+def inner(ref):
+    """Direction from a JST connector to the inside of the board: GH has its pins there, PA has its latch there"""
+    a = math.radians(POS[ref][2])
+    k = 1 if "JST_GH" in str(fps[ref].GetFPID().GetLibItemName()) else -1
+    return round(k * math.sin(a)), round(k * math.cos(a))
+
+
+def text_width(s, bold):
+    t = pcbnew.PCB_TEXT(board)
+    t.SetText(s); style(t, 1.0, 0, bold)
+    b = t.GetEffectiveTextShape().BBox()
+    return b.GetWidth() / 1e6
+
+
+for ref, names in PIN_NAMES.items():        # across the row of pins, all starting on the same line: the pitch is too small for text along it
+    ux, uy = inner(ref)
+    start = 3.1 if "JST_GH" in str(fps[ref].GetFPID().GetLibItemName()) else 3.55
+    for i, s in enumerate(names.split(), 1):
+        q = next(p for p in fps[ref].Pads() if p.GetNumber() == str(i)).GetPosition()
+        px, py = (q.x / 1e6 - OX, POS[ref][1]) if uy else (POS[ref][0], q.y / 1e6 - OY)
+        w = text_width(s, False) * 0.8
+        cx, cy = px + ux * (start + w / 2), py + uy * (start + w / 2)
+        silk(s, cx, cy, 0.8, 90 if uy else 0)
+        taken[-1] = (cx - 0.45, cy - w / 2, cx + 0.45, cy + w / 2) if uy else (cx - w / 2, cy - 0.45, cx + w / 2, cy + 0.45)
 x, y, _ = POS["J8"]
 for i, s in enumerate("3V3 CLK G DIO RST SWO".split()):
     silk(s, x - 2.75, y + 2.54 * i, 0.8)
@@ -268,8 +291,7 @@ silk("HB", POS["D5"][0] - 2.9, POS["D5"][1], 1.0, 0, True)
 def beside(ref, s):
     """Free spot for a connector's name on its inner side, next to the pin names, so it cannot be read as its neighbour's"""
     cx, cy, hw, hh = body(fps[ref])
-    rot, best = POS[ref][2], None
-    ux, uy = {0: (0, -1), 90: (-1, 0), 180: (0, 1), 270: (1, 0)}[rot]
+    best, (ux, uy) = None, inner(ref)
     half = max(hw, hh)
     for i in range(12):
         for j in range(-40, 41):
@@ -285,26 +307,20 @@ def beside(ref, s):
 
 def fixed(ref, s):
     """Header names go along the pin numbers or names, the Sabertooth name along its pins, closer to the parts,
-    the termination name goes below its jumper"""
+    the termination name goes below its two resistors"""
     x, y, _ = POS[ref]
     if ref == "J4":
         cx, cy, hw, hh = body(fps[ref])
-        spots = [(x + 5.0, cy + k * 0.1 * j, 90) for j in range(60) for k in (-1, 1)]
-    elif ref == "JP1":
-        cx, cy, hw, hh = body(fps[ref])
-        spots = sorted(((cx + 0.1 * i, cy + hh + 0.05 * j, 0) for i in range(-25, 26) for j in range(9, 30)),
+        spots = [(x + 6.2, cy + k * 0.1 * j, 90) for j in range(60) for k in (-1, 1)]
+    elif ref == "R81":
+        cx, cy, hw, hh = body(fps["R55"])
+        cx = (cx + x) / 2
+        spots = sorted(((cx + 0.1 * i, cy + hh + 0.05 * j, 0) for i in range(-25, 26) for j in range(14, 34)),
                        key=lambda c: abs(c[0] - cx) + c[1] - cy)
     else:
         dx, dy = {"J8": (-4.6, 6.35), "J9": (-3.2, 3.81)}[ref]
         spots = [(x + dx - 0.1 * i, y + dy + k * 0.25 * j, 90) for i in range(12) for j in range(12) for k in (1, -1)]
     return next((c for c in spots if free(box(s, *c[:2], 1.0, c[2]), 0.05)), None)
-
-
-def text_width(s, bold):
-    t = pcbnew.PCB_TEXT(board)
-    t.SetText(s); style(t, 1.0, 0, bold)
-    b = t.GetEffectiveTextShape().BBox()
-    return b.GetWidth() / 1e6
 
 
 LED_OF = {**{f"J{13 + i}": f"D{9 + i}" for i in range(1, 5)}, **{f"J{9 + i}": f"D{5 + i}" for i in range(1, 5)}}    # ToF, sonars
@@ -314,7 +330,7 @@ LED_W, LED_OFF = 2.72, -0.13        # drawn width of an 0603 LED and offset of i
 def label(ref, s, spot):
     """Reference and name ("J4 SABERTOOTH") as one label on the line found for the name, centred on the connector's pins;
     a connector with a status LED has it at the end of the label, and the whole group is centred"""
-    ps = [p.GetPosition() for p in fps[ref].Pads()]
+    ps = [p.GetPosition() for p in fps[ref].Pads() if p.GetNumber()]
     x, y, rot = spot
     along = [(p.y / 1e6 - OY) if rot else (p.x / 1e6 - OX) for p in ps]
     mid, a, b, gap = (min(along) + max(along)) / 2, text_width(ref, False), text_width(s, True), 0.75
@@ -344,8 +360,8 @@ def label(ref, s, spot):
 
 missing, name_at = [], {}
 for ref, s in NAMES.items():
-    spot = beside(ref, s) if ref in PIN_NAMES else None if ref in ("J8", "J9", "JP1") else place_near(s, *body(fps[ref]), 1.0, 6)
-    if not spot and ref in ("J4", "J8", "J9", "JP1"):
+    spot = beside(ref, s) if ref in PIN_NAMES else None if ref in ("J8", "J9", "R81") else place_near(s, *body(fps[ref]), 1.0, 6)
+    if not spot and ref in ("J4", "J8", "J9", "R81"):
         spot = fixed(ref, s)
     if spot:
         if ref[0] == "J":
@@ -355,8 +371,20 @@ for ref, s in NAMES.items():
         name_at[ref] = spot
     else:
         missing.append(s)
-cx, cy, _, hh = body(fps["JP1"])
+x, y, _ = name_at["R81"]
+silk("SOLDER R81 = ON", x, y + 1.45, 0.8)
+cx, cy, _, hh = body(fps["R55"])
+cx = POS["J15"][0]
 print("front logo:", place_logo(cx, name_at["J15"][1] + 0.8, cy - hh))
+# supply limits beside the Sabertooth connector: the range of its 5 V output, which the board is designed for
+for s, y, size in (("IN 5V +/-3%", 77.0, 1.0), ("4.85-5.15V", 78.5, 1.0)):
+    w, x = text_width(s, True) * size, 4.0
+    area = (x, y - size * 0.6, x + w, y + size * 0.6)
+    if free(area, 0.1):
+        silk(s, x + w / 2, y, size, 0, True)
+        taken[-1] = area
+    else:
+        missing.append(s)
 spot = 25.3, 16.0       # free strip below TOF1 and SONAR1
 area = (spot[0] - 10.6, spot[1] - 1.1, spot[0] + 10.6, spot[1] + 1.1)      # measured, box() is too wide for this text
 if free(area):
@@ -503,6 +531,12 @@ for i, (position, meaning) in enumerate(DIP):
     for s, x, bold in ((str(i + 1), TX, True), (position, TX + 3.9, True), (meaning, TX + 8.5, safety)):
         if back(s, x, y, 0.9, bold, width=0.76, left=True) > W - TX:
             print("DIP switch table: text too wide:", s)
+
+LIMITS = ("POWER INPUT J4: 5 V +/-3% (4.85 to 5.15 V). CUTS OFF ABOVE 5.95 V (5.76 to 6.26 V)",
+          "CAN V+ (J7, J18 pin 1): PASSED THROUGH ONLY, 30 V, 1 A MAX. FUSE IT AT THE SOURCE")
+for i, s in enumerate(LIMITS):
+    if back(s, TX, 79.6 + 1.5 * i, 0.9, width=0.76, left=True) > W - TX:
+        print("limits: text too wide:", s)
 
 # ---- short tracks from the decoupling capacitors to their pins, drawn here so that the router cannot take a detour
 def pad_at(name):

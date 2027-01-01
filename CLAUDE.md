@@ -47,8 +47,10 @@ Branch: `main` holds v2.0 (merged from `hardware-v2-design`). Branch from `main`
 |---|---|
 | `scripts/pinmap.py` | MCU pin map, single source of truth for the pins |
 | `scripts/design.py` | Parts and nets around the MCU, single source of truth for the netlist |
+| `scripts/gen_footprints.py` | Draws the JST PA footprints (`kicad/MyzharBot.pretty/`), which KiCad 7 does not have |
 | `scripts/gen_sch.py` | Generates `hardware/motor-sensor-control/kicad/motor_sensor_control.kicad_sch` and one A4 sheet per function next to it (nets connect by label: global between sheets, local inside one; `group(title, sheet)` in `design.py` picks the sheet) |
 | `scripts/verify_pinmap.py` | Checks the pin map against ST's open pin data (`pins64.json`) and the DS12712 tables in `docs/datasheets/` (needs `pdfplumber`) |
+| `scripts/run_erc.sh` | Runs KiCad's ERC without a visible window and prints the report |
 | `scripts/check_netlist.py` | Exports the netlist with `kicad-cli` and compares it with `design.py` |
 | `scripts/placement.json`, `gen_pcb.py` | Part positions; generates the unrouted board in `scripts/build/` (outline, parts, silkscreen, ground vias, locked short tracks of the decoupling capacitors) |
 | `scripts/route.py`, `RouterStop.java` | Freerouting 2.1.0, then pours, stitching vias, clean-up. `route.py -` only imports `build/board.ses` |
@@ -61,13 +63,13 @@ Branch: `main` holds v2.0 (merged from `hardware-v2-design`). Branch from `main`
 After any change, from `scripts/`:
 
 ```
-python3 gen_sch.py && python3 check_netlist.py && python3 verify_pinmap.py && python3 gen_wiring_diagram.py
+python3 gen_sch.py && python3 check_netlist.py && python3 verify_pinmap.py && ./run_erc.sh && python3 gen_wiring_diagram.py
 kicad-cli sch export pdf -o ../hardware/motor-sensor-control/motor_sensor_control_schematic.pdf \
   ../hardware/motor-sensor-control/kicad/motor_sensor_control.kicad_sch
 ```
 
-Both checks must print `RESULT: PASS`. Then update `hardware/motor-sensor-control/README.md` to match.
-KiCad 7's command line has no ERC: run it in the GUI after any schematic change (0 errors, 0 warnings on 2026-12-27).
+All the checks must print `RESULT: PASS`. Then update `hardware/motor-sensor-control/README.md` to match.
+**ERC: run it yourself after any schematic change, with `./run_erc.sh`; never ask the owner to do it.** KiCad 7's command line has no ERC, so the script drives the schematic editor on an invisible display (Xvfb, xdotool), on copies of the project, and checks itself on a copy with a deliberate fault. It must print `RESULT: PASS`.
 `verify_pinmap.py` needs `pdfplumber`. References are stable: give a part added later an explicit free number (`ref=`).
 
 ## Decisions taken (and why)
@@ -81,9 +83,11 @@ KiCad 7's command line has no ERC: run it in the GUI after any schematic change 
 - **E-stop monitor resistor (R10) stays at 10k or more**: PC10 is an output in the ROM bootloader and could re-enable the motors through 1k.
 - **3.3 V regulator**: LDL1117S33R, SOT-223. Not the AP2112K (too hot in SOT-23-5), not the AMS1117 (needs a tantalum output capacitor).
 - **Hardware E-stop**: NC switch in a 5 V loop to Sabertooth A1/A2 (DIP switch 6 OFF enables its emergency stops); PC10 only monitors. Sabertooth connector J4 has 6 pins.
-- **Pins**: encoders on TIM4 and TIM3 (frees PB3 for SWO), RC on TIM1, the 4 sonar echoes on one timer (TIM8), triggers in pairs 1/3 and 2/4 from TIM15 one-pulse through SN74LV1T34 buffers, Sabertooth on USART1, Jetson on USART2, ToF on I2C1 (front) and I2C3 (rear) with XSHUT and INT per sensor, CAN FD on FDCAN2 (PB12/PB13) with a TJA1051T/3 and a jumper for the 120 ohm termination.
+- **Pins**: encoders on TIM4 and TIM3 (frees PB3 for SWO), RC on TIM1, the 4 sonar echoes on one timer (TIM8), triggers in pairs 1/3 and 2/4 from TIM15 one-pulse through SN74LV1T34 buffers, Sabertooth on USART1, Jetson on USART2, ToF on I2C1 (front) and I2C3 (rear) with XSHUT and INT per sensor, CAN FD on FDCAN2 (PB12/PB13) with a TJA1051T/3.
+- **Connectors**: JST headers with a latch, all top entry. PA (2.0 mm, hand soldered) for Sabertooth 6, E-stop 2, sonars 4; GH (1.25 mm, placed by JLCPCB) for encoders 5, Jetson 3, ToF 6, CAN 4. No two functions share a plug, so a CAN plug with 24 V on pin 1 fits only the CAN connectors. ToF pin order is the sensor module's: 3V3, GND, SCL, SDA, INT, XSHUT.
+- **CAN connectors**: V+, CANH, CANL, GND (ODrive and Pixhawk order). V+ (`CAN_V+`) only joins J7 to J18, 30 V and 1 A maximum: never connect it to anything else on the board. Termination: 120 ohm (R55) in series with R81, a 0R pad that is **not fitted** (`fitted=False` in `design.py`).
 - **Removed**: LOG UART, AUX connector, the 74LVC125 RC buffer and jumper JP1 of v1.2.
-- **Board**: 90 x 90 mm, 2 layers, parts on the front only, MCU at the centre, rulers on the edges (mm front, inches back). Connector names are "Jx NAME", with the sensor's LED beside the name. 13 test points, listed on the back. Moving a part means routing again; a label change does not. **Placement**: each connector has its own block of parts, in straight rows and columns on a 2.5 mm pitch, all turned the same way; keep it so. RESET and BOOT are a pair centred below the MCU, the heartbeat LED is centred above it. The sensor LEDs and their resistors do not move.
+- **Board**: 90 x 90 mm, 2 layers, parts on the front only, MCU at the centre, rulers on the edges (mm front, inches back). Connector names are "Jx NAME", with the sensor's LED beside the name. 13 test points, listed on the back. Moving a part means routing again; a label change does not. Pin names run across the row of pins; the input voltage range is printed beside J4, the electrical limits on the back. **Placement**: each connector has its own block of parts, in straight rows and columns on a 2.5 mm pitch, all turned the same way; keep it so. RESET and BOOT are a pair centred below the MCU, the heartbeat LED is centred above it. The sensor LEDs and their resistors do not move.
 - **LEDs**: 1 blue heartbeat (PC13, open-drain from 5 V), 4 red (sonars), 4 yellow (ToF). All sink current; PC13-PC15 together stay under 3 mA.
 - **Encoder supply diode (B5819W)**: required, not optional. The AMT102-V outputs can swing up to their supply, and the Sabertooth 5 V can reach 5.15 V, above the 5.0 V limit of PB4 and PB6.
 - **Protection**: fused external 5 V and 3.3 V feeds, 74LVC1G17 in front of the Jetson RX pin, pull-up on Sabertooth S1, pull-downs on the trigger buffers, series resistors on every signal that leaves the board.
@@ -115,5 +119,5 @@ Full rationale and the risk table: `hardware/motor-sensor-control/README.md`, se
 ## Outside the repo
 
 - **JLCPCB**: project "Motor IO Carrier" and two saved quotes (full assembly, SMD only) are for **v1.2**, which will not be built. Nothing was ordered.
-- **LCSC cart**: five custom cables saved for **v1.2**. For v2.0 the Sabertooth cable must become 6-wire, and the E-stop cable now connects the switch between the two J6 pins. Encoder, Jetson and RC cables still fit. Nothing was ordered.
+- **Cables**: the owner buys ready-made GH and PA cables on AliExpress (decided 2027-01-01); do not propose custom LCSC cables. The five custom cables in the LCSC cart are for **v1.2** and will not be ordered. What to check in a listing is in `TODO.md`, Phase 0.
 - **myzhar.tech**: the project page (`_projects/myzharbot/myzharbot-motor-control.md` in Myzhar/myzhar.github.io) is updated to v2.0 by PR #177. Its v2.0 links point to `main`.

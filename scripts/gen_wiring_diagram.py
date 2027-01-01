@@ -126,7 +126,7 @@ for y, s in stl:
 # CAN bus
 a('<rect x="40" y="580" width="260" height="100" rx="8" class="box"/>')
 text(60, 598, "CAN bus (J7, J18)", "title")
-text(60, 616, "120 Ω termination with JP1", "sub")
+text(60, 616, "120 Ω termination: solder R81", "sub")
 for y, s in [(640, "CANH"), (662, "CANL")]:
     text(290, y, s, "pin", "end")
 # RC receiver
@@ -251,7 +251,7 @@ SON_Y, TOF_Y = 1130, 1130
 son_x = [470 + 132 * i for i in range(4)]        # box left edges, width 120
 tof_x = [1020 + 132 * i for i in range(4)]       # box left edges, width 122
 SON_PIN = {"5V": 14, "TRIG": 44, "ECHO": 76, "GND": 106}
-TOF_PIN = {"3V3": 10, "GND": 30, "SDA": 50, "SCL": 70, "XSH": 90, "INT": 110}
+TOF_PIN = {"3V3": 10, "GND": 30, "SCL": 50, "SDA": 70, "INT": 90, "XSH": 110}
 for i, x in enumerate(son_x):
     a(f'<rect x="{x}" y="{SON_Y}" width="120" height="80" rx="6" fill="#fffbe6" stroke="#333" stroke-width="2"/>')
     for k, v in SON_PIN.items():
@@ -275,18 +275,18 @@ bottom = [   # ordered by first target, so that the wires do not cross
     ("PC7 ECHO2", C["sonar"], "in", [st(1, "ECHO")]),
     ("PB9 ECHO3", C["sonar"], "in", [st(2, "ECHO")]),
     ("PC9 ECHO4", C["sonar"], "in", [st(3, "ECHO")]),
-    ("PB7 SDA1", C["i2c"], "bi", [tt(0, "SDA"), tt(1, "SDA")]),
     ("PA15 SCL1", C["i2c"], "out", [tt(0, "SCL"), tt(1, "SCL")]),
-    ("PB0 XSHUT1", C["ctl"], "out", [tt(0, "XSH")]),
+    ("PB7 SDA1", C["i2c"], "bi", [tt(0, "SDA"), tt(1, "SDA")]),
     ("PB11 INT1", C["ctl"], "in", [tt(0, "INT")]),
-    ("PB1 XSHUT2", C["ctl"], "out", [tt(1, "XSH")]),
+    ("PB0 XSHUT1", C["ctl"], "out", [tt(0, "XSH")]),
     ("PC12 INT2", C["ctl"], "in", [tt(1, "INT")]),
-    ("PC11 SDA3", C["i2c"], "bi", [tt(2, "SDA"), tt(3, "SDA")]),
+    ("PB1 XSHUT2", C["ctl"], "out", [tt(1, "XSH")]),
     ("PC8 SCL3", C["i2c"], "out", [tt(2, "SCL"), tt(3, "SCL")]),
-    ("PB2 XSHUT3", C["ctl"], "out", [tt(2, "XSH")]),
+    ("PC11 SDA3", C["i2c"], "bi", [tt(2, "SDA"), tt(3, "SDA")]),
     ("PA0 INT3", C["ctl"], "in", [tt(2, "INT")]),
-    ("PC5 XSHUT4", C["ctl"], "out", [tt(3, "XSH")]),
+    ("PB2 XSHUT3", C["ctl"], "out", [tt(2, "XSH")]),
     ("PA1 INT4", C["ctl"], "in", [tt(3, "INT")]),
+    ("PC5 XSHUT4", C["ctl"], "out", [tt(3, "XSH")]),
 ]
 for k, (lab, col, d, targets) in enumerate(bottom):
     bx = 650 + 19 * k

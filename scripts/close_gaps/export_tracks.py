@@ -3,7 +3,7 @@ import sys,re,pcbnew
 d,out=sys.argv[1:3]; b=pcbnew.LoadBoard(d+'/unrouted.kicad_pcb'); ses=open(d+'/board.ses').read()
 sc=1/int(re.search(r'\(resolution um (\d+)\)',ses).group(1))/1000
 nets=sorted({n for n in map(str,b.GetNetsByName().keys()) if n}); I={n:k for k,n in enumerate(nets)}
-pw={"VIN","VIN_F","+5V","+5V_EXT"}; su={"+3V3","+3V3_EXT","+5V_ENC","+3V3A"}
+pw={"VIN","VIN_F","+5V","+5V_EXT","CAN_V+"}; su={"+3V3","+3V3_EXT","+5V_ENC","+3V3A"}
 o=[str(len(nets))]+[f"{n.replace(' ','_')} {.5 if n in pw else .35 if n in su else .3 if n=='GND' else .2}" for n in nets]
 it=[]; F,B=pcbnew.F_Cu,pcbnew.B_Cu; X=lambda v:v/1e6-100; Y=lambda v:v/1e6-60
 for f in b.GetFootprints():

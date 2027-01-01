@@ -56,7 +56,7 @@ bad += sum(issues.values())
 tracks = collections.defaultdict(list)
 for t in board.GetTracks():
     tracks[t.GetNetname()].append(t)
-for net in ("VIN", "VIN_F", "+5V", "+5V_EXT", "+5V_ENC", "+3V3", "+3V3_EXT", "+3V3A"):
+for net in ("VIN", "VIN_F", "+5V", "+5V_EXT", "+5V_ENC", "+3V3", "+3V3_EXT", "+3V3A", "CAN_V+"):
     length = collections.Counter()
     for t in tracks[net]:
         if t.Type() == pcbnew.PCB_TRACE_T:

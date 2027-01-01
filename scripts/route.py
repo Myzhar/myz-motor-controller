@@ -16,7 +16,7 @@ import design as D
 from placement_info import BUILD, F, B, H, HERE, KICAD, V, W, mm, CLEARANCE, DRILL, TRACK, VIA
 
 # net class: (track width in um, nets)
-CLASSES = {"power": (500, ["VIN", "VIN_F", "+5V", "+5V_EXT"]), "supply": (350, ["+3V3", "+3V3_EXT", "+5V_ENC", "+3V3A"]),
+CLASSES = {"power": (500, ["VIN", "VIN_F", "+5V", "+5V_EXT", "CAN_V+"]), "supply": (350, ["+3V3", "+3V3_EXT", "+5V_ENC", "+3V3A"]),
            "ground": (300, ["GND"])}     # not routed: vias from gen_pcb.py and the pours connect it
 ses_file = os.path.join(BUILD, "board.ses")
 

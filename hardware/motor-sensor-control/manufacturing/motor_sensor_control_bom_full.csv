@@ -56,24 +56,23 @@ F1,1.1A 33V,Fuse_1812_4532Metric,JLCPCB,SMD1812B110TF/33,C269134,"Main resettabl
 F2,0.5A 33V,Fuse_1206_3216Metric,JLCPCB,nSMD050-33V,C70077,"Fuse for the 5 V that leaves the board (sonars, RC receiver, encoders, E-stop loop). Low-resistance part (0.7 ohm max): the HC-SR04 needs 4.5 V"
 F3,0.35A 24V,Fuse_1206_3216Metric,JLCPCB,nSMD035-24V,C70073,Fuse for the 3.3 V that leaves the board (ToF sensors)
 FB1,600R@100MHz,L_0603_1608Metric,JLCPCB,GZ1608D601TF,C1002,VDDA filter
-J2,ENC1,JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical,by hand,JST B5B-XH-A,,"Encoder 1, AMT102-V order B 5V A X G (as v1.2)"
-J3,ENC2,JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical,by hand,JST B5B-XH-A,,"Encoder 2, AMT102-V order B 5V A X G (as v1.2)"
-J4,SABERTOOTH,JST_XH_B6B-XH-A_1x06_P2.50mm_Vertical,by hand,JST B6B-XH-A,,"Sabertooth: 5V (BEC, powers the board), 0V, S1, S2, A1, A2"
-J5,JETSON,JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical,by hand,JST B3B-XH-A,,"Jetson UART: GND, TX to Jetson pin 10, RX from Jetson pin 8 (v1.2 pinout)"
-J6,E-STOP,JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical,by hand,JST B2B-XH-A,,"E-stop, NC switch in series with the Sabertooth enable: open = motors off, with or without the MCU"
-J7,CAN,JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical,by hand,JST B3B-XH-A,,"CAN bus: CANH, CANL, GND (two connectors in parallel for daisy-chaining)"
+J2,ENC1,JST_GH_BM05B-GHS-TBT_1x05-1MP_P1.25mm_Vertical,JLCPCB,JST BM05B-GHS-TBT,C189891,"Encoder 1, AMT102-V order B 5V A X G (as v1.2)"
+J3,ENC2,JST_GH_BM05B-GHS-TBT_1x05-1MP_P1.25mm_Vertical,JLCPCB,JST BM05B-GHS-TBT,C189891,"Encoder 2, AMT102-V order B 5V A X G (as v1.2)"
+J4,SABERTOOTH,JST_PA_B06B-PASK-1_1x06_P2.00mm_Vertical,by hand,JST B06B-PASK-1,C160281,"Sabertooth: 5V (BEC, powers the board), 0V, S1, S2, A1, A2"
+J5,JETSON,JST_GH_BM03B-GHS-TBT_1x03-1MP_P1.25mm_Vertical,JLCPCB,JST BM03B-GHS-TBT,C161691,"Jetson UART: GND, TX to Jetson pin 10, RX from Jetson pin 8 (v1.2 pinout)"
+J6,E-STOP,JST_PA_B02B-PASK-1_1x02_P2.00mm_Vertical,by hand,JST B02B-PASK-1,C398555,"E-stop, NC switch in series with the Sabertooth enable: open = motors off, with or without the MCU"
+J7,CAN,JST_GH_BM04B-GHS-TBT_1x04-1MP_P1.25mm_Vertical,JLCPCB,JST BM04B-GHS-TBT,C161692,"CAN bus: V+, CANH, CANL, GND (two connectors in parallel for daisy-chaining). V+ is passed through only: 30 V, 1 A maximum, fuse it at its source"
 J8,SWD,PinHeader_1x06_P2.54mm_Vertical,by hand,2.54 mm 1x6 header,,"SWD for ST-LINK/V2: 3V3 (VTref), SWCLK, GND, SWDIO, NRST, SWO"
 J9,RC IN,RC_Header_3x04_P2.54mm,by hand,2.54 mm 3x4 header,,"RC receiver, 4 channels, S + - per row (v1.2 pinout)"
-J10,SONAR1,JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical,by hand,JST B4B-XH-A,,"HC-SR04 #1: 5V, TRIG, ECHO, GND"
-J11,SONAR2,JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical,by hand,JST B4B-XH-A,,"HC-SR04 #2: 5V, TRIG, ECHO, GND"
-J12,SONAR3,JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical,by hand,JST B4B-XH-A,,"HC-SR04 #3: 5V, TRIG, ECHO, GND"
-J13,SONAR4,JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical,by hand,JST B4B-XH-A,,"HC-SR04 #4: 5V, TRIG, ECHO, GND"
-J14,TOF1,JST_XH_B6B-XH-A_1x06_P2.50mm_Vertical,by hand,JST B6B-XH-A,,"VL53L4CD #1 (front): 3V3, GND, SDA, SCL, XSHUT, INT"
-J15,TOF2,JST_XH_B6B-XH-A_1x06_P2.50mm_Vertical,by hand,JST B6B-XH-A,,"VL53L4CD #2 (front): 3V3, GND, SDA, SCL, XSHUT, INT"
-J16,TOF3,JST_XH_B6B-XH-A_1x06_P2.50mm_Vertical,by hand,JST B6B-XH-A,,"VL53L4CD #3 (rear): 3V3, GND, SDA, SCL, XSHUT, INT"
-J17,TOF4,JST_XH_B6B-XH-A_1x06_P2.50mm_Vertical,by hand,JST B6B-XH-A,,"VL53L4CD #4 (rear): 3V3, GND, SDA, SCL, XSHUT, INT"
-J18,CAN,JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical,by hand,JST B3B-XH-A,,"CAN bus: CANH, CANL, GND (two connectors in parallel for daisy-chaining)"
-JP1,CAN TERM,PinHeader_1x02_P2.54mm_Vertical,by hand,2.54 mm 1x2 header + jumper,,Fit the jumper only on the boards at the two ends of the bus
+J10,SONAR1,JST_PA_B04B-PASK-1_1x04_P2.00mm_Vertical,by hand,JST B04B-PASK-1,C160284,"HC-SR04 #1: 5V, TRIG, ECHO, GND"
+J11,SONAR2,JST_PA_B04B-PASK-1_1x04_P2.00mm_Vertical,by hand,JST B04B-PASK-1,C160284,"HC-SR04 #2: 5V, TRIG, ECHO, GND"
+J12,SONAR3,JST_PA_B04B-PASK-1_1x04_P2.00mm_Vertical,by hand,JST B04B-PASK-1,C160284,"HC-SR04 #3: 5V, TRIG, ECHO, GND"
+J13,SONAR4,JST_PA_B04B-PASK-1_1x04_P2.00mm_Vertical,by hand,JST B04B-PASK-1,C160284,"HC-SR04 #4: 5V, TRIG, ECHO, GND"
+J14,TOF1,JST_GH_BM06B-GHS-TBT_1x06-1MP_P1.25mm_Vertical,JLCPCB,JST BM06B-GHS-TBT,C189892,"VL53L4CD #1 (front): 3V3, GND, SCL, SDA, INT, XSHUT, the pin order of the sensor module"
+J15,TOF2,JST_GH_BM06B-GHS-TBT_1x06-1MP_P1.25mm_Vertical,JLCPCB,JST BM06B-GHS-TBT,C189892,"VL53L4CD #2 (front): 3V3, GND, SCL, SDA, INT, XSHUT, the pin order of the sensor module"
+J16,TOF3,JST_GH_BM06B-GHS-TBT_1x06-1MP_P1.25mm_Vertical,JLCPCB,JST BM06B-GHS-TBT,C189892,"VL53L4CD #3 (rear): 3V3, GND, SCL, SDA, INT, XSHUT, the pin order of the sensor module"
+J17,TOF4,JST_GH_BM06B-GHS-TBT_1x06-1MP_P1.25mm_Vertical,JLCPCB,JST BM06B-GHS-TBT,C189892,"VL53L4CD #4 (rear): 3V3, GND, SCL, SDA, INT, XSHUT, the pin order of the sensor module"
+J18,CAN,JST_GH_BM04B-GHS-TBT_1x04-1MP_P1.25mm_Vertical,JLCPCB,JST BM04B-GHS-TBT,C161692,"CAN bus: V+, CANH, CANL, GND (two connectors in parallel for daisy-chaining). V+ is passed through only: 30 V, 1 A maximum, fuse it at its source"
 R1,330,R_0603_1608Metric,JLCPCB,,C23138,BOOT button series resistor
 R2,10k,R_0603_1608Metric,JLCPCB,,C25804,BOOT0 pull-down: boot from flash
 R3,1k,R_0603_1608Metric,JLCPCB,,C21190,Power LED resistor
@@ -128,7 +127,7 @@ R51,10k,R_0603_1608Metric,JLCPCB,,C25804,"ToF 3 XSHUT pull-up to the sensor supp
 R52,10k,R_0603_1608Metric,JLCPCB,,C25804,ToF 4 GPIO1 pull-up (open-drain output)
 R53,10k,R_0603_1608Metric,JLCPCB,,C25804,"ToF 4 XSHUT pull-up to the sensor supply; drive the MCU pin open-drain, so XSHUT is never raised while the sensor supply is off (VL53L4CD power sequence)"
 R54,10k,R_0603_1608Metric,JLCPCB,,C25804,S pull-down: normal mode by default; PB10 high = silent (listen only)
-R55,120,R_1206_3216Metric,JLCPCB,,C17909,"CAN termination, active with JP1 fitted; 1206, 0.25 W"
+R55,120,R_1206_3216Metric,JLCPCB,,C17909,"CAN termination, active only with R81 in place; 1206, 0.25 W"
 R56,3k3,R_0603_1608Metric,JLCPCB,,C22978,"Heartbeat LED resistor, from 5 V, about 0.7 mA"
 R57,680,R_0603_1608Metric,JLCPCB,,C23228,"Sonar 1 LED resistor, about 2 mA"
 R58,680,R_0603_1608Metric,JLCPCB,,C23228,"Sonar 2 LED resistor, about 2 mA"
@@ -154,6 +153,7 @@ R77,330,R_0603_1608Metric,JLCPCB,,C23138,Series 330 ohm on TOF1_INT
 R78,330,R_0603_1608Metric,JLCPCB,,C23138,Series 330 ohm on TOF2_INT
 R79,330,R_0603_1608Metric,JLCPCB,,C23138,Series 330 ohm on TOF3_INT
 R80,330,R_0603_1608Metric,JLCPCB,,C23138,Series 330 ohm on TOF4_INT
+R81,0R,R_0603_1608Metric,not fitted,0603WAF0000T5E,C21189,"CAN termination link, not fitted: solder a 0R (or bridge the pads) only on the boards at the two ends of the bus"
 SW1,RESET,SW_SPST_TL3342,JLCPCB,TS5215A 250gf,C388295,RESET button
 SW2,BOOT,SW_SPST_TL3342,JLCPCB,TS5215A 250gf,C388295,"BOOT button: hold, press RESET, release = ROM bootloader on USART2"
 U1,STM32G474RET6,LQFP-64_10x10mm_P0.5mm,JLCPCB,STM32G474RET6,C521608,"MCU, Cortex-M4F 170 MHz, 512 KB flash, 128 KB RAM"

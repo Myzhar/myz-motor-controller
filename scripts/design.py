@@ -38,12 +38,8 @@ FP = {
     "FUSE1812": "Fuse:Fuse_1812_4532Metric",
     "XTAL": "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm",
     "SW": "Button_Switch_SMD:SW_SPST_TL3342",
-    "XH2": "Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical",
-    "XH3": "Connector_JST:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical",
-    "XH4": "Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical",
-    "XH5": "Connector_JST:JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical",
-    "XH6": "Connector_JST:JST_XH_B6B-XH-A_1x06_P2.50mm_Vertical",
-    "H2": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+    **{f"PA{n}": f"MyzharBot:JST_PA_B{n:02d}B-PASK-1_1x{n:02d}_P2.00mm_Vertical" for n in (2, 4, 6)},      # from gen_footprints.py
+    **{f"GH{n}": f"Connector_JST:JST_GH_BM{n:02d}B-GHS-TBT_1x{n:02d}-1MP_P1.25mm_Vertical" for n in (3, 4, 5, 6)},
     "H6": "Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical",
     "RC": "Carrier:RC_Header_3x04_P2.54mm",
     "TP": "TestPoint:TestPoint_Pad_D1.0mm",
@@ -55,6 +51,12 @@ LCSC_R = {"330": "C23138", "100": "C22775", "1k": "C21190", "10k": "C25804", "10
           "2k2": "C4190", "680": "C23228", "3k": "C4211", "3k3": "C22978", "12k": "C22790"}
 LCSC_C = {"100nF": "C14663", "100pF": "C14858", "1uF": "C15849", "4.7uF": "C19666",
           "10uF": "C15850", "10nF": "C57112", "47uF": "C96123", "18pF": "C1647"}
+
+# JST connector headers by footprint: (LCSC number, part number). All top entry.
+# GH (1.25 mm, locking): signal cables, placed by JLCPCB. PA (2.0 mm, locking, with boss): 5 V power cables, soldered by hand.
+JST = {"PA2": ("C398555", "JST B02B-PASK-1"), "PA4": ("C160284", "JST B04B-PASK-1"), "PA6": ("C160281", "JST B06B-PASK-1"),
+       "GH3": ("C161691", "JST BM03B-GHS-TBT"), "GH4": ("C161692", "JST BM04B-GHS-TBT"), "GH5": ("C189891", "JST BM05B-GHS-TBT"),
+       "GH6": ("C189892", "JST BM06B-GHS-TBT")}
 
 PARTS = []
 _group = [""]
@@ -71,9 +73,10 @@ def group(title, sheet):
         SHEETS.append((sheet, title))
 
 
-def part(ref, sym, value, fp, pins, smd, desc, lcsc="", mpn=""):
+def part(ref, sym, value, fp, pins, smd, desc, lcsc="", mpn="", fitted=True):
+    """smd: placed by JLCPCB; fitted=False: the pads stay empty, the part is in no assembly file"""
     PARTS.append(dict(ref=ref, sym=sym, value=value, fp=fp, pins=pins, smd=smd, desc=desc,
-                      lcsc=lcsc, mpn=mpn, pos=None, group=_group[0]))
+                      lcsc=lcsc, mpn=mpn, fitted=fitted, pos=None, group=_group[0]))
 
 
 def nxt(kind):
@@ -87,6 +90,14 @@ def R(value, a, b, desc, ref=None, fp="R", lcsc=None):
 
 def C(value, a, b, desc, fp="C", ref=None, lcsc=None):
     part(ref or nxt("C"), "Device:C", value, FP[fp], {"1": a, "2": b}, True, desc, lcsc or LCSC_C[value])
+
+
+def J(ref, value, kind, nets, desc):
+    """JST header; nets in pin order from pin 1"""
+    lcsc, mpn = JST[kind]
+    n = int(kind[2:])
+    assert len(nets) == n, ref
+    part(ref, f"Connector_Generic:Conn_01x{n:02d}", value, FP[kind], {str(i): net for i, net in enumerate(nets, 1)}, kind[:2] == "GH", desc, lcsc, mpn)
 
 
 def TP(net, desc, ref=None):
@@ -188,18 +199,16 @@ C("100pF", "SAB_S2", "GND", "Filter on SAB_S2")
 # Hardware E-stop: Sabertooth DIP switch 6 OFF enables its emergency stops; A1 (M1) and A2 (M2) are
 # active low with internal pull-downs, so each motor runs only while its input is held at 5 V.
 # +5V_EXT -> E-stop switch (NC) -> ESTOP_LOOP -> A1 and A2. The MCU only monitors the loop.
-part("J6", "Connector_Generic:Conn_01x02", "E-STOP", FP["XH2"], {"1": "+5V_EXT", "2": "ESTOP_LOOP"}, False,
-     "E-stop, NC switch in series with the Sabertooth enable: open = motors off, with or without the MCU",
-     "", "JST B2B-XH-A")
+J("J6", "E-STOP", "PA2", ["+5V_EXT", "ESTOP_LOOP"],
+  "E-stop, NC switch in series with the Sabertooth enable: open = motors off, with or without the MCU")
 R("2k2", "ESTOP_LOOP", "GND", "Loop pull-down: defined low when open, 2.3 mA through the switch contact")
 R("100", "ESTOP_LOOP", "SAB_A1", "Series 100 ohm to Sabertooth A1 (enables M1)")
 R("100", "ESTOP_LOOP", "SAB_A2", "Series 100 ohm to Sabertooth A2 (enables M2)")
 R("10k", "ESTOP_LOOP", "ESTOP", "E-stop monitor to PC10: high = run, low = STOP. Must stay at 10k or more: PC10 is "
   "USART3 TX, an output, in the ROM bootloader (AN2606), and must not lift an open loop (0.6 V at most here)")
 C("100pF", "ESTOP", "GND", "Filter on ESTOP")
-part("J4", "Connector_Generic:Conn_01x06", "SABERTOOTH", FP["XH6"],
-     {"1": "VIN", "2": "GND", "3": "SAB_S1_C", "4": "SAB_S2_C", "5": "SAB_A1", "6": "SAB_A2"}, False,
-     "Sabertooth: 5V (BEC, powers the board), 0V, S1, S2, A1, A2", "", "JST B6B-XH-A")
+J("J4", "SABERTOOTH", "PA6", ["VIN", "GND", "SAB_S1_C", "SAB_S2_C", "SAB_A1", "SAB_A2"],
+  "Sabertooth: 5V (BEC, powers the board), 0V, S1, S2, A1, A2")
 TP("SAB_S1", "Test point Sabertooth S1")
 TP("SAB_S2", "Test point Sabertooth S2")
 TP("ESTOP", "Test point E-stop monitor (PC10)", ref="TP10")
@@ -214,9 +223,8 @@ part("U6", "74xGxx:74LVC1G17", "74LVC1G17", FP["SOT235"],
      "Schmitt buffer with power-off protection: a powered Jetson cannot back-feed PA3 (3.6 V pin, no "
      "injection allowed) while this board is off", "C202202", "SN74LVC1G17QDBVRQ1")
 C("100nF", "+3V3", "GND", "Decoupling U6")
-part("J5", "Connector_Generic:Conn_01x03", "JETSON", FP["XH3"],
-     {"1": "GND", "2": "JET_TX_C", "3": "JET_RX_C"}, False,
-     "Jetson UART: GND, TX to Jetson pin 10, RX from Jetson pin 8 (v1.2 pinout)", "", "JST B3B-XH-A")
+J("J5", "JETSON", "GH3", ["GND", "JET_TX_C", "JET_RX_C"],
+  "Jetson UART: GND, TX to Jetson pin 10, RX from Jetson pin 8 (v1.2 pinout)")
 TP("JET_TX", "Test point Jetson TX")
 TP("JET_RX", "Test point Jetson RX")
 
@@ -229,9 +237,8 @@ for e in (1, 2):
     for s in "ABX":
         R("330", f"ENC{e}_{s}_C", f"ENC{e}_{s}", f"Series 330 ohm on ENC{e}_{s}")
         C("100pF", f"ENC{e}_{s}", "GND", f"Filter on ENC{e}_{s}")
-    part(f"J{1 + e}", "Connector_Generic:Conn_01x05", f"ENC{e}", FP["XH5"],
-         {"1": f"ENC{e}_B_C", "2": "+5V_ENC", "3": f"ENC{e}_A_C", "4": f"ENC{e}_X_C", "5": "GND"}, False,
-         f"Encoder {e}, AMT102-V order B 5V A X G (as v1.2)", "", "JST B5B-XH-A")
+    J(f"J{1 + e}", f"ENC{e}", "GH5", [f"ENC{e}_B_C", "+5V_ENC", f"ENC{e}_A_C", f"ENC{e}_X_C", "GND"],
+      f"Encoder {e}, AMT102-V order B 5V A X G (as v1.2)")
 
 # === RC receiver ==================================================================================
 group("RC receiver: 4 PWM channels on TIM1", "rc")
@@ -261,9 +268,7 @@ for s in range(1, 5):
       "sonar of the pair", ref=f"R{68 + s}")
     R("1k", f"US{s}_ECHO_C", f"US{s}_ECHO", f"Sonar {s} echo series 1k")
     R("10k", f"US{s}_ECHO_C", "GND", f"Sonar {s} echo pull-down, unplugged = low")
-    part(f"J{9 + s}", "Connector_Generic:Conn_01x04", f"SONAR{s}", FP["XH4"],
-         {"1": "+5V_EXT", "2": f"US{s}_TRIG_C", "3": f"US{s}_ECHO_C", "4": "GND"}, False,
-         f"HC-SR04 #{s}: 5V, TRIG, ECHO, GND", "", "JST B4B-XH-A")
+    J(f"J{9 + s}", f"SONAR{s}", "PA4", ["+5V_EXT", f"US{s}_TRIG_C", f"US{s}_ECHO_C", "GND"], f"HC-SR04 #{s}: 5V, TRIG, ECHO, GND")
 TP("US_TRIG_A", "Test point sonar 1/3 trigger, before the 5 V buffer", ref="TP11")
 TP("US_TRIG_B", "Test point sonar 2/4 trigger, before the 5 V buffer", ref="TP12")
 
@@ -280,14 +285,11 @@ for t in range(1, 5):
       "so XSHUT is never raised while the sensor supply is off (VL53L4CD power sequence)")
     R("330", f"TOF{t}_XSHUT", f"TOF{t}_XSHUT_C", f"Series 330 ohm on TOF{t}_XSHUT", ref=f"R{72 + t}")
     R("330", f"TOF{t}_INT", f"TOF{t}_INT_C", f"Series 330 ohm on TOF{t}_INT", ref=f"R{76 + t}")
-    part(f"J{13 + t}", "Connector_Generic:Conn_01x06", f"TOF{t}", FP["XH6"],
-         {"1": "+3V3_EXT", "2": "GND", "3": f"{bus}_SDA_C", "4": f"{bus}_SCL_C", "5": f"TOF{t}_XSHUT_C",
-          "6": f"TOF{t}_INT_C"}, False,
-         f"VL53L4CD #{t} ({'front' if t <= 2 else 'rear'}): 3V3, GND, SDA, SCL, XSHUT, INT",
-         "", "JST B6B-XH-A")
+    J(f"J{13 + t}", f"TOF{t}", "GH6", ["+3V3_EXT", "GND", f"{bus}_SCL_C", f"{bus}_SDA_C", f"TOF{t}_INT_C", f"TOF{t}_XSHUT_C"],
+      f"VL53L4CD #{t} ({'front' if t <= 2 else 'rear'}): 3V3, GND, SCL, SDA, INT, XSHUT, the pin order of the sensor module")
 
 # === CAN ==========================================================================================
-group("CAN FD: TJA1051T/3, ESD, jumper termination", "can")
+group("CAN FD: TJA1051T/3, ESD, solder-on termination", "can")
 part("U5", "Interface_CAN_LIN:TJA1051T-3", "TJA1051T/3", FP["SOIC8"],
      {"1": "CAN_TX", "2": "GND", "3": "+5V", "4": "CAN_RX", "5": "+3V3", "6": "CANL", "7": "CANH",
       "8": "CAN_S"}, True, "CAN FD transceiver, 5 V supply, 3.3 V VIO", "C38695", "TJA1051T/3/1J")
@@ -298,12 +300,14 @@ R("2k2", "+3V3", "CAN_TX", "TXD pull-up: the ROM bootloader pulls PB13 down (AN2
 R("10k", "CAN_S", "GND", "S pull-down: normal mode by default; PB10 high = silent (listen only)")
 part(nxt("D"), "Device:D_TVS_Dual_AAC", "PESD2CAN", FP["SOT23"], {"1": "CANH", "2": "CANL", "3": "GND"}, True,
      "CAN bus ESD protection", "C75176", "PESD2CAN,215")
-R("120", "CANH", "CAN_TERM", "CAN termination, active with JP1 fitted; 1206, 0.25 W", fp="R1206", lcsc="C17909")
-part("JP1", "Connector_Generic:Conn_01x02", "CAN TERM", FP["H2"], {"1": "CAN_TERM", "2": "CANL"}, False,
-     "Fit the jumper only on the boards at the two ends of the bus", "", "2.54 mm 1x2 header + jumper")
+R("120", "CANH", "CAN_TERM", "CAN termination, active only with R81 in place; 1206, 0.25 W", fp="R1206", lcsc="C17909")
+part("R81", "Device:R", "0R", FP["R"], {"1": "CAN_TERM", "2": "CANL"}, True,
+     "CAN termination link, not fitted: solder a 0R (or bridge the pads) only on the boards at the two ends of the bus",
+     "C21189", "0603WAF0000T5E", fitted=False)
+# Pin 1 only joins the two connectors, so the bus supply of other devices can pass through: nothing on this board uses it
 for ref in ("J7", "J18"):
-    part(ref, "Connector_Generic:Conn_01x03", "CAN", FP["XH3"], {"1": "CANH", "2": "CANL", "3": "GND"}, False,
-         "CAN bus: CANH, CANL, GND (two connectors in parallel for daisy-chaining)", "", "JST B3B-XH-A")
+    J(ref, "CAN", "GH4", ["CAN_V+", "CANH", "CANL", "GND"],
+      "CAN bus: V+, CANH, CANL, GND (two connectors in parallel for daisy-chaining). V+ is passed through only: 30 V, 1 A maximum, fuse it at its source")
 TP("CAN_TX", "Test point CAN TX", ref="TP8")
 TP("CAN_RX", "Test point CAN RX", ref="TP9")
 
@@ -326,7 +330,7 @@ group("Mechanical", "")
 for i in range(4):
     part(f"H{i + 1}", "Mechanical:MountingHole", "M3", FP["HOLE"], {}, False, "M3 mounting hole")
 
-POWER_NETS = {"VIN", "VIN_F", "+5V", "+5V_EXT", "+5V_ENC", "+3V3", "+3V3_EXT", "+3V3A", "GND"}
+POWER_NETS = {"VIN", "VIN_F", "+5V", "+5V_EXT", "+5V_ENC", "+3V3", "+3V3_EXT", "+3V3A", "GND", "CAN_V+"}
 
 # Nets fed through a passive part: gen_sch.py puts a PWR_FLAG on each, for KiCad's ERC
 FLAG_NETS = ["VIN_F", "+3V3A", "GND"]
@@ -348,4 +352,5 @@ if __name__ == "__main__":
     print("single-pin nets:", single or "none")
     refs = [p["ref"] for p in PARTS]
     print("duplicate references:", sorted({r for r in refs if refs.count(r) > 1}) or "none")
+    print("not fitted:", [p["ref"] for p in PARTS if not p["fitted"]])
     print("SMD parts without an LCSC number:", [p["ref"] for p in PARTS if p["smd"] and not p["lcsc"].startswith("C")] or "none")

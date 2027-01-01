@@ -38,7 +38,7 @@ The animated dashes show the direction of each signal and the LEDs blink. The SV
 | RC radio | Eachine TX6 and its PWM receiver | Manual override: the RC commands always win over the Jetson |
 | Sonars | 4x HC-SR04 | Obstacles that cameras and lidars miss (glass, mirrors); fired in pairs |
 | ToF sensors | 4x ST VL53L4CD | Hole detection at the corners; two I2C buses, front and rear |
-| CAN | CAN FD, TJA1051T/3 | Two daisy-chain connectors, 120 ohm termination by jumper |
+| CAN | CAN FD, TJA1051T/3 | Two daisy-chain connectors, 120 ohm termination by soldering R81 |
 | E-stop | Normally-closed switch | In a 5 V loop to the Sabertooth A1/A2 enable inputs: open = motors off, with or without the MCU |
 | Debugger | ST-LINK/V2 | SWD + SWO on a 2.54 mm 1x6 header |
 | LEDs | 1 blue, 4 red, 4 yellow, 1 green | Heartbeat, one per sonar, one per ToF, power |
@@ -61,7 +61,7 @@ There is no level shifter on the inputs: every 5 V signal reaches a 5 V tolerant
 | ToF rear | I2C3 | PC8 SCL, PC11 SDA | J16, J17 |
 | ToF XSHUT 1 to 4 | GPIO, open-drain | PB0, PB1, PB2, PC5 | J14 to J17 |
 | ToF INT 1 to 4 | EXTI | PB11, PC12, PA0, PA1 | J14 to J17 |
-| CAN FD | FDCAN2 | PB12 RX, PB13 TX, PB10 silent mode | J7, J18: CANH, CANL, GND; JP1 termination |
+| CAN FD | FDCAN2 | PB12 RX, PB13 TX, PB10 silent mode | J7, J18: V+, CANH, CANL, GND; termination with R81 |
 | LEDs | GPIO, active low | PC13 (blue), PA4 to PA7 (red), PC1, PC3, PC14, PC15 (yellow) | |
 | Debug | SWD + SWO | PA13, PA14, PB3, NRST | J8: 3V3, SWCLK, GND, SWDIO, NRST, SWO |
 | Boot and reset | | PB8 (BOOT0), NRST | BOOT and RESET buttons |

@@ -1,7 +1,7 @@
 """Manufacturing files for JLCPCB: Gerbers and drill (zip), BOM, placement file, full BOM and STEP.
 
 usage: python3 export_fab.py [board.kicad_pcb] [output folder]
-Only the SMD parts are in the assembly files; connectors, headers and the jumper are soldered by hand (full BOM).
+Only the SMD parts are in the assembly files; the JST PA connectors and the pin headers are soldered by hand, and R81 stays empty (full BOM).
 """
 import csv
 import os
@@ -53,7 +53,7 @@ run("step", "--subst-models", "-f", "-o", f"{out}/{D.PROJECT}_board.step", pcb)
 # ---- placement: the centre of the pads, in the page coordinates the Gerbers use (Y up)
 board = pcbnew.LoadBoard(pcb)
 order = lambda ref: (re.match(r"\D+", ref).group(), int(re.search(r"\d+", ref).group()))
-smd = {p["ref"]: p for p in D.PARTS if p["smd"]}
+smd = {p["ref"]: p for p in D.PARTS if p["smd"] and p["fitted"]}
 assert all(p["lcsc"] for p in smd.values()), [r for r, p in smd.items() if not p["lcsc"]]
 found = {f.GetReference(): f for f in board.GetFootprints()}
 assert set(smd) <= set(found), set(smd) - set(found)
@@ -69,7 +69,8 @@ with open(f"{out}/{D.PROJECT}_cpl.csv", "w", newline="") as fh:
 # ---- BOMs
 groups = {}
 for ref, p in smd.items():
-    groups.setdefault((p["lcsc"], p["value"] if p["value"] not in ("RESET", "BOOT") else "Tact switch", p["fp"].split(":")[1]), []).append(ref)
+    value = "Tact switch" if p["value"] in ("RESET", "BOOT") else p["mpn"] if ref[0] == "J" else p["value"]      # not the name on the board
+    groups.setdefault((p["lcsc"], value, p["fp"].split(":")[1]), []).append(ref)
 with open(f"{out}/{D.PROJECT}_bom.csv", "w", newline="") as fh:
     w = csv.writer(fh)
     w.writerow(["Comment", "Designator", "Footprint", "LCSC Part #"])
@@ -80,5 +81,5 @@ with open(f"{out}/{D.PROJECT}_bom_full.csv", "w", newline="") as fh:
     w.writerow(["Ref", "Value", "Footprint", "Assembly", "MPN", "LCSC", "Description"])
     for p in sorted(D.PARTS, key=lambda p: order(p["ref"])):
         if not p["ref"].startswith(("TP", "H")):
-            w.writerow([p["ref"], p["value"], p["fp"].split(":")[1], "JLCPCB" if p["smd"] else "by hand", p["mpn"], p["lcsc"], p["desc"]])
+            w.writerow([p["ref"], p["value"], p["fp"].split(":")[1], "not fitted" if not p["fitted"] else "JLCPCB" if p["smd"] else "by hand", p["mpn"], p["lcsc"], p["desc"]])
 print(f"{len(smd)} placed parts, {len(groups)} BOM lines, {len(files)} fabrication files in {out}")

@@ -129,9 +129,9 @@ def place(p, at):
     ptxt = "\n".join('    (property "%s" "%s" (at %.2f %.2f 0) (effects (font (size 1.27 1.27))%s))'
                      % (k, v, px, py, "" if i < shown else " hide") for i, (k, v, px, py) in enumerate(props))
     puu = "\n".join('    (pin "%s" (uuid %s))' % (n, uid()) for n in pins)
-    items.append('  (symbol (lib_id "%s") (at %.2f %.2f %d) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid %s)\n%s\n%s\n'
+    items.append('  (symbol (lib_id "%s") (at %.2f %.2f %d) (unit 1) (in_bom yes) (on_board yes) (dnp %s) (uuid %s)\n%s\n%s\n'
                  '    (instances (project "%s" (path "%s" (reference "%s") (unit 1))))\n  )'
-                 % (lib_id, x, y, rot, uid(p["ref"]), ptxt, puu, D.PROJECT, sheet_path(), p["ref"]))
+                 % (lib_id, x, y, rot, "no" if p["fitted"] else "yes", uid(p["ref"]), ptxt, puu, D.PROJECT, sheet_path(), p["ref"]))
     done = set()
     for num, pin in pins.items():
         net = p["pins"].get(pin[3]) if is_mcu else p["pins"].get(num)

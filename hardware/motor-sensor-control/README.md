@@ -7,7 +7,7 @@ The MyzharBot Motor and Sensor Control merges two boards into one:
 
 The WeAct module goes away. The MCU sits directly on the board, without USB, with full debug (SWD, SWO, NRST). One firmware, one UART and one ROS 2 driver towards the Jetson, and a bumper or hole event stops the motors without the Jetson in the loop.
 
-Status: pin map and schematic done, checked against the pin map, the datasheets, KiCad's ERC and JLCPCB's stock (2026-12-27); PCB layout done (90 x 90 mm, 2 layers), checked against the schematic and with KiCad's design rule check. Not built yet. The v1.2 carrier was a transition design and will not be built; it is archived in [../carrier-v1.2](../carrier-v1.2).
+Status: pin map and schematic done, checked against the pin map, the datasheets, KiCad's ERC and JLCPCB's stock; PCB layout done (90 x 90 mm, 2 layers), checked against the schematic and with KiCad's design rule check. On 2027-01-01 the JST XH connectors were replaced with JST GH and PA, which have a latch, and the board was placed and routed again. Not built yet. The v1.2 carrier was a transition design and will not be built; it is archived in [../carrier-v1.2](../carrier-v1.2).
 
 ## Files
 
@@ -17,20 +17,23 @@ Status: pin map and schematic done, checked against the pin map, the datasheets,
 | `kicad/<function>.kicad_sch` | One A4 sheet per function: MCU, MCU support, power, Sabertooth, Jetson, encoders, RC, sonars, ToF, CAN, LEDs |
 | `motor_sensor_control_schematic.pdf` | Schematic, 12 A4 pages |
 | `kicad/MyzharBot.kicad_sym`, `sym-lib-table` | Project symbol library (TPS26600, missing from KiCad 7) |
+| `kicad/MyzharBot.pretty/`, `MyzharBot.3dshapes/`, `fp-lib-table` | Project footprint library: the JST PA headers, missing from KiCad 7. The 3D models are plain boxes of the right size |
 | `kicad/motor_sensor_control.kicad_pcb` | The routed board |
 | `manufacturing/` | Gerbers and drill files (zip), JLCPCB parts list and placement file (SMD parts), full parts list, STEP model |
 | `scripts/pinmap.py` | MCU pin map, single source of truth for the pins |
 | `scripts/design.py` | Parts and nets around the MCU, single source of truth for the netlist |
+| `scripts/gen_footprints.py` | Draws the JST PA footprints from the JST drawing |
 | `scripts/gen_sch.py` | Generates the KiCad schematic from `design.py` |
 | `scripts/verify_pinmap.py` | Checks the pin map against ST's open pin data and the DS12712 tables |
 | `scripts/check_netlist.py` | Exports the schematic netlist with kicad-cli and compares it with `design.py` |
+| `scripts/run_erc.sh` | Runs KiCad's ERC and prints the report |
 | `scripts/placement.json`, `gen_pcb.py` | Part positions, and the generator of the board before routing (outline, parts, silkscreen, ground vias) |
 | `scripts/route.py`, `RouterStop.java` | Routes the board with Freerouting 2.1.0, adds the copper pours and the stitching vias |
 | `scripts/close_gaps/` | Closes the connections the router leaves open, ground pour included |
 | `scripts/check_pcb.py` | Checks the board: nets against the schematic, design rules, supply track widths, distance of the critical capacitors |
 | `scripts/render_pcb.py`, `export_fab.py` | Board images, manufacturing files |
 
-The scripts live in the repo's top-level [scripts](../../scripts) folder. Regenerate and check, from `scripts/`: `python3 gen_sch.py && python3 check_netlist.py && python3 verify_pinmap.py`.
+The scripts live in the repo's top-level [scripts](../../scripts) folder. Regenerate and check, from `scripts/`: `python3 gen_sch.py && python3 check_netlist.py && python3 verify_pinmap.py && ./run_erc.sh`.
 
 ## Board preview
 
@@ -59,7 +62,7 @@ flowchart LR
   MCU <-->|USART1| SAB[Sabertooth 2x32]
   MCU <-->|USART2| JET[Jetson AGX Orin]
   BTN[RESET and BOOT buttons] --> MCU
-  MCU <-->|FDCAN2, TJA1051T/3| CAN[CAN bus, jumper termination]
+  MCU <-->|FDCAN2, TJA1051T/3| CAN[CAN bus, solder-on termination]
   MCU -->|TIM15 one-pulse, buffered to 5 V| TRIG[Triggers, pairs 1/3 and 2/4]
   TRIG --> US[4x HC-SR04]
   US -->|echo, TIM8 capture| MCU
@@ -149,7 +152,10 @@ ToF 1-2 are the front pair on I2C1, ToF 3-4 the rear pair on I2C3.
 - **UCPD dead battery**: a high level on PA9 or PA10 at reset enables the Type-C pull-downs on PB4 and PB6 (encoder A inputs). The firmware must call `HAL_PWREx_DisableUCPDDeadBattery()` first thing in `main()`. The encoders drive push-pull, so this only matters during boot.
 - **Firmware update without a probe**: USART2 on PA2/PA3 is one of the system bootloader ports. Hold BOOT, press and release RESET, release BOOT: the ROM bootloader then waits on USART2 and the Jetson reflashes the MCU over the normal UART cable (stm32flash). A firmware command (planned, not implemented yet) can also jump to the ROM bootloader when the Jetson asks, so a working board can be updated without touching it; the buttons cover a broken firmware. This keeps the option bytes at their defaults (nSWBOOT0 = 1, BOOT0 taken from PB8). The ROM bootloader also listens on USART1 (PA9/PA10) and USART3 (PC10/PC11); the Sabertooth only answers requests and the RC PWM on PA9 is not a 0x7F sync byte, so a wrong port lock is unlikely, but the first bring-up should confirm it. In the bootloader PC10 is an output (USART3 TX, AN2606), so the E-stop monitor resistor (R10) must stay at 10k or more: it limits what PC10 can put on an open E-stop loop to about 0.6 V. PB13 (CAN TX) gets a pull-down there, so a 2.2k pull-up (R68) keeps the CAN bus recessive. Known risk: the ROM bootloader also enables USB on PA11/PA12 (RC4 and encoder 1 B here), and ST forum users report that activity on those pins can stop the UART bootloader from answering on G4 parts, with no official fix. If USART2 does not answer, unplug the RC receiver and encoder 1 while flashing, or flash over SWD.
 - **Encoder supply**: J2 and J3 get the fused 5 V through a B5819W Schottky (as on v1.2). The diode is required: the AMT10 datasheet gives VDD - 0.8 V as the minimum output high level, so the outputs can swing up to VDD, and the Sabertooth 5 V can reach 5.15 V, above the 5.0 V limit of PB4 and PB6 (FT_c pins). It also blocks back-feed from the cables. Measure the encoder supply at bring-up.
-- **CAN**: TJA1051T/3 transceiver, VCC from +5V and VIO from +3V3, so no level shifting; S pin on PB10 with a 10k pull-down (normal mode by default, silent mode from firmware). PESD2CAN ESD protection on CANH/CANL. The 120 Ω termination (1206, 0.25 W) is in series with JP1.
+- **CAN**: TJA1051T/3 transceiver, VCC from +5V and VIO from +3V3, so no level shifting; S pin on PB10 with a 10k pull-down (normal mode by default, silent mode from firmware). PESD2CAN ESD protection on CANH/CANL. The 120 Ω termination (R55, 1206, 0.25 W) is in series with R81, a 0603 pad left empty: solder a 0R, or bridge the pads, only on the boards at the two ends of the bus.
+  - Any high-speed CAN bus: classic CAN 2.0 and CAN FD, data phase up to 5 Mbit/s, 12 V and 24 V systems. Not supported: low-speed fault-tolerant CAN (ISO 11898-3) and single-wire CAN. The port is not isolated, so equipment with its own supply may need an external isolator.
+  - Pin 1 (V+) only joins J7 and J18, for nodes that share a supply through the cable. Nothing on this board uses it or feeds it. Maximum 30 V and 1 A (GH contact: 50 V, 1 A with 26 AWG), with a fuse at whatever feeds the bus. Leave the pin empty if the bus has no supply wire.
+  - ODrive S1: the plug order is the same, but the GND pin of its CAN connector is not connected inside, so it needs a separate ground, and its pin 1 is a 12 V input.
 - **Power**: the board runs from the Sabertooth 2x32 5 V BEC (4.85 to 5.15 V, 1 A max) on J4 pin 1, as v1.2 did. The input chain is a 1.1 A, 33 V resettable fuse, then a TPS26600 eFuse (U7), then +5V. The 3.3 V regulator is an LDL1117S33R in SOT-223: about 0.3 W is too hot for a SOT-23-5 part, and unlike the AMS1117 (which needs a tantalum output capacitor) its loop is designed for ceramic capacitors.
 - **Over-voltage cut-off (U7)**: a fuse and a TVS alone do not protect the board if the BEC fails towards battery voltage. The CAN transceiver and the trigger buffers die at 7 V, a 5 V TVS clamps at about 9 V, and the fuse needs seconds to open. U7 disconnects +5V in about 6 µs instead, and reconnects when the input is back to normal.
   - Trip point: 5.95 V typical, 5.76 to 6.26 V with tolerances (R65 12k, R66 3k, 1%). It reconnects above 5.34 V in the worst case, over the 5.15 V maximum of the BEC, so normal operation never latches it off.
@@ -175,27 +181,31 @@ Sabertooth settings this relies on: DIP switch 6 OFF (emergency stops enabled: A
 
 Firmware duties: disable the UCPD dead-battery pull-downs first; enable the watchdog and brown-out reset; stop on Jetson command timeout and on invalid or missing RC pulses; keep internal pull-ups off on the 5 V inputs; recover a stuck I2C bus. The bumper and hole stops go through the MCU and the Sabertooth serial link, so they are firmware safety functions, unlike the E-stop.
 
-KiCad's ERC (run in the GUI, since the KiCad 7 command line has none) reports 0 errors and 0 warnings on 2026-12-27. Run it again after any schematic change. The schematic carries PWR_FLAG symbols on the nets fed through passive parts (`FLAG_NETS` in `design.py`).
+KiCad's ERC reports 0 errors and 0 warnings on all the sheets (2027-01-01, after the connector change). The KiCad 7 command line has no ERC, so `scripts/run_erc.sh` runs it in the schematic editor on an invisible display. Run it again after any schematic change. The schematic carries PWR_FLAG symbols on the nets fed through passive parts (`FLAG_NETS` in `design.py`).
 
 ## Connectors
 
 | Ref | Function | Type | Pins |
 |---|---|---|---|
-| J2, J3 | Encoders | JST XH 5 | B, 5V, A, X, GND (v1.2 pinout, AMT102-V order) |
-| J4 | Sabertooth | JST XH 6 | 5V (BEC, powers the board), 0V, S1, S2, A1, A2 |
-| J5 | Jetson | JST XH 3 | GND, TX, RX (v1.2 pinout) |
-| J6 | E-stop | JST XH 2 | +5V (fused), LOOP: NC switch in series with the Sabertooth enable |
-| J7, J18 | CAN | JST XH 3 | CANH, CANL, GND; in parallel, to daisy-chain the bus |
-| JP1 | CAN termination | 2.54 mm 1x2 + jumper | Fitted = 120 Ω across CANH/CANL (only on the boards at the two ends of the bus) |
+| J2, J3 | Encoders | JST GH 5 | B, 5V, A, X, GND (v1.2 pinout, AMT102-V order) |
+| J4 | Sabertooth | JST PA 6 | 5V (4.85 to 5.15 V, BEC, powers the board), 0V, S1, S2, A1, A2 |
+| J5 | Jetson | JST GH 3 | GND, TX, RX (v1.2 pinout) |
+| J6 | E-stop | JST PA 2 | +5V (fused), LOOP: NC switch in series with the Sabertooth enable |
+| J7, J18 | CAN | JST GH 4 | V+ (passed through only), CANH, CANL, GND; in parallel, to daisy-chain the bus. Same order as ODrive and Pixhawk |
+| R81 | CAN termination | 0603 pad, not fitted | Soldered = 120 Ω across CANH/CANL (only on the boards at the two ends of the bus) |
 | J8 | SWD | 2.54 mm 1x6 | 3V3 (VTref), SWCLK, GND, SWDIO, NRST, SWO, for the ST-LINK/V2 |
 | J9 | RC ch 1-4 | 2.54 mm 3x4 | S, +5V, GND per row (v1.2 pinout) |
-| J10-J13 | Sonars 1-4 | JST XH 4 | 5V, TRIG, ECHO, GND |
-| J14-J17 | ToF 1-4 | JST XH 6 | 3V3, GND, SDA, SCL, XSHUT, INT |
+| J10-J13 | Sonars 1-4 | JST PA 4 | 5V, TRIG, ECHO, GND |
+| J14-J17 | ToF 1-4 | JST GH 6 | 3V3, GND, SCL, SDA, INT, XSHUT: the order of the VL53L4CD module (VIN, GND, SCL, SDA, INT, LPn), for a straight-through cable |
 | SW1 | RESET | SMD tactile switch | NRST to GND |
 | SW2 | BOOT | SMD tactile switch | BOOT0 to 3.3 V through 330 Ω |
 | TP1-TP13 | Test pads | | +5V, +3V3, GND, SAB_S1, SAB_S2, JET_TX, JET_RX, CAN_TX, CAN_RX, ESTOP, US_TRIG_A, US_TRIG_B, GND (in this order; signals on the MCU side, 3.3 V; also listed on the back of the board) |
 
-The board runs from the Sabertooth BEC through J4. J4 has 6 pins (A1 and A2 added for the hardware E-stop), so the v1.2 Sabertooth cable (C2 in the LCSC cart) does not fit, and the E-stop wiring changes: the switch now sits between J6 pin 1 and pin 2, not to GND.
+All the JST headers are top entry and have a latch. PA (2.0 mm pitch, 3 A with 22 AWG) carries the 5 V power cables and is soldered by hand; GH (1.25 mm pitch, 1 A with 26 AWG) carries the signal cables and is placed by JLCPCB. No two functions share a plug: a CAN plug, which may have 24 V on pin 1, fits only J7 and J18. Pin 1 is at the marked corner of each header.
+
+The silkscreen gives the input range beside J4 (5 V +/-3%, 4.85 to 5.15 V), and the back of the board adds the cut-off voltage and the limits of the CAN V+ pin.
+
+The board runs from the Sabertooth BEC through J4. None of the v1.2 cables with XH plugs fits, and the E-stop wiring changes: the switch now sits between J6 pin 1 and pin 2, not to GND.
 
 ## Power budget (estimate)
 
@@ -216,9 +226,9 @@ The 3.3 V rail needs about 200 mA, and the whole board about 400-450 mA from the
 | Item | Estimate |
 |---|---|
 | PCB, 2 layers, 90 x 90 mm | about $5-10 |
-| SMT setup, stencil, extended part fees (18 extended parts) | about $60-65 |
+| SMT setup, stencil, extended part fees (22 extended parts: the four GH connectors are new) | about $72-77 |
 | Parts (MCU $13, eFuse $1.5, LDO, 3 buffers, CAN transceiver and ESD, 3 fuses, protection, crystal, passives, LEDs, connectors) | about $22-24 per board |
-| Total, before shipping | about $110-125 |
+| Total, before shipping | about $122-137 |
 
 For comparison, the two separate boards (never built) would have cost about $17-18 per bumper board plus the carrier assembly (Quote A, €40.14 for 5) and 5 WeAct modules. Sensors and cables are the same in both cases and are left out. All figures are estimates; a real JLCPCB quote follows the layout.
 

@@ -69,24 +69,28 @@ Layout and order:
 - [x] PCB layout, 2 layers, 90 x 90 mm, connectors on the edges grouped by side (motor, bumper front, bumper rear), M3 corner holes (2026-12-27, placed and routed again on 2026-12-28)
 - [x] Silkscreen: board name and revision, "CERN-OHL-P v2", repository URL, pin map, test point map, rulers
 - [x] DRC: no error (2026-12-27); STEP export for Onshape
-- [ ] Repeat the layout, DRC, STEP and JLCPCB files after the connector change below
+- [x] Layout, DRC, STEP and JLCPCB files repeated after the connector change below (2027-01-01)
 - [ ] 3D review of the STEP model (after the connector change)
 - [x] JLCPCB files: Gerbers, BOM, CPL (`scripts/export_fab.py`)
 - [ ] After the connector change: real JLCPCB quote for 5 boards, 2 of them assembled; confirm the part rotations in the placement preview; check the STM32G474RET6 stock at JLCPCB first
 - [ ] Order the boards (needs explicit approval), after the firmware tests on the WeAct board (Phase 1b)
 - [ ] Order the hand-soldered parts: JST PA headers (1x 6-pin Sabertooth, 1x 2-pin E-stop, 4x 4-pin sonars), pin headers (1x6 SWD, 3x4 RC). The JST GH headers are surface mount: JLCPCB places them on the 2 assembled boards, the other 3 need them by hand
-- [ ] Cables: the cables saved in the LCSC cart were for v1.2, with JST XH plugs: only the RC one still fits. New ones: Sabertooth (PA, 6 wires: 5V, 0V, S1, S2, A1, A2), E-stop (PA, 2 wires, NC switch between the two pins), 4 sonars (PA, 4 wires), 2 encoders, Jetson, 4 ToF and CAN (GH)
+- [ ] Cables: ready-made ones from AliExpress, no custom cables from LCSC (decided 2027-01-01). Needed: Sabertooth (PA, 6 wires: 5V, 0V, S1, S2, A1, A2), E-stop (PA, 2 wires, NC switch between the two pins), 4 sonars (PA, 4 wires), 2 encoders (GH 5), Jetson (GH 3), 4 ToF (GH 6), CAN (GH 4), RC. Before buying, check in the listing:
+  - the real series: "PH 2.0" is not PA (same pitch, no latch, does not fit), and "1.25 mm" alone is often Molex PicoBlade (MX1.25), not GH. Look for "PA 2.0 with lock" (PAP-0nV-S) and "GH 1.25 with lock" (GHR-0nV-S)
+  - wire size: 22 or 24 AWG and short for the Sabertooth supply, because the sensor feed has less than 0.1 V of margin in the worst case; 26 AWG for the GH cables
+  - single-ended cables with free wires are the safest. On double-ended ones the pin order can be reversed ("same side" or "opposite side"), and wire colors follow no standard
+- [ ] When the cables arrive: check every one with a multimeter, pin by pin from pin 1, before it touches the board
 - [ ] Encoder-side mating connectors (AMT102 header, 2.54 mm): 2 x Molex 50-57-9405 housing + Molex 16-02-0086 terminals, or a ready-made AMT cable. J2/J3 use the AMT102 order (B, 5V, A, X, G), so the cable is wired straight through
 - [ ] 4x VL53L4CD modules, 24 x 10 mm, header order VIN, GND, SCL, SDA, INT, LPn (or own satellite boards later), 4x HC-SR04
 - [ ] E-stop: normally-closed switch
 - [ ] Prepare a 12 V bench supply with current limit for the first motor tests. Braking sends energy back to the supply: the Sabertooth manual asks for a clamp resistor on P1 or P2 and DIP switch 3 ON. Set switch 3 OFF again for the battery
 - [ ] Update ST-LINK/V2 firmware with STM32CubeProgrammer
 
-### Connector change: JST GH and PA instead of XH (decided 2026-12-30, not in the design yet)
+### Connector change: JST GH and PA instead of XH (decided 2026-12-30, in the design since 2027-01-01)
 
-XH holds by friction only; GH and PA have a latch, needed on a tracked robot. To do before ordering the boards.
+XH holds by friction only; GH and PA have a latch, needed on a tracked robot.
 
-| Connector | Now | New | Pinout |
+| Connector | Before | Now | Pinout |
 |---|---|---|---|
 | J4 Sabertooth | XH 6 | PA 6 | Unchanged |
 | J6 E-stop | XH 2 | PA 2 | Unchanged |
@@ -121,26 +125,28 @@ Headers (JLCPCB stock on 2027-01-01, check again before ordering):
 | PA 4 | B04B-PASK-1 | C160284 | 32,615 |
 | PA 6 | B06B-PASK-1 | C160281 | 34,767 |
 
-All top entry (decided 2027-01-01): the cables plug in from above, as with XH. GH has the same depth as XH (6.7 mm) and is shorter, so the layout changes less.
+All top entry (decided 2027-01-01): the cables plug in from above, as with XH. GH has the same depth as XH (6.7 mm) and is shorter, so the layout changes less. GH has its latch towards the board edge, PA towards the inside.
 
 Design:
 
-- [ ] Confirm that JLCPCB can assemble the GH headers
-- [ ] Draw the three PA footprints from the JST drawing: KiCad 7 has none, and the "-1" headers have a locating boss that needs its own hole
-- [ ] `scripts/design.py`: new footprints and part numbers; GH headers become SMD parts placed by JLCPCB; 4-pin CAN connectors
-- [ ] ToF pin order: swap SDA with SCL and XSHUT with INT in `scripts/design.py`, `PIN_NAMES` in `scripts/gen_pcb.py` and the wiring diagram. The MCU pins do not change
-- [ ] `scripts/gen_pcb.py`: the pin labels assume a 2.5 mm pitch and pin 1 at the footprint origin; GH is 1.25 mm with a centred origin, PA is 2.0 mm. Turn the GH labels so they do not overlap
-- [ ] `scripts/placement.json`: new connector positions
-- [ ] Silkscreen: pin 1 and signal names on every connector, "V+" on CAN pin 1
-- [ ] `scripts/check_pcb.py`: add the CAN V+ net to the supply width check
-- [ ] Place and route again, then ERC, DRC, `check_netlist.py`, `verify_pinmap.py`, STEP and JLCPCB files
-- [ ] Update the design notes, root README, `docs/DATASHEETS.md` (GH and PA datasheets), wiring diagram, `CLAUDE.md` and the project page on myzhar.tech
-- [ ] Cables: GH contacts are very small, buy pre-crimped wires or finished cables. PA needs its own contacts and tool; use SPHD-001T-P0.5 with 22 AWG for the Sabertooth supply
+- [x] The GH headers are in JLCPCB's assembly parts library (extended parts, in stock on 2027-01-01). Final confirmation with the quote
+- [x] PA footprints drawn from the JST drawing (`scripts/gen_footprints.py`), with the hole for the boss
+- [x] `scripts/design.py`: new footprints and part numbers; GH headers become SMD parts placed by JLCPCB; 4-pin CAN connectors
+- [x] ToF pin order: swap SDA with SCL and XSHUT with INT in `scripts/design.py`, `PIN_NAMES` in `scripts/gen_pcb.py` and the wiring diagram. The MCU pins do not change
+- [x] `scripts/gen_pcb.py`: pin names written across the row of pins, so they fit the 1.25 and 2.0 mm pitch
+- [x] `scripts/placement.json`: new connector positions
+- [x] Silkscreen: pin 1 and signal names on every connector, "V+" on CAN pin 1, input voltage range (5 V +/-3%, 4.85 to 5.15 V) beside J4; cut-off voltage and CAN V+ limits on the back
+- [x] `scripts/check_pcb.py`: add the CAN V+ net to the supply width check
+- [x] Placed and routed again; DRC, `check_pcb.py`, `check_netlist.py` and `verify_pinmap.py` pass; STEP and JLCPCB files exported
+- [x] ERC after the schematic change: 0 errors, 0 warnings (`scripts/run_erc.sh`)
+- [x] Design notes, root README, `docs/DATASHEETS.md`, wiring diagram and `CLAUDE.md` updated
+- [ ] Update the project page on myzhar.tech
+- [x] GH and PA contacts need their own crimping tools: buy finished cables (see the cable list above)
 - [ ] Check that the encoder-side Molex contacts accept 26 AWG wire, the largest that fits GH
-- [ ] CAN termination: replace JP1 with R81 in `scripts/design.py`, open by default; fit a 0R or bridge the pads with solder to enable it. Mark it as not fitted: it must stay out of the JLCPCB BOM and placement files of `scripts/export_fab.py`, and read "not fitted" in the full parts list
-- [ ] `scripts/gen_pcb.py`: the JP1 label and the front logo are placed from JP1, move both to R81. Silkscreen: "CAN TERM 120R" and "solder = on". `scripts/gen_wiring_diagram.py`: replace the JP1 text
+- [x] CAN termination: replace JP1 with R81 in `scripts/design.py`, open by default; fit a 0R or bridge the pads with solder to enable it. Mark it as not fitted: it must stay out of the JLCPCB BOM and placement files of `scripts/export_fab.py`, and read "not fitted" in the full parts list
+- [x] `scripts/gen_pcb.py`: the JP1 label and the front logo are placed from JP1, move both to R81. Silkscreen: "CAN TERM 120R" and "solder = on". `scripts/gen_wiring_diagram.py`: replace the JP1 text
 
-ToF module, check on a real one before routing (the seller gives no schematic):
+ToF module, check on a real one before ordering the boards (the seller gives no schematic):
 
 - [x] Supply: the seller rates VIN for 3.3 V or 5 V, so the 3.3 V of J14 to J17 is right; I2C address 0x29 (7-bit), the ST default
 - [ ] Ranging at 100 Hz stays stable on the real feed (3.3 V minus the fuse and cable drop)
@@ -154,9 +160,9 @@ CAN, ready for any high-speed CAN bus:
 
 - [x] CAN FD and classic CAN 2.0 both supported by the FDCAN peripheral and the TJA1051T/3 (ISO 11898-2:2016, 12 V and 24 V systems)
 - [x] Pin order checked on the [ODrive S1](https://docs.odriverobotics.com/v/latest/hardware/s1-datasheet.html) and [USB-CAN adapter](https://docs.odriverobotics.com/v/latest/hardware/usb-can-datasheet.html#pinout) drawings and in the Pixhawk standard (DS-009). Housing GHR-04V-S
-- [ ] Pin 1 (V+) only joins J7 and J18, for nodes that share a supply: 5, 12 or 24 V depending on the bus. It connects to nothing else on the board, which neither uses it nor feeds it
-- [ ] V+ rating to write in the design notes: 30 V and 1 A maximum (GH contact: 50 V, 1 A with 26 AWG), with a fuse at whatever feeds the bus
-- [ ] Limits to write in the design notes: 5 Mbit/s maximum in the CAN FD data phase; no low-speed fault-tolerant (ISO 11898-3) or single-wire CAN; no isolation, so equipment with its own supply needs an external isolator
+- [x] Pin 1 (V+) only joins J7 and J18, for nodes that share a supply: 5, 12 or 24 V depending on the bus. It connects to nothing else on the board, which neither uses it nor feeds it
+- [x] V+ rating to write in the design notes: 30 V and 1 A maximum (GH contact: 50 V, 1 A with 26 AWG), with a fuse at whatever feeds the bus
+- [x] Limits to write in the design notes: 5 Mbit/s maximum in the CAN FD data phase; no low-speed fault-tolerant (ISO 11898-3) or single-wire CAN; no isolation, so equipment with its own supply needs an external isolator
 - [ ] Other buses need an adapter cable; leave pin 1 empty if the bus has no supply wire
 - [ ] ODrive S1: the GND pin of its CAN connector is not connected inside, so it needs a separate ground; its pin 1 is a 12 V input
 
@@ -407,6 +413,7 @@ The ST-LINK/V2 does not power the board: power it from the Sabertooth while flas
 | 2027-01-01 | Top entry for all the GH and PA headers | Decided by Walter; same cable direction as XH, smaller layout change, the rulers stay on the edges |
 | 2027-01-01 | CAN termination enabled by an unfitted 0R pad (R81) instead of jumper JP1 | Decided by Walter; a jumper cap can fall off with the vibration of the tracks, and the setting rarely changes |
 | 2027-01-01 | CAN pin 1 is V+, a pass-through between J7 and J18 only; no 5 V output, no JP2 | The board must connect to any CAN bus, whatever its supply voltage. After a diode the 5 V would be about 4.2 V in the worst case (estimate), too low for a 5 V transceiver |
+| 2027-01-01 | Ready-made cables from AliExpress instead of custom cables from LCSC | Decided by Walter; cheaper, and GH and PA plugs exist already crimped |
 
 ## Open questions
 
