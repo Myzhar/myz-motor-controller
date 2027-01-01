@@ -195,13 +195,13 @@ KiCad's ERC reports 0 errors and 0 warnings on all the sheets (2027-01-01, after
 | R81 | CAN termination | 0603 pad, not fitted | Soldered = 120 Ω across CANH/CANL (only on the boards at the two ends of the bus) |
 | J8 | SWD | 2.54 mm 1x6 | 3V3 (VTref), SWCLK, GND, SWDIO, NRST, SWO, for the ST-LINK/V2 |
 | J9 | RC ch 1-4 | 2.54 mm 3x4 | S, +5V, GND per row (v1.2 pinout) |
-| J10-J13 | Sonars 1-4 | JST PA 4 | 5V, TRIG, ECHO, GND |
+| J10-J13 | Sonars 1-4 | JST GH 5 | not connected, GND, ECHO, TRIG, 5V: pins 2 to 5 are the HC-SR04 pins in reverse, for a cable with no crossed wires |
 | J14-J17 | ToF 1-4 | JST GH 6 | 3V3, GND, SCL, SDA, INT, XSHUT: the order of the VL53L4CD module (VIN, GND, SCL, SDA, INT, LPn), for a straight-through cable |
 | SW1 | RESET | SMD tactile switch | NRST to GND |
 | SW2 | BOOT | SMD tactile switch | BOOT0 to 3.3 V through 330 Ω |
 | TP1-TP13 | Test pads | | +5V, +3V3, GND, SAB_S1, SAB_S2, JET_TX, JET_RX, CAN_TX, CAN_RX, ESTOP, US_TRIG_A, US_TRIG_B, GND (in this order; signals on the MCU side, 3.3 V; also listed on the back of the board) |
 
-All the JST headers are top entry and have a latch. PA (2.0 mm pitch, 3 A with 22 AWG) carries the 5 V power cables and is soldered by hand; GH (1.25 mm pitch, 1 A with 26 AWG) carries the signal cables and is placed by JLCPCB. No two functions share a JST plug: a CAN plug, which may have 24 V on pin 1, fits only J7 and J18. Pin 1 is at the marked corner of each header.
+All the JST headers are top entry and have a latch. PA (2.0 mm pitch, 3 A with 22 AWG) is used for the Sabertooth and the E-stop and is soldered by hand; GH (1.25 mm pitch, 1 A with 26 AWG) carries the signal cables and is placed by JLCPCB. No two functions share a JST plug: a CAN plug, which may have 24 V on pin 1, fits only J7 and J18. The sonars have 5 pins for 4 wires for this reason. A CAN plug forced into a sonar header would put its V+ (up to 24 V) on pin 1, which is open, or on pin 2, GND, never on the 5 V feed. Pin 1 is at the marked corner of each header.
 
 The encoder headers J2 and J3 hold the plug by friction only, and it also goes in reversed: match the cable with the names printed beside the pins (pin 1, B, has the square pad), check it with a multimeter the first time, mark the plug, and fix the cable to the frame near the board. A loose encoder plug stops the feedback of that motor, so the firmware must detect an encoder that does not move while its motor is driven.
 
@@ -228,7 +228,7 @@ The 3.3 V rail needs about 200 mA, and the whole board about 400-450 mA from the
 | Item | Estimate |
 |---|---|
 | PCB, 2 layers, 90 x 90 mm | about $5-10 |
-| SMT setup, stencil, extended part fees (21 extended parts: the three GH connectors are new) | about $72-77 |
+| SMT setup, stencil, extended part fees (22 extended parts: the four GH connectors are new) | about $72-77 |
 | Parts (MCU $13, eFuse $1.5, LDO, 3 buffers, CAN transceiver and ESD, 3 fuses, protection, crystal, passives, LEDs, connectors) | about $22-24 per board |
 | Total, before shipping | about $122-137 |
 

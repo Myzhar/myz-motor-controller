@@ -102,7 +102,7 @@ def step_box(name, x0, y0, z0, x1, y1, z1):
 if __name__ == "__main__":
     for folder in ("MyzharBot.pretty", "MyzharBot.3dshapes"):
         os.makedirs(os.path.join(KICAD, folder), exist_ok=True)
-    for n in (2, 4, 6):
+    for n in (2, 6):
         name, mod, body = footprint(n)
         open(os.path.join(KICAD, "MyzharBot.pretty", name + ".kicad_mod"), "w").write(mod)
         open(os.path.join(KICAD, "MyzharBot.3dshapes", name + ".step"), "w").write(step_box(name, *body))

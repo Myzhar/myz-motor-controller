@@ -245,7 +245,7 @@ def body(fp):
 
 SITE = "https://myzhar.tech"
 bodies = {r: body(f) for r, f in fps.items()}
-ENC, TOF, SON = "B 5V A X G", "3V3 G SCL SDA INT XSH", "5V TRG ECH G"
+ENC, TOF, SON = "B 5V A X G", "3V3 G SCL SDA INT XSH", "NC G ECH TRG 5V"
 PIN_NAMES = {"J2": ENC, "J3": ENC, "J4": "5V 0V S1 S2 A1 A2", "J5": "G TX RX", "J6": "5V LP", "J7": "V+ H L G", "J18": "V+ H L G",
              **{f"J{i}": SON for i in range(10, 14)}, **{f"J{i}": TOF for i in range(14, 18)}}
 NAMES = {"J2": "ENC1", "J3": "ENC2", "J4": "SABERTOOTH", "J5": "JETSON", "J6": "E-STOP", "J7": "CAN", "J18": "CAN", "J8": "SWD",

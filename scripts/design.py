@@ -38,8 +38,8 @@ FP = {
     "FUSE1812": "Fuse:Fuse_1812_4532Metric",
     "XTAL": "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm",
     "SW": "Button_Switch_SMD:SW_SPST_TL3342",
-    **{f"PA{n}": f"MyzharBot:JST_PA_B{n:02d}B-PASK-1_1x{n:02d}_P2.00mm_Vertical" for n in (2, 4, 6)},      # from gen_footprints.py
-    **{f"GH{n}": f"Connector_JST:JST_GH_BM{n:02d}B-GHS-TBT_1x{n:02d}-1MP_P1.25mm_Vertical" for n in (3, 4, 6)},
+    **{f"PA{n}": f"MyzharBot:JST_PA_B{n:02d}B-PASK-1_1x{n:02d}_P2.00mm_Vertical" for n in (2, 6)},      # from gen_footprints.py
+    **{f"GH{n}": f"Connector_JST:JST_GH_BM{n:02d}B-GHS-TBT_1x{n:02d}-1MP_P1.25mm_Vertical" for n in (3, 4, 5, 6)},
     "H5": "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical",
     "H6": "Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical",
     "RC": "Carrier:RC_Header_3x04_P2.54mm",
@@ -55,8 +55,8 @@ LCSC_C = {"100nF": "C14663", "100pF": "C14858", "1uF": "C15849", "4.7uF": "C1966
 
 # JST connector headers by footprint: (LCSC number, part number). All top entry.
 # GH (1.25 mm, locking): signal cables, placed by JLCPCB. PA (2.0 mm, locking, with boss): 5 V power cables, soldered by hand.
-JST = {"PA2": ("C398555", "JST B02B-PASK-1"), "PA4": ("C160284", "JST B04B-PASK-1"), "PA6": ("C160281", "JST B06B-PASK-1"),
-       "GH3": ("C161691", "JST BM03B-GHS-TBT"), "GH4": ("C161692", "JST BM04B-GHS-TBT"),
+JST = {"PA2": ("C398555", "JST B02B-PASK-1"), "PA6": ("C160281", "JST B06B-PASK-1"),
+       "GH3": ("C161691", "JST BM03B-GHS-TBT"), "GH4": ("C161692", "JST BM04B-GHS-TBT"), "GH5": ("C189891", "JST BM05B-GHS-TBT"),
        "GH6": ("C189892", "JST BM06B-GHS-TBT")}
 
 PARTS = []
@@ -94,7 +94,7 @@ def C(value, a, b, desc, fp="C", ref=None, lcsc=None):
 
 
 def J(ref, value, kind, nets, desc):
-    """JST header; nets in pin order from pin 1"""
+    """JST header; nets in pin order from pin 1, "" = pin not connected"""
     lcsc, mpn = JST[kind]
     n = int(kind[2:])
     assert len(nets) == n, ref
@@ -270,7 +270,8 @@ for s in range(1, 5):
       "sonar of the pair", ref=f"R{68 + s}")
     R("1k", f"US{s}_ECHO_C", f"US{s}_ECHO", f"Sonar {s} echo series 1k")
     R("10k", f"US{s}_ECHO_C", "GND", f"Sonar {s} echo pull-down, unplugged = low")
-    J(f"J{9 + s}", f"SONAR{s}", "PA4", ["+5V_EXT", f"US{s}_TRIG_C", f"US{s}_ECHO_C", "GND"], f"HC-SR04 #{s}: 5V, TRIG, ECHO, GND")
+    # 5 pins, so that a CAN plug (4 pins, up to 24 V on pin 1) does not fit. If it is forced in, its V+ meets pin 1 (open) or pin 2 (GND), never 5 V
+    J(f"J{9 + s}", f"SONAR{s}", "GH5", ["", "GND", f"US{s}_ECHO_C", f"US{s}_TRIG_C", "+5V_EXT"], f"HC-SR04 #{s}: not connected, GND, ECHO, TRIG, 5V")
 TP("US_TRIG_A", "Test point sonar 1/3 trigger, before the 5 V buffer", ref="TP11")
 TP("US_TRIG_B", "Test point sonar 2/4 trigger, before the 5 V buffer", ref="TP12")
 

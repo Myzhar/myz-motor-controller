@@ -55,7 +55,7 @@ There is no level shifter on the inputs: every 5 V signal reaches a 5 V tolerant
 | Jetson | USART2 (ROM bootloader port) | PA2 TX, PA3 RX | J5: GND, TX (to header pin 10), RX (from header pin 8) |
 | RC receiver | TIM1 capture | PC0, PA9, PC2, PA11 (CH1 to CH4) | J9, 4 rows S + - |
 | E-stop monitor | GPIO/EXTI | PC10 (high = run, low = STOP) | J6: +5V, LOOP |
-| Sonar echoes | TIM8 capture, one timer for all four | PC6, PC7, PB9, PC9 | J10 to J13: 5V, TRIG, ECHO, GND |
+| Sonar echoes | TIM8 capture, one timer for all four | PC6, PC7, PB9, PC9 | J10 to J13: not connected, GND, ECHO, TRIG, 5V |
 | Sonar triggers | TIM15 one-pulse, pairs 1/3 and 2/4 | PB14, PB15, through 5 V buffers | J10 to J13 |
 | ToF front | I2C1 | PA15 SCL, PB7 SDA | J14, J15: 3V3, GND, SDA, SCL, XSHUT, INT |
 | ToF rear | I2C3 | PC8 SCL, PC11 SDA | J16, J17 |
