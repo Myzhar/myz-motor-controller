@@ -120,11 +120,11 @@ Headers (JLCPCB stock on 2027-01-01, check again before ordering):
 | PA 4 | B04B-PASK-1 | C160284 | 32,615 |
 | PA 6 | B06B-PASK-1 | C160281 | 34,767 |
 
-Top entry is proposed because it has the same depth as XH (6.7 mm) and is shorter, so the layout changes less.
+All top entry (decided 2027-01-01): the cables plug in from above, as with XH. GH has the same depth as XH (6.7 mm) and is shorter, so the layout changes less.
 
 Design:
 
-- [ ] Confirm top entry for the GH headers, and that JLCPCB can assemble them
+- [ ] Confirm that JLCPCB can assemble the GH headers
 - [ ] Draw the three PA footprints from the JST drawing: KiCad 7 has none, and the "-1" headers have a locating boss that needs its own hole
 - [ ] `scripts/design.py`: new footprints and part numbers; GH headers become SMD parts placed by JLCPCB; 4-pin CAN connectors
 - [ ] ToF pin order: swap SDA with SCL and XSHUT with INT in `scripts/design.py`, `PIN_NAMES` in `scripts/gen_pcb.py` and the wiring diagram. The MCU pins do not change
@@ -337,7 +337,7 @@ The ST-LINK/V2 does not power the board: power it from the Sabertooth while flas
 
 ## Phase 8: Mechanical integration
 
-- [ ] Mount the board with 4x M3 at the corners
+- [ ] Mount the board with 4x M3 at the corners, with free height above it for the plugs and the cable bend (about 20 to 25 mm, estimate: measure it with a real cable)
 - [ ] Import the board STEP in Onshape for the robot frame
 - [ ] ToF sensors at the corners, ahead of the tracks, looking down; sonars front and rear
 - [ ] Cable routing: encoder, I2C and sonar cables away from motor leads, star ground at the power distribution
@@ -401,6 +401,7 @@ The ST-LINK/V2 does not power the board: power it from the Sabertooth while flas
 | 2026-12-30 | CAN connectors with 4 pins: supply, CAN_H, CAN_L, GND ~~with a jumper to disable the 5 V~~ | Decided by Walter; same order as ODrive and Pixhawk. Jumper superseded on 2027-01-01 |
 | 2027-01-01 | Sonars on JST PA 4-pin instead of GH 4-pin | A CAN plug must not fit a sonar connector: 12 or 24 V on its pin 1 would reach the 5 V sensor feed and the E-stop loop |
 | 2027-01-01 | ToF connectors in the order of the VL53L4CD module: 3V3, GND, SCL, SDA, INT, XSHUT | Decided by Walter; straight-through cables |
+| 2027-01-01 | Top entry for all the GH and PA headers | Decided by Walter; same cable direction as XH, smaller layout change, the rulers stay on the edges |
 | 2027-01-01 | CAN pin 1 is V+, a pass-through between J7 and J18 only; no 5 V output, no JP2 | The board must connect to any CAN bus, whatever its supply voltage. After a diode the 5 V would be about 4.2 V in the worst case (estimate), too low for a 5 V transceiver |
 
 ## Open questions
