@@ -40,7 +40,7 @@ def run(*a):
 
 
 # ---- Gerbers and drill
-layers = "F.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts"
+layers = "F.Cu,In1.Cu,In2.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts"
 run("gerbers", "--layers", layers, "--subtract-soldermask", "-o", tmp + "/", pcb)
 run("drill", "--format", "excellon", "--excellon-separate-th", "-o", tmp + "/", pcb)
 files = sorted(f for f in os.listdir(tmp))

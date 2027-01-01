@@ -13,11 +13,11 @@ import sys
 import pcbnew
 
 import design as D
-from placement_info import BUILD, F, B, H, HERE, KICAD, V, W, mm, CLEARANCE, DRILL, TRACK, VIA
+from placement_info import BUILD, F, B, G1, I2, H, HERE, KICAD, V, W, mm, CLEARANCE, DRILL, TRACK, VIA
 
 # net class: (track width in um, nets)
 CLASSES = {"power": (500, ["VIN", "VIN_F", "+5V", "+5V_EXT", "CAN_V+"]), "supply": (350, ["+3V3", "+3V3_EXT", "+5V_ENC", "+3V3A"]),
-           "ground": (300, ["GND"])}     # not routed: vias from gen_pcb.py and the pours connect it
+           "ground": (300, ["GND"])}     # not routed: vias from gen_pcb.py join it to the plane, In1.Cu
 ses_file = os.path.join(BUILD, "board.ses")
 
 
@@ -30,10 +30,12 @@ def run_router(jar, passes, target):
     dsn = dsn[:m.start(1)] + " " + " ".join(n for n in names if n.strip('"') not in special) + "\n      " + dsn[m.end(1):]
     i = dsn.rindex("  )", 0, dsn.index("  (wiring"))
     for c, (width, ns) in CLASSES.items():
-        block = (f"    (class {c} {' '.join(ns)}\n      (circuit\n        (use_via Via[0-1]_500:300_um)\n      )\n"
+        block = (f"    (class {c} {' '.join(ns)}\n      (circuit\n        (use_via Via[0-3]_500:300_um)\n      )\n"
                  f"      (rule\n        (width {width})\n        (clearance 150.1)\n      )\n    )\n")
         dsn = dsn[:i] + block + dsn[i:]
         i += len(block)
+    dsn, k = re.subn(r"(\(layer In1\.Cu\s+\(type )signal", r"\1power", dsn)
+    assert k == 1
     i = dsn.index("  (wiring")
     dsn = dsn[:i] + dsn[i:].replace("(type route)", "(type protect)")
     open(os.path.join(BUILD, "routing.dsn"), "w").write(dsn)
@@ -78,7 +80,7 @@ for part in re.split(r"\n\s*\(net\s+", body)[1:]:
         for a, b in zip(pts, pts[1:]):
             t = pcbnew.PCB_TRACK(board)
             t.SetStart(a); t.SetEnd(b); t.SetWidth(mm(int(w.group(2)) * scale))
-            t.SetLayer({"F.Cu": F, "B.Cu": B}[w.group(1)]); t.SetNet(net)
+            t.SetLayer({"F.Cu": F, "In2.Cu": I2, "B.Cu": B}[w.group(1)]); t.SetNet(net)
             board.Add(t); tracks += 1
     for v in re.finditer(r'\(via\s+(?:"[^"]+"|\S+)\s+(-?[\d.]+)\s+(-?[\d.]+)', part):
         add_via(P(v.group(1), v.group(2)), net); vias += 1
@@ -102,7 +104,8 @@ def rect(x0, y0, x1, y1):
     return (x0, y0), (x1, y0), (x1, y1), (x0, y1)
 
 
-for layer in (F, B):
+# In1.Cu is the ground plane, without tracks; the other layers get a pour in the space the tracks leave
+for layer in (F, G1, I2, B):
     zone("GND", layer, rect(0.5, 0.5, W - 0.5, H - 0.5), 0)
 # U7: RTN copper for heat, on both sides. It is not GND (see the design notes)
 # the corner at pin 9 (GND) stays out of it, or the pin and its via would be cut off from the ground pour
@@ -116,7 +119,28 @@ for layer in (F, B):
 filler = pcbnew.ZONE_FILLER(board)
 filler.Fill(board.Zones())
 
-# ---- stitching vias: join the two GND pours wherever both layers are free
+# ---- stitching vias: join the GND pours to the plane wherever both outer layers are free
+def segment(q, a, b):
+    dx, dy = b.x - a.x, b.y - a.y
+    n = dx * dx + dy * dy
+    t = max(0.0, min(1.0, ((q.x - a.x) * dx + (q.y - a.y) * dy) / n)) if n else 0.0
+    return math.hypot(q.x - a.x - t * dx, q.y - a.y - t * dy)
+
+
+def free(q):
+    """a ground via at q keeps its clearance to everything else, on all the layers"""
+    for t in board.GetTracks():
+        via = t.Type() == pcbnew.PCB_VIA_T
+        d = segment(q, t.GetStart(), t.GetEnd())
+        if t.GetNetname() != "GND" and d < mm(VIA / 2 + CLEARANCE + 0.01) + t.GetWidth() / 2 or via and d < mm(0.75):
+            return False
+    for p in items:
+        if isinstance(p, pcbnew.PAD) and p.GetEffectivePolygon().Collide(q, mm(VIA / 2 + 0.26)):       # ground pads too: no via in a pad
+            return False
+    return not any(z.Outline().Collide(q, mm(VIA / 2 + 0.2)) for z in board.Zones() if z.GetNetname() != "GND")
+
+
+
 gnd = [z for z in board.Zones() if z.GetNetname() == "GND"]
 items = [t for t in board.GetTracks()] + [p for f in board.GetFootprints() for p in f.Pads()]
 stitched = []
@@ -128,8 +152,8 @@ for i in range(int(W / step)):
         for di in range(-3, 4):
             for dj in range(-3, 4):
                 q = V((i + .5) * step + di * .4, (j + .5) * step + dj * .4)
-                if all(z.HitTestFilledArea(z.GetLayer(), q, 0) and
-                       not z.GetFilledPolysList(z.GetLayer()).CollideEdge(q, None, need) for z in gnd):
+                if all(z.GetLayer() not in (F, B) or z.HitTestFilledArea(z.GetLayer(), q, 0) and
+                       not z.GetFilledPolysList(z.GetLayer()).CollideEdge(q, None, need) for z in gnd) and free(q):
                     c = di * di + dj * dj
                     if best is None or c < best[0]:
                         best = c, q
@@ -141,7 +165,7 @@ filler.Fill(board.Zones())
 
 # ---- join the pour pieces that are still separate, then give the starved pads a solid connection
 def pieces():
-    """GND copper as groups of connected (zone, outline) pairs, largest first"""
+    """GND copper as groups of connected (zone, outline) pairs, the largest first (the one with the plane)"""
     parts, through = [], [(v.GetPosition(), v) for v in board.GetTracks() if v.Type() == pcbnew.PCB_VIA_T and v.GetNetname() == "GND"]
     through += [(p.GetPosition(), p) for f in board.GetFootprints() for p in f.Pads()
                 if p.GetNetname() == "GND" and p.GetAttribute() == pcbnew.PAD_ATTRIB_PTH]
@@ -179,8 +203,7 @@ for _ in range(6):
             for x in range(box.GetLeft(), box.GetRight(), mm(0.1)):
                 for y in range(box.GetTop(), box.GetBottom(), mm(0.1)):
                     q = pcbnew.VECTOR2I(x, y)
-                    if not done and inside(part, q) and any(o[0] != part[0] and inside(o, q) for h in groups if h is not g for o in h) \
-                            and all(math.hypot(x - t.GetPosition().x, y - t.GetPosition().y) > mm(0.75) for t in board.GetTracks() if t.Type() == pcbnew.PCB_VIA_T):
+                    if not done and inside(part, q) and free(q):
                         add_via(q, nets["GND"]); added += 1; done = True
             if done:
                 break
@@ -223,7 +246,7 @@ starved, removed, keep = set(), 0, set()
 for _ in range(8):
     pcbnew.WriteDRCReport(board, rpt, pcbnew.EDA_UNITS_MILLIMETRES, True)
     text = open(rpt).read()
-    pads = set(re.findall(r"PTH pad (\S+) \[GND\] of (\S+)", " ".join(re.findall(r"^\[starved_thermal\].*?(?=^\[|^\*\*)", text, re.M | re.S)))) - starved
+    pads = set(re.findall(r"[Pp]ad (\S+) \[GND\] of (\S+)", " ".join(re.findall(r"^\[starved_thermal\].*?(?=^\[|^\*\*)", text, re.M | re.S)))) - starved
     for f in board.GetFootprints():
         for p in f.Pads():
             if (p.GetNumber(), f.GetReference()) in pads:

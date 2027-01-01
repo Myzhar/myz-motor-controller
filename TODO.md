@@ -66,12 +66,13 @@ Before layout:
 
 Layout and order:
 
-- [x] PCB layout, 2 layers, 90 x 90 mm, connectors on the edges grouped by side (motor, bumper front, bumper rear), M3 corner holes (2026-12-27, placed and routed again on 2026-12-28)
+- [x] First PCB layout, 2 layers, 90 x 90 mm (replaced by the 60 x 60 mm one below), connectors on the edges grouped by side (motor, bumper front, bumper rear), M3 corner holes (2026-12-27, placed and routed again on 2026-12-28)
 - [x] Silkscreen: board name and revision, "CERN-OHL-P v2", repository URL, pin map, test point map, rulers
 - [x] DRC: no error (2026-12-27); STEP export for Onshape
 - [x] Layout, DRC, STEP and JLCPCB files repeated after the connector change below (2027-01-01)
 - [x] New placement, 60 x 60 mm, approved by Walter (2027-01-01)
-- [ ] Route the 60 x 60 mm board on 4 layers, then repeat DRC, images, STEP and JLCPCB files
+- [x] 60 x 60 mm board routed on 4 layers; DRC, images, STEP and JLCPCB files repeated (2027-01-01)
+- [x] Parts moved closer to their pins, as their datasheets ask: eFuse U7 (C36, D14, D1, C13, R65 to R67, C37, D15), LDO (C14, C15), CAN transceiver (C34, C35), Jetson buffer (C20) (2027-01-01)
 - [ ] 3D review of the STEP model (after the connector change)
 - [x] JLCPCB files: Gerbers, BOM, CPL (`scripts/export_fab.py`)
 - [ ] After the connector change: real JLCPCB quote for 5 boards, 2 of them assembled; confirm the part rotations in the placement preview; check the STM32G474RET6 stock at JLCPCB first

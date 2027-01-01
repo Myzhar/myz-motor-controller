@@ -7,7 +7,7 @@ The MyzharBot Motor and Sensor Control merges two boards into one:
 
 The WeAct module goes away. The MCU sits directly on the board, without USB, with full debug (SWD, SWO, NRST). One firmware, one UART and one ROS 2 driver towards the Jetson, and a bumper or hole event stops the motors without the Jetson in the loop.
 
-Status: pin map and schematic done, checked against the pin map, the datasheets, KiCad's ERC and JLCPCB's stock; PCB layout done (90 x 90 mm, 2 layers), checked against the schematic and with KiCad's design rule check. On 2027-01-01 the JST XH connectors were replaced with JST GH and PA, which have a latch, and the board was placed and routed again; the encoder connectors are 2.54 mm pin headers, for the existing cables. Not built yet. The v1.2 carrier was a transition design and will not be built; it is archived in [../carrier-v1.2](../carrier-v1.2).
+Status: pin map and schematic done, checked against the pin map, the datasheets, KiCad's ERC and JLCPCB's stock; PCB layout done (60 x 60 mm, 4 layers), checked against the schematic and with KiCad's design rule check. On 2027-01-01 the JST XH connectors were replaced with JST GH and PA, which have a latch, and the board was made smaller, placed and routed again; the encoder connectors are 2.54 mm pin headers, for the existing cables. Not built yet. The v1.2 carrier was a transition design and will not be built; it is archived in [../carrier-v1.2](../carrier-v1.2).
 
 ## Files
 
@@ -28,8 +28,8 @@ Status: pin map and schematic done, checked against the pin map, the datasheets,
 | `scripts/check_netlist.py` | Exports the schematic netlist with kicad-cli and compares it with `design.py` |
 | `scripts/run_erc.sh` | Runs KiCad's ERC and prints the report |
 | `scripts/placement.json`, `gen_pcb.py` | Part positions, and the generator of the board before routing (outline, parts, silkscreen, ground vias) |
-| `scripts/route.py`, `RouterStop.java` | Routes the board with Freerouting 2.1.0, adds the copper pours and the stitching vias |
-| `scripts/close_gaps/` | Closes the connections the router leaves open, ground pour included |
+| `scripts/route.py`, `RouterStop.java` | `route.py -` imports the routed tracks, adds the ground plane, the pours and the stitching vias. It can also run Freerouting 2.1.0 (not used for the 60 x 60 mm board) |
+| `scripts/close_gaps/` | The router of this board: starts from the unrouted board, or closes what another router leaves open |
 | `scripts/check_pcb.py` | Checks the board: nets against the schematic, design rules, supply track widths, distance of the critical capacitors |
 | `scripts/render_pcb.py`, `export_fab.py` | Board images, manufacturing files |
 
@@ -37,13 +37,22 @@ The scripts live in the repo's top-level [scripts](../../scripts) folder. Regene
 
 ## Board preview
 
-**Layout in progress (2027-01-01)**: the board is being redesigned to 60 x 60 mm and 4 layers, with 6 RC channels. The schematic, the pin map and the part placement are updated; the KiCad PCB, the images and the manufacturing files below are still the previous 90 x 90 mm board and do not match the schematic. Do not order from them.
+60 x 60 mm, 4 layers, all the parts on the front, 17 test points on the back. The small parts of each connector sit together in straight rows, turned the same way. The layout is routed and passes KiCad's design rule check; no board has been built yet. The images come from `scripts/render_pcb.py`.
 
-90 x 90 mm, 2 layers, all the parts on the front. The small parts of each connector sit together in straight rows, turned the same way. The layout is routed and passes KiCad's design rule check; no board has been built yet. The rulers on the four edges make a spare board useful on the bench. The images come from `scripts/render_pcb.py`.
-
-| Front, ruler in millimetres | Back, ruler in inches |
+| Front | Back, with a ruler in millimetres |
 | --- | --- |
 | ![Front of the v2.0 PCB](motor_sensor_control_front.png) | ![Back of the v2.0 PCB](motor_sensor_control_back.png) |
+
+| Layer | Use |
+| --- | --- |
+| F.Cu | Parts, short links, signals; ground pour |
+| In1.Cu | Ground plane, no tracks. Every surface-mount ground pad has its own via to it |
+| In2.Cu | Signals and supplies, mostly top to bottom; ground pour |
+| B.Cu | Signals and supplies, mostly left to right; test points; ground pour |
+
+The links that the datasheets want short (crystal, decoupling capacitors, regulator capacitors, eFuse parts) are routed first and locked; `scripts/check_pcb.py` prints their lengths. At U7 the input parts (C36, D14) sit at the IN pins and the output clamp D1 at the OUT pins; its bulk capacitor C13 is about 7 mm further on.
+
+M3 screws: heads of 6 mm at most, no washers, because the parts are close to the holes.
 
 ## Block diagram
 
@@ -231,10 +240,10 @@ The 3.3 V rail needs about 200 mA, and the whole board about 400-450 mA from the
 
 | Item | Estimate |
 |---|---|
-| PCB, 2 layers, 90 x 90 mm | about $5-10 |
+| PCB, 4 layers, 60 x 60 mm | about $8-15 |
 | SMT setup, stencil, extended part fees (22 extended parts: the four GH connectors are new) | about $72-77 |
 | Parts (MCU $13, eFuse $1.5, LDO, 3 buffers, CAN transceiver and ESD, 3 fuses, protection, crystal, passives, LEDs, connectors) | about $22-24 per board |
-| Total, before shipping | about $122-137 |
+| Total, before shipping | about $124-142 |
 
 For comparison, the two separate boards (never built) would have cost about $17-18 per bumper board plus the carrier assembly (Quote A, €40.14 for 5) and 5 WeAct modules. Sensors and cables are the same in both cases and are left out. All figures are estimates; a real JLCPCB quote follows the layout.
 

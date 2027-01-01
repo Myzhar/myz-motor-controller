@@ -16,7 +16,7 @@ The main design is the **MyzharBot Motor and Sensor Control v2.0**: one board wi
 It merges two earlier designs: the Motor IO Carrier v1.2 (WeAct STM32G473CEU6 module on a carrier) and the
 ultrasonic bumper board redesign. **v1.2 was a transition design and will not be built**: the owner goes directly to v2.0. The WeAct module alone, without the carrier, is the firmware test bench.
 
-Status: v2.0 pin map and schematic are done and checked. The PCB is being redesigned to 60 x 60 mm on 4 layers (2027-01-01): `placement.json` and `gen_pcb.py` hold the approved placement; the KiCad PCB, images and `manufacturing/` are still the old 90 x 90 mm board until the new one is routed. **Firmware is not written.**
+Status: v2.0 pin map and schematic are done and checked. The PCB is 60 x 60 mm on 4 layers, routed and checked (2027-01-01). **Firmware is not written.**
 
 ## Working rules (the owner's, apply them every time)
 
@@ -53,8 +53,8 @@ Branch: `main` holds v2.0 (merged from `hardware-v2-design`). Branch from `main`
 | `scripts/run_erc.sh` | Runs KiCad's ERC without a visible window and prints the report |
 | `scripts/check_netlist.py` | Exports the netlist with `kicad-cli` and compares it with `design.py` |
 | `scripts/placement.json`, `gen_pcb.py` | Part positions; generates the unrouted board in `scripts/build/` (outline, parts, silkscreen, ground vias, locked short tracks of the decoupling capacitors) |
-| `scripts/route.py`, `RouterStop.java` | Freerouting 2.1.0, then pours, stitching vias, clean-up. `route.py -` only imports `build/board.ses` |
-| `scripts/close_gaps/` | Closes what the router leaves open (usage in its README) |
+| `scripts/route.py`, `RouterStop.java` | `route.py -` imports `build/board.ses`, then ground plane, pours, stitching vias, clean-up. With a jar it runs Freerouting 2.1.0 first; that path was not run on the 4-layer board |
+| `scripts/close_gaps/` | The router used for this board, from the unrouted board to no open connection (usage in its README); needs several seeds |
 | `scripts/check_pcb.py` | Board against schematic, DRC, supply widths, capacitor distances. Must print `RESULT: PASS` |
 | `scripts/render_pcb.py`, `export_fab.py` | Board images; Gerbers, BOM, CPL, STEP |
 | `scripts/gen_wiring_diagram.py` | Generates `docs/images/wiring-diagram.svg`; its pin labels are hand-kept, update them with `pinmap.py` |
@@ -87,7 +87,7 @@ All the checks must print `RESULT: PASS`. Then update `hardware/motor-sensor-con
 - **Connectors**: JST headers with a latch, all top entry. PA (2.0 mm, hand soldered) for Sabertooth 6, E-stop 2; GH (1.25 mm, placed by JLCPCB) for Jetson 3, CAN 4, sonars 5, ToF 6. The encoders (J2, J3) are the exception: 2.54 mm 1x5 pin headers, hand soldered, because the owner reuses the existing Dupont cables (decided 2027-01-01); no latch, no key. No two functions share a JST plug, so a CAN plug with 24 V on pin 1 fits only the CAN connectors. Sonar pin order: not connected, GND, ECHO, TRIG, 5V; keep it, so a CAN plug forced in meets an open pin or GND with its V+, never 5 V. ToF pin order is the sensor module's: 3V3, GND, SCL, SDA, INT, XSHUT.
 - **CAN connectors**: V+, CANH, CANL, GND (ODrive and Pixhawk order). V+ (`CAN_V+`) only joins J7 to J18, 30 V and 1 A maximum: never connect it to anything else on the board. Termination: 120 ohm (R55) in series with R81, a 0R pad that is **not fitted** (`fitted=False` in `design.py`).
 - **Removed**: LOG UART, AUX connector, the 74LVC125 RC buffer and jumper JP1 of v1.2.
-- **Board**: 90 x 90 mm, 2 layers, parts on the front only, MCU at the centre, rulers on the edges (mm front, inches back). Connector names are "Jx NAME", with the sensor's LED beside the name. 13 test points, listed on the back. Moving a part means routing again; a label change does not. Pin names run across the row of pins; the input voltage range is printed beside J4, the electrical limits on the back. **Placement**: each connector has its own block of parts, in straight rows and columns on a 2.5 mm pitch, all turned the same way; keep it so. RESET and BOOT are a pair centred below the MCU, the heartbeat LED is centred above it. The sensor LEDs and their resistors do not move.
+- **Board**: 60 x 60 mm, 4 layers (F signals, In1 whole ground plane, In2 signals, B signals), parts on the front only, MCU at the centre, one metric ruler on the back. Pads that must be close to each other are listed in `CRITICAL` (`placement_info.py`): routed first and locked. Connector names are "Jx NAME", with the sensor's LED beside the name. 17 test points, on the back. Moving a part means routing again; a label change does not. Pin names run across the row of pins; the input voltage range is printed beside J4, the electrical limits on the back. **Placement**: each connector has its own block of parts, in straight rows and columns on a 1.5 mm pitch, all turned the same way; keep it so. BOOT and RESET are a pair centred above the MCU, with the heartbeat LED (D5, "HB") above them. The sensor LEDs and their resistors do not move.
 - **LEDs**: 1 blue heartbeat (PC13, open-drain from 5 V), 4 red (sonars), 4 yellow (ToF). All sink current; PC13-PC15 together stay under 3 mA.
 - **Encoder supply diode (B5819W)**: required, not optional. The AMT102-V outputs can swing up to their supply, and the Sabertooth 5 V can reach 5.15 V, above the 5.0 V limit of PB4 and PB6.
 - **Protection**: fused external 5 V and 3.3 V feeds, 74LVC1G17 in front of the Jetson RX pin, pull-up on Sabertooth S1, pull-downs on the trigger buffers, series resistors on every signal that leaves the board.

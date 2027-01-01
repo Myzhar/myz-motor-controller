@@ -100,7 +100,7 @@ def rc_header():
 
 # Connectors on the two sides and their neighbours, the M3 holes: 0.3 to 0.5 mm apart, measured on the bodies and on a 6 mm screw head.
 # Their courtyards lose the library's margin, in mm, so that KiCad checks the real sizes.
-TIGHT = {"J2": 0.5, "J3": 0.5, "J7": 0.45, "J18": 0.45, **{f"H{i}": 0.45 for i in range(1, 5)}, **{p["ref"]: 0.1 for p in D.PARTS if p["ref"].startswith("TP")}}
+TIGHT = {"J2": 0.5, "J3": 0.5, "J7": 0.45, "J18": 0.45, "D1": 0.25, "D14": 0.25, "C36": 0.1, **{f"H{i}": 0.45 for i in range(1, 5)}, **{p["ref"]: 0.1 for p in D.PARTS if p["ref"].startswith("TP")}}
 
 
 def tighten(fp, m):
@@ -127,6 +127,12 @@ for p in D.PARTS:
         q = [v for g in fp.GraphicalItems() if g.GetLayer() == pcbnew.F_CrtYd for v in (g.GetStart0(), g.GetEnd0())]
         COURT[p["ref"]] = min(v.x for v in q), min(v.y for v in q), max(v.x for v in q), max(v.y for v in q)
         tighten(fp, TIGHT[p["ref"]])
+    if p["ref"] in ("D1", "D14"):       # side by side at U7: their silkscreen outlines move in, to the body
+        for s in fp.GraphicalItems():
+            if s.GetLayer() == pcbnew.F_SilkS and isinstance(s, pcbnew.FP_SHAPE):
+                for get, put in ((s.GetStart0, s.SetStart0), (s.GetEnd0, s.SetEnd0)):
+                    put(Vrel(get().x / 1e6, max(-1.4, min(1.4, get().y / 1e6))))
+                s.SetDrawCoord()
     x, y, rot = POS[p["ref"]]
     fp.SetPosition(V(x, y)); fp.SetOrientationDegrees(rot)
     if p["ref"].startswith("TP"):
@@ -344,7 +350,9 @@ def pad_at(name):
 join = ax + 1.0, (ay + by) / 2
 SHORT = [("+5V", 0.5, ["C32.1", "U3.5"]), ("+5V", 0.5, ["C33.1", "U4.5"]),
          ("+3V3A", 0.2, ["U1.28", (ax + 0.8, ay), join]), ("+3V3A", 0.2, ["U1.29", (bx + 0.8, by), join]),
-         ("+3V3A", 0.35, [join, (pad_at("C9.1")[0], join[1])]), ("+3V3A", 0.35, ["C7.1", "C9.1", "C8.1", "C38.1", "FB1.2"])]
+         ("+3V3A", 0.35, [join, (pad_at("C9.1")[0], join[1])]), ("+3V3A", 0.35, ["C7.1", "C9.1", "C8.1", "C38.1", "FB1.2"]),
+         # the crystal's far pin: between the crystal and C11, before the ground vias take the gap
+         ("OSC_OUT", 0.2, ["Y1.3", (30.4, 39.66), (30.4, 37.3), (29.9, 36.8), (29.05, 36.8), (28.75, 36.5), "U1.6"]), ("OSC_OUT", 0.2, ["C11.1", (30.4, 39.66)])]
 for net, width, path in SHORT:
     path = [pad_at(p) if isinstance(p, str) else p for p in path]
     for a, b in zip(path, path[1:]):
@@ -355,6 +363,7 @@ for net, width, path in SHORT:
 # ---- ground: one via per SMD ground pad, down to the pour; route.py keeps the router off this net
 pads = [(p, fp.GetReference()) for fp in fps.values() for p in fp.Pads()]
 drills = []
+locked = [t for t in board.GetTracks() if t.GetNetname() != "GND"]
 
 
 def clear(x, y, r, net):
@@ -366,6 +375,8 @@ def clear(x, y, r, net):
         same = q.GetNetname() == net
         if q.GetEffectiveShape().Collide(c, mm(r + (0.03 if same else 0.16))):
             return False
+    if any(t.GetEffectiveShape().Collide(c, mm(r + 0.16)) for t in locked):
+        return False
     return all(math.hypot(x - a, y - b) > 2 * r + 0.2 for a, b in drills)
 
 
@@ -390,6 +401,8 @@ for pad, ref in pads:
                 continue
             s = pcbnew.SHAPE_SEGMENT(V(px, py), V(x, y), mm(0.3))
             if any(q.GetNetname() != "GND" and q.IsOnLayer(side) and q.GetEffectiveShape().Collide(s, mm(0.15)) for q, _ in pads):
+                continue
+            if side == F and any(t.GetEffectiveShape().Collide(s, mm(0.16)) for t in locked):
                 continue
             best = cost, x, y
     assert best, f"no room for a ground via at {ref}"

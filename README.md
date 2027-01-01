@@ -16,11 +16,9 @@ The animated dashes show the direction of each signal and the LEDs blink. The SV
 
 ## Board
 
-**Layout in progress (2027-01-01)**: the board is being redesigned to 60 x 60 mm and 4 layers, with 6 RC channels. The schematic, the pin map and the part placement are updated; the KiCad PCB, the images and the manufacturing files below are still the previous 90 x 90 mm board and do not match the schematic. Do not order from them.
+60 x 60 mm, 4 layers (one is a whole ground plane), all the parts on the front, test points and pin map on the back. The layout is routed and passes KiCad's design rule check; no board has been built yet.
 
-90 x 90 mm, 2 layers, all the parts on the front. The layout is routed and passes KiCad's design rule check; no board has been built yet. The rulers on the four edges make a spare board useful on the bench.
-
-| Front, ruler in millimetres | Back, ruler in inches |
+| Front | Back, with a ruler in millimetres |
 | --- | --- |
 | ![Front of the v2.0 PCB](hardware/motor-sensor-control/motor_sensor_control_front.png) | ![Back of the v2.0 PCB](hardware/motor-sensor-control/motor_sensor_control_back.png) |
 
