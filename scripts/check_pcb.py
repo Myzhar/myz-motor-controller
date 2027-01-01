@@ -17,7 +17,7 @@ import tempfile
 import pcbnew
 
 import design as D
-from placement_info import KICAD
+from placement_info import CRITICAL, KICAD
 
 pcb = sys.argv[1] if len(sys.argv) > 1 else os.path.join(KICAD, D.PROJECT + ".kicad_pcb")
 board = pcbnew.LoadBoard(pcb)
@@ -56,7 +56,7 @@ bad += sum(issues.values())
 tracks = collections.defaultdict(list)
 for t in board.GetTracks():
     tracks[t.GetNetname()].append(t)
-for net in ("VIN", "VIN_F", "+5V", "+5V_EXT", "+5V_ENC", "+3V3", "+3V3_EXT", "+3V3A"):
+for net in ("VIN", "VIN_F", "+5V", "+5V_EXT", "+5V_ENC", "+3V3", "+3V3_EXT", "+3V3A", "CAN_V+"):
     length = collections.Counter()
     for t in tracks[net]:
         if t.Type() == pcbnew.PCB_TRACE_T:
@@ -101,9 +101,6 @@ def distance(a, b):
     return None
 
 
-CRITICAL = ("C2.1-U1.16 C3.1-U1.32 C4.1-U1.48 C1.1-U1.64 C5.1-U1.1 C7.1-U1.29 C9.1-U1.29 C8.1-U1.28 C38.1-U1.28 C12.1-U1.7 Y1.1-U1.5 Y1.3-U1.6 "
-            "C10.1-Y1.1 C11.1-Y1.3 C36.1-U7.1 C13.1-U7.15 C37.1-U7.12 R67.1-U7.11 R66.1-U7.5 D15.1-U7.5 C14.1-U2.3 C15.1-U2.2 C20.1-U6.5 C32.1-U3.5 "
-            "C33.1-U4.5 C34.1-U5.3 C35.1-U5.5")
 print("track length to the critical pins, mm:")
 for pair in CRITICAL.split():
     a, b = (tuple(x.split(".")) for x in pair.split("-"))

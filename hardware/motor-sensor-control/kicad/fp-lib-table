@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "MyzharBot")(type "KiCad")(uri "${KIPRJMOD}/MyzharBot.pretty")(options "")(descr "JST PA headers, from scripts/gen_footprints.py"))
+)

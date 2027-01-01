@@ -33,6 +33,13 @@ iot = {}
 for t in texts:
     for m in re.finditer(r"\b(P[A-G]\d+)(?:-\S*)?\s+I/O\s+(\S+)", t):
         iot.setdefault(m.group(1), m.group(2))
+for pg, t in zip(pdf.pages, texts):       # names split over two lines (PC14-OSC32_IN): only the table cells keep them whole
+    if "OSC32_IN" in t and "I/O" in t:
+        for row in (r for tb in pg.extract_tables() for r in tb):
+            cells = [(c or "").replace("\n", "") for c in row]
+            for k, c in enumerate(cells[:-2]):
+                m = re.match(r"(P[A-G]\d+)-", c)
+                if m and cells[k + 1] == "I/O": iot.setdefault(m.group(1), cells[k + 2])
 
 for p, (net, func, af, ft) in PINMAP.items():
     if af and af not in P[p]["sig"]: fails.append(f"{p} {net}: {af} missing in ST pin data")

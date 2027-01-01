@@ -16,9 +16,9 @@ The animated dashes show the direction of each signal and the LEDs blink. The SV
 
 ## Board
 
-90 x 90 mm, 2 layers, all the parts on the front. The layout is routed and passes KiCad's design rule check; no board has been built yet. The rulers on the four edges make a spare board useful on the bench.
+60 x 60 mm, 4 layers (one is a whole ground plane), all the parts on the front, test points and pin map on the back. The layout is routed and passes KiCad's design rule check; no board has been built yet.
 
-| Front, ruler in millimetres | Back, ruler in inches |
+| Front | Back, rulers in inches (top) and millimetres (bottom) |
 | --- | --- |
 | ![Front of the v2.0 PCB](hardware/motor-sensor-control/motor_sensor_control_front.png) | ![Back of the v2.0 PCB](hardware/motor-sensor-control/motor_sensor_control_back.png) |
 
@@ -28,18 +28,18 @@ The animated dashes show the direction of each signal and the LEDs blink. The SV
 | --- | --- | --- |
 | MCU | STM32G474RET6, LQFP64, on the board | Cortex-M4F, 170 MHz, 512 KB flash, 128 KB RAM, 8 MHz crystal; no USB |
 | Encoders | 2x Same Sky (CUI) AMT102-V | 2048 PPR, 8192 counts/rev (x4), index, 5 V supply, CMOS push-pull outputs |
-| Motors | Micromotors E192.12.18 or E192.12.25 | 12 V brushed, planetary 18:1 or 25:1 |
+| Motors | Micromotors E192.12.18 or E192.12.25 | 12 V brushed, planetary 18.33:1 or 25:1 ([datasheet](docs/datasheets/Micromotors-E192-gearmotor-datasheet.pdf)) |
 | Driver | Dimension Engineering Sabertooth 2x32 | Packet Serial with telemetry, max 115200 baud; its 5 V output (1 A max) powers the board and every sensor |
 | Battery | [ECO-WORTHY 12 V 30 Ah](https://it.eco-worthy.com/products/batteria-al-litio-ferro-fosfato-lifepo4-12v-30ah) LiFePO4 | 4 cells, 12.8 V nominal, 30 A maximum discharge, built-in protection (BMS); feeds the Sabertooth and the Jetson converter ([datasheet](docs/datasheets/ECO-WORTHY-battery-12V-30Ah-LiFePO4.pdf)) |
 | Jetson supply | [Mini-Box DCDC-USB](https://www.mini-box.com/DCDC-USB), set to 12 V | 6 to 34 V in, 8 A at 12 V out; needs a fan above 40 W; connected to the Jetson over USB for monitoring |
 | Power panel | Two switches, two fuses, XT60E-F charging port | RUN / off / RECHARGE selector; POWER switch for the motors; 40 A fuse on the RUN output, 15 A recharge fuse; the port is female, with a protection cap. A voltmeter in the robot shows the 12 V output of the Jetson converter |
 | Charger | [ECO-WORTHY 12 V, 5 A or 10 A](https://it.eco-worthy.com/products/caricabatteria-ntelligente-automatico-da-5a-e-10a-12v-con-display-lcd-per-batterie-al-piombo-e-al-litio-lifepo4) | External, plugged into the XT60 port; use its lithium (LI) mode, 14.6 V |
 | Host | NVIDIA Jetson AGX Orin | 40-pin header UART, 3.3 V logic; the same UART reflashes the MCU through the ROM bootloader |
-| RC radio | Eachine TX6 and its PWM receiver | Manual override: the RC commands always win over the Jetson |
+| RC radio | Eachine TX6 and its PWM receiver, 6 channels | Manual override: the RC commands always win over the Jetson |
 | Sonars | 4x HC-SR04 | Obstacles that cameras and lidars miss (glass, mirrors); fired in pairs |
 | ToF sensors | 4x ST VL53L4CD | Hole detection at the corners; two I2C buses, front and rear |
-| CAN | CAN FD, TJA1051T/3 | Two daisy-chain connectors, 120 ohm termination by jumper |
-| E-stop | Normally-closed switch | In a 5 V loop to the Sabertooth A1/A2 enable inputs: open = motors off, with or without the MCU |
+| CAN | CAN FD, TJA1051T/3 | Two daisy-chain connectors, 120 ohm termination by soldering R81 |
+| E-stop | Latching mushroom button on the panel, NC contact | In a 5 V loop to the Sabertooth A1/A2 enable inputs: open = motors off, with or without the MCU |
 | Debugger | ST-LINK/V2 | SWD + SWO on a 2.54 mm 1x6 header |
 | LEDs | 1 blue, 4 red, 4 yellow, 1 green | Heartbeat, one per sonar, one per ToF, power |
 
@@ -53,22 +53,22 @@ There is no level shifter on the inputs: every 5 V signal reaches a 5 V tolerant
 | Encoder 2 | TIM3, encoder mode | PB4 (A), PB5 (B), PD2 (index, TIM3_ETR) | J3 |
 | Sabertooth | USART1 | PC4 TX to S1, PA10 RX from S2 | J4: 5V, 0V, S1, S2, A1, A2 |
 | Jetson | USART2 (ROM bootloader port) | PA2 TX, PA3 RX | J5: GND, TX (to header pin 10), RX (from header pin 8) |
-| RC receiver | TIM1 capture | PC0, PA9, PC2, PA11 (CH1 to CH4) | J9, 4 rows S + - |
+| RC receiver | TIM1 capture (CH1 to CH4), TIM5 capture (CH5), EXTI (CH6) | PC0, PA9, PC2, PA11, PC12, PC14 | J9, 6 rows S + - |
 | E-stop monitor | GPIO/EXTI | PC10 (high = run, low = STOP) | J6: +5V, LOOP |
-| Sonar echoes | TIM8 capture, one timer for all four | PC6, PC7, PB9, PC9 | J10 to J13: 5V, TRIG, ECHO, GND |
+| Sonar echoes | TIM8 capture, one timer for all four | PC6, PC7, PB9, PC9 | J10 to J13: not connected, GND, ECHO, TRIG, 5V |
 | Sonar triggers | TIM15 one-pulse, pairs 1/3 and 2/4 | PB14, PB15, through 5 V buffers | J10 to J13 |
-| ToF front | I2C1 | PA15 SCL, PB7 SDA | J14, J15: 3V3, GND, SDA, SCL, XSHUT, INT |
+| ToF front | I2C1 | PA15 SCL, PB7 SDA | J14, J15: 3V3, GND, SCL, SDA, INT, XSHUT |
 | ToF rear | I2C3 | PC8 SCL, PC11 SDA | J16, J17 |
 | ToF XSHUT 1 to 4 | GPIO, open-drain | PB0, PB1, PB2, PC5 | J14 to J17 |
-| ToF INT 1 to 4 | EXTI | PB11, PC12, PA0, PA1 | J14 to J17 |
-| CAN FD | FDCAN2 | PB12 RX, PB13 TX, PB10 silent mode | J7, J18: CANH, CANL, GND; JP1 termination |
-| LEDs | GPIO, active low | PC13 (blue), PA4 to PA7 (red), PC1, PC3, PC14, PC15 (yellow) | |
+| ToF INT, one line per pair | EXTI | PB11 (front, ToF 1 and 2), PA0 (rear, ToF 3 and 4) | J14 to J17 |
+| CAN FD | FDCAN2 | PB12 RX, PB13 TX, PB10 silent mode | J7, J18: V+, CANH, CANL, GND; termination with R81 |
+| LEDs | GPIO, active low | PC13 (blue), PA4 to PA7 (red), PC1, PC3, PA1, PC15 (yellow) | |
 | Debug | SWD + SWO | PA13, PA14, PB3, NRST | J8: 3V3, SWCLK, GND, SWDIO, NRST, SWO |
 | Boot and reset | | PB8 (BOOT0), NRST | BOOT and RESET buttons |
 
 All 52 I/O of the package are used. The source of truth is [scripts/pinmap.py](scripts/pinmap.py), checked against ST's open pin data and the datasheet by [scripts/verify_pinmap.py](scripts/verify_pinmap.py). Connector details, design rules and the safety analysis are in [hardware/motor-sensor-control](hardware/motor-sensor-control).
 
-AMT102-V connector order: B, 5V, A, X, G. J2 and J3 use the same order, so the cable is wired straight through.
+AMT102-V connector order: B, 5V, A, X, G. J2 and J3 are 2.54 mm pin headers in the same order, so the existing Dupont cables are wired straight through. They have no latch and no key: check the orientation against the pin names on the board.
 
 ### Sabertooth settings the board relies on
 
@@ -156,6 +156,7 @@ Firmware RTOS: **FreeRTOS**, generated by STM32CubeMX (CMSIS-RTOS2 interface, HA
 | [docs/DATASHEETS.md](docs/DATASHEETS.md) | Index of the datasheets and manuals: what is in `docs/datasheets/` and `docs/manuals/`, what to download, what each was checked for |
 | [docs/datasheets/STM32G473-datasheet-DS12712.pdf](docs/datasheets/STM32G473-datasheet-DS12712.pdf) | STMicroelectronics STM32G473xB/xC/xE datasheet, DS12712 Rev 5 (same LQFP64 pinout and I/O limits as the G474) |
 | [docs/datasheets/AMT10-encoder-datasheet.pdf](docs/datasheets/AMT10-encoder-datasheet.pdf) | Same Sky AMT10 series (AMT102-V) encoder datasheet |
+| [docs/datasheets/Micromotors-E192-gearmotor-datasheet.pdf](docs/datasheets/Micromotors-E192-gearmotor-datasheet.pdf) | Micromotors E192 series gearmotor datasheet: ratios, speed, torque, current, drawing |
 | [docs/datasheets/ECO-WORTHY-battery-12V-30Ah-LiFePO4.pdf](docs/datasheets/ECO-WORTHY-battery-12V-30Ah-LiFePO4.pdf) | ECO-WORTHY 12.8 V 30 Ah LiFePO4 battery datasheet, in Italian: voltage and current limits, size |
 | [docs/manuals/Sabertooth2x32-user-manual.pdf](docs/manuals/Sabertooth2x32-user-manual.pdf) | Sabertooth 2x32 user manual: specifications, wiring, operating modes, DEScribe settings |
 | [docs/manuals/Sabertooth2x32-quick-start.pdf](docs/manuals/Sabertooth2x32-quick-start.pdf) | Sabertooth 2x32 quick start: DIP switches and first setup |
