@@ -39,7 +39,8 @@ FP = {
     "XTAL": "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm",
     "SW": "Button_Switch_SMD:SW_SPST_TL3342",
     **{f"PA{n}": f"MyzharBot:JST_PA_B{n:02d}B-PASK-1_1x{n:02d}_P2.00mm_Vertical" for n in (2, 4, 6)},      # from gen_footprints.py
-    **{f"GH{n}": f"Connector_JST:JST_GH_BM{n:02d}B-GHS-TBT_1x{n:02d}-1MP_P1.25mm_Vertical" for n in (3, 4, 5, 6)},
+    **{f"GH{n}": f"Connector_JST:JST_GH_BM{n:02d}B-GHS-TBT_1x{n:02d}-1MP_P1.25mm_Vertical" for n in (3, 4, 6)},
+    "H5": "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical",
     "H6": "Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical",
     "RC": "Carrier:RC_Header_3x04_P2.54mm",
     "TP": "TestPoint:TestPoint_Pad_D1.0mm",
@@ -55,7 +56,7 @@ LCSC_C = {"100nF": "C14663", "100pF": "C14858", "1uF": "C15849", "4.7uF": "C1966
 # JST connector headers by footprint: (LCSC number, part number). All top entry.
 # GH (1.25 mm, locking): signal cables, placed by JLCPCB. PA (2.0 mm, locking, with boss): 5 V power cables, soldered by hand.
 JST = {"PA2": ("C398555", "JST B02B-PASK-1"), "PA4": ("C160284", "JST B04B-PASK-1"), "PA6": ("C160281", "JST B06B-PASK-1"),
-       "GH3": ("C161691", "JST BM03B-GHS-TBT"), "GH4": ("C161692", "JST BM04B-GHS-TBT"), "GH5": ("C189891", "JST BM05B-GHS-TBT"),
+       "GH3": ("C161691", "JST BM03B-GHS-TBT"), "GH4": ("C161692", "JST BM04B-GHS-TBT"),
        "GH6": ("C189892", "JST BM06B-GHS-TBT")}
 
 PARTS = []
@@ -237,8 +238,9 @@ for e in (1, 2):
     for s in "ABX":
         R("330", f"ENC{e}_{s}_C", f"ENC{e}_{s}", f"Series 330 ohm on ENC{e}_{s}")
         C("100pF", f"ENC{e}_{s}", "GND", f"Filter on ENC{e}_{s}")
-    J(f"J{1 + e}", f"ENC{e}", "GH5", [f"ENC{e}_B_C", "+5V_ENC", f"ENC{e}_A_C", f"ENC{e}_X_C", "GND"],
-      f"Encoder {e}, AMT102-V order B 5V A X G (as v1.2)")
+    part(f"J{1 + e}", "Connector_Generic:Conn_01x05", f"ENC{e}", FP["H5"],
+         {"1": f"ENC{e}_B_C", "2": "+5V_ENC", "3": f"ENC{e}_A_C", "4": f"ENC{e}_X_C", "5": "GND"}, False,
+         f"Encoder {e}, AMT102-V order B 5V A X G; takes the existing encoder cables (Dupont), no latch", "", "2.54 mm 1x5 header")
 
 # === RC receiver ==================================================================================
 group("RC receiver: 4 PWM channels on TIM1", "rc")

@@ -56,8 +56,8 @@ F1,1.1A 33V,Fuse_1812_4532Metric,JLCPCB,SMD1812B110TF/33,C269134,"Main resettabl
 F2,0.5A 33V,Fuse_1206_3216Metric,JLCPCB,nSMD050-33V,C70077,"Fuse for the 5 V that leaves the board (sonars, RC receiver, encoders, E-stop loop). Low-resistance part (0.7 ohm max): the HC-SR04 needs 4.5 V"
 F3,0.35A 24V,Fuse_1206_3216Metric,JLCPCB,nSMD035-24V,C70073,Fuse for the 3.3 V that leaves the board (ToF sensors)
 FB1,600R@100MHz,L_0603_1608Metric,JLCPCB,GZ1608D601TF,C1002,VDDA filter
-J2,ENC1,JST_GH_BM05B-GHS-TBT_1x05-1MP_P1.25mm_Vertical,JLCPCB,JST BM05B-GHS-TBT,C189891,"Encoder 1, AMT102-V order B 5V A X G (as v1.2)"
-J3,ENC2,JST_GH_BM05B-GHS-TBT_1x05-1MP_P1.25mm_Vertical,JLCPCB,JST BM05B-GHS-TBT,C189891,"Encoder 2, AMT102-V order B 5V A X G (as v1.2)"
+J2,ENC1,PinHeader_1x05_P2.54mm_Vertical,by hand,2.54 mm 1x5 header,,"Encoder 1, AMT102-V order B 5V A X G; takes the existing encoder cables (Dupont), no latch"
+J3,ENC2,PinHeader_1x05_P2.54mm_Vertical,by hand,2.54 mm 1x5 header,,"Encoder 2, AMT102-V order B 5V A X G; takes the existing encoder cables (Dupont), no latch"
 J4,SABERTOOTH,JST_PA_B06B-PASK-1_1x06_P2.00mm_Vertical,by hand,JST B06B-PASK-1,C160281,"Sabertooth: 5V (BEC, powers the board), 0V, S1, S2, A1, A2"
 J5,JETSON,JST_GH_BM03B-GHS-TBT_1x03-1MP_P1.25mm_Vertical,JLCPCB,JST BM03B-GHS-TBT,C161691,"Jetson UART: GND, TX to Jetson pin 10, RX from Jetson pin 8 (v1.2 pinout)"
 J6,E-STOP,JST_PA_B02B-PASK-1_1x02_P2.00mm_Vertical,by hand,JST B02B-PASK-1,C398555,"E-stop, NC switch in series with the Sabertooth enable: open = motors off, with or without the MCU"

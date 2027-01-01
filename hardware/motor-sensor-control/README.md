@@ -7,7 +7,7 @@ The MyzharBot Motor and Sensor Control merges two boards into one:
 
 The WeAct module goes away. The MCU sits directly on the board, without USB, with full debug (SWD, SWO, NRST). One firmware, one UART and one ROS 2 driver towards the Jetson, and a bumper or hole event stops the motors without the Jetson in the loop.
 
-Status: pin map and schematic done, checked against the pin map, the datasheets, KiCad's ERC and JLCPCB's stock; PCB layout done (90 x 90 mm, 2 layers), checked against the schematic and with KiCad's design rule check. On 2027-01-01 the JST XH connectors were replaced with JST GH and PA, which have a latch, and the board was placed and routed again. Not built yet. The v1.2 carrier was a transition design and will not be built; it is archived in [../carrier-v1.2](../carrier-v1.2).
+Status: pin map and schematic done, checked against the pin map, the datasheets, KiCad's ERC and JLCPCB's stock; PCB layout done (90 x 90 mm, 2 layers), checked against the schematic and with KiCad's design rule check. On 2027-01-01 the JST XH connectors were replaced with JST GH and PA, which have a latch, and the board was placed and routed again; the encoder connectors are 2.54 mm pin headers, for the existing cables. Not built yet. The v1.2 carrier was a transition design and will not be built; it is archived in [../carrier-v1.2](../carrier-v1.2).
 
 ## Files
 
@@ -187,7 +187,7 @@ KiCad's ERC reports 0 errors and 0 warnings on all the sheets (2027-01-01, after
 
 | Ref | Function | Type | Pins |
 |---|---|---|---|
-| J2, J3 | Encoders | JST GH 5 | B, 5V, A, X, GND (v1.2 pinout, AMT102-V order) |
+| J2, J3 | Encoders | 2.54 mm 1x5 | B, 5V, A, X, GND (v1.2 pinout, AMT102-V order). Plain pin header for the existing encoder cables (Dupont): no latch and no key |
 | J4 | Sabertooth | JST PA 6 | 5V (4.85 to 5.15 V, BEC, powers the board), 0V, S1, S2, A1, A2 |
 | J5 | Jetson | JST GH 3 | GND, TX, RX (v1.2 pinout) |
 | J6 | E-stop | JST PA 2 | +5V (fused), LOOP: NC switch in series with the Sabertooth enable |
@@ -201,7 +201,9 @@ KiCad's ERC reports 0 errors and 0 warnings on all the sheets (2027-01-01, after
 | SW2 | BOOT | SMD tactile switch | BOOT0 to 3.3 V through 330 Ω |
 | TP1-TP13 | Test pads | | +5V, +3V3, GND, SAB_S1, SAB_S2, JET_TX, JET_RX, CAN_TX, CAN_RX, ESTOP, US_TRIG_A, US_TRIG_B, GND (in this order; signals on the MCU side, 3.3 V; also listed on the back of the board) |
 
-All the JST headers are top entry and have a latch. PA (2.0 mm pitch, 3 A with 22 AWG) carries the 5 V power cables and is soldered by hand; GH (1.25 mm pitch, 1 A with 26 AWG) carries the signal cables and is placed by JLCPCB. No two functions share a plug: a CAN plug, which may have 24 V on pin 1, fits only J7 and J18. Pin 1 is at the marked corner of each header.
+All the JST headers are top entry and have a latch. PA (2.0 mm pitch, 3 A with 22 AWG) carries the 5 V power cables and is soldered by hand; GH (1.25 mm pitch, 1 A with 26 AWG) carries the signal cables and is placed by JLCPCB. No two functions share a JST plug: a CAN plug, which may have 24 V on pin 1, fits only J7 and J18. Pin 1 is at the marked corner of each header.
+
+The encoder headers J2 and J3 hold the plug by friction only, and it also goes in reversed: match the cable with the names printed beside the pins (pin 1, B, has the square pad), check it with a multimeter the first time, mark the plug, and fix the cable to the frame near the board. A loose encoder plug stops the feedback of that motor, so the firmware must detect an encoder that does not move while its motor is driven.
 
 The silkscreen gives the input range beside J4 (5 V +/-3%, 4.85 to 5.15 V), and the back of the board adds the cut-off voltage and the limits of the CAN V+ pin.
 
@@ -226,7 +228,7 @@ The 3.3 V rail needs about 200 mA, and the whole board about 400-450 mA from the
 | Item | Estimate |
 |---|---|
 | PCB, 2 layers, 90 x 90 mm | about $5-10 |
-| SMT setup, stencil, extended part fees (22 extended parts: the four GH connectors are new) | about $72-77 |
+| SMT setup, stencil, extended part fees (21 extended parts: the three GH connectors are new) | about $72-77 |
 | Parts (MCU $13, eFuse $1.5, LDO, 3 buffers, CAN transceiver and ESD, 3 fuses, protection, crystal, passives, LEDs, connectors) | about $22-24 per board |
 | Total, before shipping | about $122-137 |
 

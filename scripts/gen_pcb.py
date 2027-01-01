@@ -254,7 +254,10 @@ NAMES = {"J2": "ENC1", "J3": "ENC2", "J4": "SABERTOOTH", "J5": "JETSON", "J6": "
 
 
 def inner(ref):
-    """Direction from a JST connector to the inside of the board: GH has its pins there, PA has its latch there"""
+    """Direction from a connector to the inside of the board: GH has its pins there, PA has its latch there;
+    the pin headers of the encoders are on the left edge"""
+    if ref in ("J2", "J3"):
+        return 1, 0
     a = math.radians(POS[ref][2])
     k = 1 if "JST_GH" in str(fps[ref].GetFPID().GetLibItemName()) else -1
     return round(k * math.sin(a)), round(k * math.cos(a))
@@ -269,7 +272,7 @@ def text_width(s, bold):
 
 for ref, names in PIN_NAMES.items():        # across the row of pins, all starting on the same line: the pitch is too small for text along it
     ux, uy = inner(ref)
-    start = 3.1 if "JST_GH" in str(fps[ref].GetFPID().GetLibItemName()) else 3.55
+    start = 1.9 if ref in ("J2", "J3") else 3.1 if "JST_GH" in str(fps[ref].GetFPID().GetLibItemName()) else 3.55
     for i, s in enumerate(names.split(), 1):
         q = next(p for p in fps[ref].Pads() if p.GetNumber() == str(i)).GetPosition()
         px, py = (q.x / 1e6 - OX, POS[ref][1]) if uy else (POS[ref][0], q.y / 1e6 - OY)

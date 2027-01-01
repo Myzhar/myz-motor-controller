@@ -74,13 +74,13 @@ Layout and order:
 - [x] JLCPCB files: Gerbers, BOM, CPL (`scripts/export_fab.py`)
 - [ ] After the connector change: real JLCPCB quote for 5 boards, 2 of them assembled; confirm the part rotations in the placement preview; check the STM32G474RET6 stock at JLCPCB first
 - [ ] Order the boards (needs explicit approval), after the firmware tests on the WeAct board (Phase 1b)
-- [ ] Order the hand-soldered parts: JST PA headers (1x 6-pin Sabertooth, 1x 2-pin E-stop, 4x 4-pin sonars), pin headers (1x6 SWD, 3x4 RC). The JST GH headers are surface mount: JLCPCB places them on the 2 assembled boards, the other 3 need them by hand
-- [ ] Cables: ready-made ones from AliExpress, no custom cables from LCSC (decided 2027-01-01). Needed: Sabertooth (PA, 6 wires: 5V, 0V, S1, S2, A1, A2), E-stop (PA, 2 wires, NC switch between the two pins), 4 sonars (PA, 4 wires), 2 encoders (GH 5), Jetson (GH 3), 4 ToF (GH 6), CAN (GH 4), RC. Before buying, check in the listing:
+- [ ] Order the hand-soldered parts: JST PA headers (1x 6-pin Sabertooth, 1x 2-pin E-stop, 4x 4-pin sonars), pin headers (2x 1x5 encoders, 1x6 SWD, 3x4 RC). The JST GH headers are surface mount: JLCPCB places them on the 2 assembled boards, the other 3 need them by hand
+- [ ] Cables: ready-made ones from AliExpress, no custom cables from LCSC (decided 2027-01-01). Needed: Sabertooth (PA, 6 wires: 5V, 0V, S1, S2, A1, A2), E-stop (PA, 2 wires, NC switch between the two pins), 4 sonars (PA, 4 wires), Jetson (GH 3), 4 ToF (GH 6), CAN (GH 4), RC. Before buying, check in the listing:
   - the real series: "PH 2.0" is not PA (same pitch, no latch, does not fit), and "1.25 mm" alone is often Molex PicoBlade (MX1.25), not GH. Look for "PA 2.0 with lock" (PAP-0nV-S) and "GH 1.25 with lock" (GHR-0nV-S)
   - wire size: 22 or 24 AWG and short for the Sabertooth supply, because the sensor feed has less than 0.1 V of margin in the worst case; 26 AWG for the GH cables
   - single-ended cables with free wires are the safest. On double-ended ones the pin order can be reversed ("same side" or "opposite side"), and wire colors follow no standard
 - [ ] When the cables arrive: check every one with a multimeter, pin by pin from pin 1, before it touches the board
-- [ ] Encoder-side mating connectors (AMT102 header, 2.54 mm): 2 x Molex 50-57-9405 housing + Molex 16-02-0086 terminals, or a ready-made AMT cable. J2/J3 use the AMT102 order (B, 5V, A, X, G), so the cable is wired straight through
+- [ ] Encoder cables: reuse the existing ones (Dupont plug, now on the Kangaroo). Check with a multimeter that the plug has all five wires in the J2/J3 order (B, 5V, A, X, G); move the contacts in the housing if not. Mark pin 1 on the plug: it also goes in reversed
 - [ ] 4x VL53L4CD modules, 24 x 10 mm, header order VIN, GND, SCL, SDA, INT, LPn (or own satellite boards later), 4x HC-SR04
 - [ ] E-stop: 16 mm panel mushroom button, 1NO1NC, 3 terminals (COM, NO, NC). Wire COM to J6 pin 1 (+5V) and NC to J6 pin 2 (LOOP); leave NO empty and insulated. Before buying, check in the listing:
   - latching ("self-locking"): it stays pressed until it is twisted or pulled. A momentary one closes the loop again when released
@@ -92,13 +92,13 @@ Layout and order:
 
 ### Connector change: JST GH and PA instead of XH (decided 2026-12-30, in the design since 2027-01-01)
 
-XH holds by friction only; GH and PA have a latch, needed on a tracked robot.
+XH holds by friction only; GH and PA have a latch, needed on a tracked robot. Exception: the encoder headers, see the table.
 
 | Connector | Before | Now | Pinout |
 |---|---|---|---|
 | J4 Sabertooth | XH 6 | PA 6 | Unchanged |
 | J6 E-stop | XH 2 | PA 2 | Unchanged |
-| J2, J3 encoders | XH 5 | GH 5 | Unchanged |
+| J2, J3 encoders | XH 5 | 2.54 mm 1x5 pin header | Unchanged. Takes the existing Dupont cables; no latch |
 | J5 Jetson | XH 3 | GH 3 | Unchanged |
 | J10 to J13 sonars | XH 4 | PA 4 | Unchanged (5V, TRIG, ECHO, GND) |
 | J14 to J17 ToF | XH 6 | GH 6 | New: 1 3V3 (VIN), 2 GND, 3 SCL, 4 SDA, 5 INT, 6 XSHUT (LPn): same order as the VL53L4CD module, straight-through cable. It was 3V3, GND, SDA, SCL, XSHUT, INT |
@@ -106,7 +106,7 @@ XH holds by friction only; GH and PA have a latch, needed on a tracked robot.
 | J8 SWD, J9 RC | 2.54 mm headers | No change | Unchanged |
 | JP1 CAN termination | 2.54 mm 1x2 header and jumper | R81, 0R 0603 pad, not fitted | In series with the 120 ohm resistor R55, which stays fitted |
 
-No two functions share a plug. Above all, a CAN plug fits only J7 and J18: with 12 or 24 V on its pin 1, a sonar connector of the same type would put that voltage on the 5 V sensor feed (sonars, RC, encoders, E-stop loop).
+No two functions share a JST plug. Above all, a CAN plug fits only J7 and J18: with 12 or 24 V on its pin 1, a sonar connector of the same type would put that voltage on the 5 V sensor feed (sonars, RC, encoders, E-stop loop).
 
 | | JST XH (old) | JST GH | JST PA |
 |---|---|---|---|
@@ -123,7 +123,6 @@ Headers (JLCPCB stock on 2027-01-01, check again before ordering):
 |---|---|---|---|
 | GH 3, top entry | BM03B-GHS-TBT | C161691 | 19,425 |
 | GH 4, top entry | BM04B-GHS-TBT | C161692 | 32,915 |
-| GH 5, top entry | BM05B-GHS-TBT | C189891 | 43,522 |
 | GH 6, top entry | BM06B-GHS-TBT | C189892 | 9,742 |
 | PA 2 | B02B-PASK-1 | C398555 | 40,584 |
 | PA 4 | B04B-PASK-1 | C160284 | 32,615 |
@@ -146,7 +145,7 @@ Design:
 - [x] Design notes, root README, `docs/DATASHEETS.md`, wiring diagram and `CLAUDE.md` updated
 - [ ] Update the project page on myzhar.tech
 - [x] GH and PA contacts need their own crimping tools: buy finished cables (see the cable list above)
-- [ ] Check that the encoder-side Molex contacts accept 26 AWG wire, the largest that fits GH
+- [x] Encoder-side Molex contacts (16-02-0086): 22 to 24 AWG only, GH takes 26 AWG at most, so no wire fits both. Solved with pin headers for J2 and J3
 - [x] CAN termination: replace JP1 with R81 in `scripts/design.py`, open by default; fit a 0R or bridge the pads with solder to enable it. Mark it as not fitted: it must stay out of the JLCPCB BOM and placement files of `scripts/export_fab.py`, and read "not fitted" in the full parts list
 - [x] `scripts/gen_pcb.py`: the JP1 label and the front logo are placed from JP1, move both to R81. Silkscreen: "CAN TERM 120R" and "solder = on". `scripts/gen_wiring_diagram.py`: replace the JP1 text
 
@@ -296,7 +295,7 @@ The ST-LINK/V2 does not power the board: power it from the Sabertooth while flas
 - [ ] Acceleration limits / ramps
 - [ ] Watchdog: no setpoint from the Jetson within 100 ms, command zero to the Sabertooth
 - [ ] State machine: BOOT, IDLE, ENABLED, FAULT; explicit enable from the host
-- [ ] Fault handling: encoder errors, Sabertooth not responding, overtemperature, low battery, sensor supply lost
+- [ ] Fault handling: encoder errors (motor driven but no counts: the J2 and J3 plugs have no latch; stop, do not let the PID wind up), Sabertooth not responding, overtemperature, low battery, sensor supply lost
 - [ ] E-stop monitor (PC10, low = STOP): EXTI forces zero commands and the FAULT state; also poll it in the control loop. The motors are already off through A1/A2: the firmware only has to follow
 - [ ] Closing the E-stop again must not restart the motors: A1/A2 enable them at once, so the command must already be zero, and leaving FAULT needs an explicit enable. Test it
 
@@ -364,7 +363,7 @@ The ST-LINK/V2 does not power the board: power it from the Sabertooth while flas
 - [x] USB cable from the DCDC-USB to the Jetson, to read the battery voltage
 - [x] Battery limits confirmed on its datasheet: 30 A maximum discharge, 10 V cut-off
 - [ ] Charger (ECO-WORTHY 12 V, 5 A or 10 A, on the XT60 port): lithium (LI) mode, not a lead-acid one; measure that it stops at 14.6 V; do not charge below 0 °C (the battery has no low temperature protection)
-- [ ] Strain relief on all cables, fixed to the frame near the board: a pulled cable can tear the surface-mount GH connectors off
+- [ ] Strain relief on all cables, fixed to the frame near the board: a pulled cable can tear the surface-mount GH connectors off, and the encoder plugs have no latch
 
 ## Phase 9: Testing and validation
 
@@ -419,6 +418,7 @@ The ST-LINK/V2 does not power the board: power it from the Sabertooth while flas
 | 2027-01-01 | CAN pin 1 is V+, a pass-through between J7 and J18 only; no 5 V output, no JP2 | The board must connect to any CAN bus, whatever its supply voltage. After a diode the 5 V would be about 4.2 V in the worst case (estimate), too low for a 5 V transceiver |
 | 2027-01-01 | Ready-made cables from AliExpress instead of custom cables from LCSC | Decided by Walter; cheaper, and GH and PA plugs exist already crimped |
 | 2027-01-01 | E-stop switch: latching mushroom button on the panel, NC contact on J6; the POWER switch is the backup | Decided by Walter. It stops the motors with the battery connected, so the braking energy has somewhere to go, and the board stays on |
+| 2027-01-01 | Encoder connectors J2, J3: 2.54 mm pin headers instead of JST GH 5-pin | Decided by Walter; the existing Dupont cables plug in with no splice. Accepted cost: no latch and no key |
 
 ## Open questions
 

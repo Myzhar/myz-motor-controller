@@ -68,7 +68,7 @@ There is no level shifter on the inputs: every 5 V signal reaches a 5 V tolerant
 
 All 52 I/O of the package are used. The source of truth is [scripts/pinmap.py](scripts/pinmap.py), checked against ST's open pin data and the datasheet by [scripts/verify_pinmap.py](scripts/verify_pinmap.py). Connector details, design rules and the safety analysis are in [hardware/motor-sensor-control](hardware/motor-sensor-control).
 
-AMT102-V connector order: B, 5V, A, X, G. J2 and J3 use the same order, so the cable is wired straight through.
+AMT102-V connector order: B, 5V, A, X, G. J2 and J3 are 2.54 mm pin headers in the same order, so the existing Dupont cables are wired straight through. They have no latch and no key: check the orientation against the pin names on the board.
 
 ### Sabertooth settings the board relies on
 
