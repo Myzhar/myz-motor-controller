@@ -52,6 +52,8 @@ The scripts live in the repo's top-level [scripts](../../scripts) folder. Regene
 
 The links that the datasheets want short (crystal, decoupling capacitors, regulator capacitors, eFuse parts) are routed first and locked; `scripts/check_pcb.py` prints their lengths. At U7 the input parts (C36, D14) sit at the IN pins and the output clamp D1 at the OUT pins; its bulk capacitor C13 is about 7 mm further on.
 
+The name of each part is printed inside it, between its pads, for hand assembly and for checks on a bare board; the part covers it once soldered. On the 0603 parts the text is 0.45 to 0.65 mm high, below the usual minimum for silkscreen, so it may print blurred.
+
 M3 screws: heads of 6 mm at most, no washers, because the parts are close to the holes.
 
 ## Block diagram

@@ -154,7 +154,7 @@ silk_boxes = {F: [], B: []}     # (x0, y0, x1, y1, text): to report texts that r
 
 
 def style(t, size, rot, bold=False, narrow=1.0):
-    t.SetTextSize(Vrel(size * 0.9 * narrow, size)); t.SetTextThickness(mm(size * (0.2 if bold else 0.16)))
+    t.SetTextSize(Vrel(size * 0.9 * narrow, size)); t.SetTextThickness(mm(max(0.08, size * (0.2 if bold else 0.16))))
     t.SetTextAngle(pcbnew.EDA_ANGLE(rot, pcbnew.DEGREES_T))
 
 
@@ -257,10 +257,65 @@ x0, y0, x1, y1 = body("D5")
 silk("HB", (x0 + x1) / 2, y0 - 0.58, bold=True)
 x0, y0, x1, y1 = body("R81")
 silk("CAN 120 T", x1 + 0.15, (y0 + y1) / 2, bold=True, anchor="start", narrow=0.9)
-silk("PWR", 15.0, 42.85, bold=True)
+x0, y0, x1, y1 = body("D2")
+silk("PWR", x0 - 0.2, (y0 + y1) / 2, bold=True, anchor="end", narrow=0.9)
 silk(f"M.R.S.C v{D.BOARD_REV}", 23.15, 41.1, bold=True, narrow=0.9)
 logo(39.25, 35.35, 3.5 / LOGO["h"], pcbnew.F_SilkS)
 silk("MyzharBot", 39.5, 37.7, bold=True, narrow=0.85)
+
+# ---- part references inside the parts, as large as the space between the pads allows. The connectors have theirs in the name
+def rect_of(g):
+    b = g.GetBoundingBox()
+    return b.GetLeft() / 1e6 - OX, b.GetTop() / 1e6 - OY, b.GetRight() / 1e6 - OX, b.GetBottom() / 1e6 - OY
+
+
+INSIDE = [p["ref"] for p in D.PARTS if not p["ref"].startswith(("J", "H", "TP"))]
+for ref in INSIDE:          # the two short lines beside the small resistors and capacitors would cross the text
+    if any(k in str(fps[ref].GetFPID().GetLibItemName()) for k in ("R_0603", "C_0603", "L_0603", "C_0805")):
+        for g in [g for g in fps[ref].GraphicalItems() if g.GetLayer() == pcbnew.F_SilkS]:
+            fps[ref].Remove(g)
+bare = [rect_of(p) for fp in fps.values() for p in fp.Pads() if p.IsOnLayer(pcbnew.F_Mask)]
+lines = [rect_of(g) for fp in fps.values() for g in fp.GraphicalItems() if g.GetLayer() == pcbnew.F_SilkS and isinstance(g, pcbnew.FP_SHAPE)
+         and g.GetShape() == pcbnew.SHAPE_T_SEGMENT]
+ref_sizes = {}
+for ref in INSIDE:
+    s, fp = "U1 STM32G474" if ref == "U1" else ref, fps[ref]
+    fab = [rect_of(g) for g in fp.GraphicalItems() if g.GetLayer() == pcbnew.F_Fab and isinstance(g, pcbnew.FP_SHAPE)]
+    x0, y0, x1, y1 = min(r[0] for r in fab), min(r[1] for r in fab), max(r[2] for r in fab), max(r[3] for r in fab)
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    others = silk_boxes[F][:]
+    near = lambda rs, m: [(r[0] - m, r[1] - m, r[2] + m, r[3] + m) for r in rs if r[0] < x1 + 1 and r[2] > x0 - 1 and r[1] < y1 + 1 and r[3] > y0 - 1]
+    walls = near(bare, 0.04) + near(lines, 0.08) + near(others, 0.1)
+    spots = sorted(((dx * 0.1, dy * 0.1) for dx in range(-20, 21) for dy in range(-20, 21) if abs(dx * 0.1) < (x1 - x0) / 2 and abs(dy * 0.1) < (y1 - y0) / 2),
+                   key=lambda q: math.hypot(*q))
+    t, best = pcbnew.PCB_TEXT(board), None
+    t.SetText(s); t.SetLayer(pcbnew.F_SilkS); t.SetKeepUpright(False)
+    for size in [k / 20 for k in range(22, 8, -1)]:
+        for narrow in (1.0, 0.9, 0.8):
+            for rot in (0, 90):
+                style(t, size, rot, size >= 0.8, narrow); t.SetPosition(V(cx, cy))
+                q = t.GetEffectiveTextShape().BBox()
+                b = q.GetLeft() / 1e6 - OX, q.GetTop() / 1e6 - OY, q.GetRight() / 1e6 - OX, q.GetBottom() / 1e6 - OY
+                ox, oy = cx - (b[0] + b[2]) / 2, cy - (b[1] + b[3]) / 2          # centre what is drawn, not the text's box
+                for dx, dy in spots:
+                    u, v = ox + dx, oy + dy
+                    c = b[0] + u, b[1] + v, b[2] + u, b[3] + v
+                    if c[2] - c[0] > max(x1 - x0, 1.35) or c[3] - c[1] > max(y1 - y0, 1.35):
+                        break
+                    if not any(c[0] < w[2] and c[2] > w[0] and c[1] < w[3] and c[3] > w[1] for w in walls):
+                        best = size, rot, narrow, cx + u, cy + v
+                        break
+                if best:
+                    break
+            if best:
+                break
+        if best:
+            break
+    assert best, f"no room for the reference of {ref}"
+    size, rot, narrow, x, y = best
+    silk(s, x, y, size, rot, size >= 0.8, narrow=narrow)
+    ref_sizes.setdefault(size, []).append(ref)
+print("references inside the parts, by text height in mm:", {k: len(v) if len(v) > 12 else " ".join(v) for k, v in ref_sizes.items()})
 
 # ---- silkscreen, back: x is given as seen from the back
 BS = pcbnew.B_SilkS

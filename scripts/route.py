@@ -281,6 +281,7 @@ pro = json.load(open(pro_file))
 pro["net_settings"]["classes"][0].update(clearance=CLEARANCE, track_width=TRACK, via_diameter=VIA, via_drill=DRILL)
 pro["board"]["design_settings"].setdefault("rules", {}).update(
     min_clearance=CLEARANCE, min_track_width=TRACK, min_via_diameter=VIA, min_through_hole_diameter=DRILL,
-    min_copper_edge_clearance=0.4, min_hole_to_hole=0.25, min_via_annular_width=0.1)
+    min_copper_edge_clearance=0.4, min_hole_to_hole=0.25, min_via_annular_width=0.1,
+    min_text_height=0.45)        # the references inside the 0603 parts
 json.dump(pro, open(out.replace(".kicad_pcb", ".kicad_pro"), "w"), indent=2)
 print(f"tracks {tracks}, vias {vias}, stitching vias {len(stitched)}, dead ends removed {removed}, solid GND pads {sorted(starved)}")
