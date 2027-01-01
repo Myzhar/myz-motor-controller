@@ -424,7 +424,7 @@ The ST-LINK/V2 does not power the board: power it from the Sabertooth while flas
 | 2027-01-01 | E-stop switch: latching mushroom button on the panel, NC contact on J6; the POWER switch is the backup | Decided by Walter. It stops the motors with the battery connected, so the braking energy has somewhere to go, and the board stays on |
 | 2027-01-01 | Encoder connectors J2, J3: 2.54 mm pin headers instead of JST GH 5-pin | Decided by Walter; the existing Dupont cables plug in with no splice. Accepted cost: no latch and no key |
 | 2027-01-01 | Sonars on JST GH 5-pin, pin 1 open and pin 2 GND | Decided by Walter; placed by JLCPCB, latch, and no other function uses 5 pins. The pin order protects the 5 V feed even if a CAN plug is forced in |
-| 2027-01-01 | Board 60 x 60 mm, 4 layers, instead of 90 x 90 mm, 2 layers | Decided by Walter; the GH connectors leave room. Small price difference; the rulers go, except the metric one on the back |
+| 2027-01-01 | Board 60 x 60 mm, 4 layers, instead of 90 x 90 mm, 2 layers | Decided by Walter; the GH connectors leave room. Small price difference; the rulers stay only on the back, inches on the top edge and mm on the bottom edge |
 | 2027-01-01 | RC receiver with 6 channels, on PC12 (TIM5) and PC14 (EXTI) for the two new ones | Decided by Walter; the TX6 receiver has 6 independent channels |
 | 2027-01-01 | ToF interrupts shared: one line for the front pair, one for the rear pair | Frees two pins and keeps the hardware interrupt on all four sensors, as ST recommends; GPIO1 is open-drain |
 | 2027-01-01 | RESET and BOOT: Omron B3U-1000P instead of TS5215A | Smaller, they fit side by side above the MCU |

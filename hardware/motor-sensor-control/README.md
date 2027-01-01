@@ -39,7 +39,7 @@ The scripts live in the repo's top-level [scripts](../../scripts) folder. Regene
 
 60 x 60 mm, 4 layers, all the parts on the front, 17 test points on the back. The small parts of each connector sit together in straight rows, turned the same way. The layout is routed and passes KiCad's design rule check; no board has been built yet. The images come from `scripts/render_pcb.py`.
 
-| Front | Back, with a ruler in millimetres |
+| Front | Back, rulers in inches (top) and millimetres (bottom) |
 | --- | --- |
 | ![Front of the v2.0 PCB](motor_sensor_control_front.png) | ![Back of the v2.0 PCB](motor_sensor_control_back.png) |
 

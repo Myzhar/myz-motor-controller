@@ -320,21 +320,21 @@ print("references inside the parts, by text height in mm:", {k: len(v) if len(v)
 # ---- silkscreen, back: x is given as seen from the back
 BS = pcbnew.B_SilkS
 text = lambda s, x, y, bold=False, anchor="start", size=0.8, narrow=0.86: silk(s, x, y, size, 0, bold, anchor, narrow, True)
-logo(W - 14.9, 6.4, 1.0, BS)
-text(SITE, 37.3, 2.7, True, "middle", 1.8, 0.95)
-text(f"{D.BOARD_NAME} v{D.BOARD_REV}", 37.3, 5.3, True, "middle", 0.9)
+logo(W - 14.9, 7.4, 1.0, BS)
+text(SITE, 37.3, 4.3, True, "middle", 1.8, 0.95)
+text(f"{D.BOARD_NAME} v{D.BOARD_REV}", 37.3, 6.75, True, "middle", 0.9)
 for i, t in enumerate(("Copyright 2026 Walter Lucetti (Myzhar)", "Licensed under CERN-OHL-P v2", D.BOARD_URL.replace("https://", ""))):
-    text(t, 37.3, 7.1 + 1.5 * i, anchor="middle")
+    text(t, 37.3, 8.4 + 1.4 * i, anchor="middle")
 # Sabertooth DIP switches: the same table is in the README
 DIP = (("OFF", "Serial mode, with switch 2"), ("OFF", "Serial mode, with switch 1"), ("OFF", "Battery protection (ON: bench supply)"),
        ("ON", "Packet Serial (OFF: legacy serial)"), ("ON", "Packet Serial address 128 (OFF: 129)"), ("OFF", "E-STOP ENABLED (ON: E-STOP DOES NOT WORK)"))
 TX = 4.6
-text("SABERTOOTH 2x32 DIP SWITCHES", TX, 13.0, True, size=0.9)
+text("SABERTOOTH 2x32 DIP SWITCHES", TX, 14.2, True, size=0.9)
 for i, (position, meaning) in enumerate(DIP):
-    y = 14.7 + 1.45 * i
+    y = 15.9 + 1.45 * i
     text(str(i + 1), TX, y, True); text(position, TX + 1.5, y, True); text(meaning, TX + 4.2, y, i == 5)
-for y, t, bold in ((25.2, "POWER INPUT J4: 5 V +/-3% (4.85 to 5.15 V)", True), (26.65, "CUTS OFF ABOVE 5.95 V (5.76 to 6.26 V)", False),
-                   (28.6, "CAN V+ (J7, J18 pin 1): PASSED THROUGH ONLY", True), (30.05, "30 V, 1 A MAX. FUSE IT AT THE SOURCE", False)):
+for y, t, bold in ((26.7, "POWER INPUT J4: 5 V +/-3% (4.85 to 5.15 V)", True), (28.15, "CUTS OFF ABOVE 5.95 V (5.76 to 6.26 V)", False),
+                   (30.1, "CAN V+ (J7, J18 pin 1): PASSED THROUGH ONLY", True), (31.55, "30 V, 1 A MAX. FUSE IT AT THE SOURCE", False)):
     text(t, TX, y, bold)
 # test points, each with its name beside it
 TP_NAMES = {"SAB_S1": "SAB S1", "SAB_S2": "SAB S2", "JET_TX": "UART TX", "JET_RX": "UART RX", "US_TRIG_A": "TRIG 1/3", "US_TRIG_B": "TRIG 2/4",
@@ -376,6 +376,17 @@ for i in range(1, int(W)):
     if i % 10 == 0:
         text(str(i), i, H - 2.45, anchor="middle")
 text("mm", 51.1, H - 2.45)
+text("0", 0.08, H - 2.45)          # the board edges are the 0 and the 60 mm marks: their numbers sit 0.25 mm inside
+text(f"{W:g}", W - 0.08, H - 2.45, anchor="end")
+# ruler in inches on the top edge, in sixteenths, zero at the left corner
+for i in range(1, int((W - 0.5) / 25.4 * 16) + 1):
+    x = 25.4 / 16 * i
+    depth = next(d for n, d in ((16, 1.8), (8, 1.5), (4, 1.2), (2, 0.95), (1, 0.7)) if i % n == 0)
+    seg(BS, (W - x, 0.3), (W - x, depth), 0.15)
+    if i % 16 == 0:
+        text(str(i // 16), x, 2.45, anchor="middle")
+text("in", 51.9, 2.45)
+text("0", 0.08, 2.45)
 
 # ---- texts that run into each other, into a pad without solder mask or over the edge
 for side, mask in ((F, pcbnew.F_Mask), (B, pcbnew.B_Mask)):

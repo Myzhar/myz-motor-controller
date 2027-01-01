@@ -18,7 +18,7 @@ The animated dashes show the direction of each signal and the LEDs blink. The SV
 
 60 x 60 mm, 4 layers (one is a whole ground plane), all the parts on the front, test points and pin map on the back. The layout is routed and passes KiCad's design rule check; no board has been built yet.
 
-| Front | Back, with a ruler in millimetres |
+| Front | Back, rulers in inches (top) and millimetres (bottom) |
 | --- | --- |
 | ![Front of the v2.0 PCB](hardware/motor-sensor-control/motor_sensor_control_front.png) | ![Back of the v2.0 PCB](hardware/motor-sensor-control/motor_sensor_control_back.png) |
 
