@@ -27,7 +27,7 @@ The PDFs of the project, with what each one was checked for. Updated on 2027-01-
 | [Fuse-F2-nSMD050-33V-C70077.pdf](datasheets/Fuse-F2-nSMD050-33V-C70077.pdf) | F2 | 0.5 A hold, 33 V, 0.15-0.70 ohm |
 | [Fuse-F3-nSMD035-24V-C70073.pdf](datasheets/Fuse-F3-nSMD035-24V-C70073.pdf) | F3 | 0.35 A hold, 24 V, 0.25-1.3 ohm |
 | [Crystal-X32258MOB4SI-8MHz-C2682775.pdf](datasheets/Crystal-X32258MOB4SI-8MHz-C2682775.pdf) | Y1 | 8 MHz, 12 pF load, ESR 150 ohm maximum, C0 3 pF maximum |
-| [Button-TS5215A-C388295.pdf](datasheets/Button-TS5215A-C388295.pdf) | SW1 and SW2 | Land pattern and terminal pairs match the TL3342 footprint |
+| [Button-TS5215A-C388295.pdf](datasheets/Button-TS5215A-C388295.pdf) | No longer used: SW1 and SW2 are Omron B3U-1000P (C231329) since 2027-01-01, datasheet to download | Land pattern and terminal pairs match the TL3342 footprint |
 | [Ferrite-GZ1608D601TF-C1002.pdf](datasheets/Ferrite-GZ1608D601TF-C1002.pdf) | FB1 | 600 ohm at 100 MHz, 0603 |
 | [LED-red-KT-0603R-C2286.pdf](datasheets/LED-red-KT-0603R-C2286.pdf) | Sonar LEDs | Forward voltage 1.8-2.4 V at 20 mA |
 | [LED-yellow-XL-1608UYC-06-C965802.pdf](datasheets/LED-yellow-XL-1608UYC-06-C965802.pdf) | ToF LEDs | Forward voltage 1.8-2.4 V at 20 mA |

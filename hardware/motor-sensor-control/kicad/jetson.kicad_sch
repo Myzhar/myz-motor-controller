@@ -338,7 +338,7 @@
   (global_label "GND" (shape passive) (at 205.74 41.91 0) (fields_autoplaced) (effects (font (size 1 1)) (justify left)) (uuid 3b6996ea-bdb0-5023-9da0-31b394c1d08a) (property "Intersheetrefs" "" (at 205.74 41.91 0) (effects (font (size 1.27 1.27)) hide)))
   (symbol (lib_id "Connector_Generic:Conn_01x03") (at 247.65 43.18 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid 1be9c04f-dab4-5fe2-a0a9-d9528a4aeb6b)
     (property "Reference" "J5" (at 250.19 35.14 0) (effects (font (size 1.27 1.27))))
-    (property "Value" "JETSON" (at 250.19 51.72 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "UART" (at 250.19 51.72 0) (effects (font (size 1.27 1.27))))
     (property "Footprint" "Connector_JST:JST_GH_BM03B-GHS-TBT_1x03-1MP_P1.25mm_Vertical" (at 247.65 43.18 0) (effects (font (size 1.27 1.27)) hide))
     (property "Datasheet" "~" (at 247.65 43.18 0) (effects (font (size 1.27 1.27)) hide))
     (property "Description" "Jetson UART: GND, TX to Jetson pin 10, RX from Jetson pin 8 (v1.2 pinout)" (at 247.65 43.18 0) (effects (font (size 1.27 1.27)) hide))

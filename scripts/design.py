@@ -37,12 +37,12 @@ FP = {
     "FUSE1206": "Fuse:Fuse_1206_3216Metric",
     "FUSE1812": "Fuse:Fuse_1812_4532Metric",
     "XTAL": "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm",
-    "SW": "Button_Switch_SMD:SW_SPST_TL3342",
+    "SW": "Button_Switch_SMD:SW_SPST_B3U-1000P",
     **{f"PA{n}": f"MyzharBot:JST_PA_B{n:02d}B-PASK-1_1x{n:02d}_P2.00mm_Vertical" for n in (2, 6)},      # from gen_footprints.py
     **{f"GH{n}": f"Connector_JST:JST_GH_BM{n:02d}B-GHS-TBT_1x{n:02d}-1MP_P1.25mm_Vertical" for n in (3, 4, 5, 6)},
     "H5": "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical",
     "H6": "Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical",
-    "RC": "Carrier:RC_Header_3x04_P2.54mm",
+    "RC": "Carrier:RC_Header_3x06_P2.54mm",
     "TP": "TestPoint:TestPoint_Pad_D1.0mm",
     "HOLE": "MountingHole:MountingHole_3.2mm_M3",
 }
@@ -130,10 +130,10 @@ part("Y1", "Device:Crystal_GND24", "8MHz", FP["XTAL"],
      "C2682775", "X32258MOB4SI")
 C("18pF", "OSC_IN", "GND", "HSE load capacitor")
 C("18pF", "OSC_OUT", "GND", "HSE load capacitor")
-part("SW1", "Switch:SW_Push", "RESET", FP["SW"], {"1": "NRST", "2": "GND"}, True, "RESET button", "C388295", "TS5215A 250gf")
+part("SW1", "Switch:SW_Push", "RESET", FP["SW"], {"1": "NRST", "2": "GND"}, True, "RESET button", "C231329", "Omron B3U-1000P")
 C("100nF", "NRST", "GND", "NRST filter")
 part("SW2", "Switch:SW_Push", "BOOT", FP["SW"], {"1": "BOOT_SW", "2": "+3V3"}, True,
-     "BOOT button: hold, press RESET, release = ROM bootloader on USART2", "C388295", "TS5215A 250gf")
+     "BOOT button: hold, press RESET, release = ROM bootloader on USART2", "C231329", "Omron B3U-1000P")
 R("330", "BOOT_SW", "BOOT0", "BOOT button series resistor")
 R("10k", "BOOT0", "GND", "BOOT0 pull-down: boot from flash")
 part("J8", "Connector_Generic:Conn_01x06", "SWD", FP["H6"],
@@ -224,7 +224,7 @@ part("U6", "74xGxx:74LVC1G17", "74LVC1G17", FP["SOT235"],
      "Schmitt buffer with power-off protection: a powered Jetson cannot back-feed PA3 (3.6 V pin, no "
      "injection allowed) while this board is off", "C202202", "SN74LVC1G17QDBVRQ1")
 C("100nF", "+3V3", "GND", "Decoupling U6")
-J("J5", "JETSON", "GH3", ["GND", "JET_TX_C", "JET_RX_C"],
+J("J5", "UART", "GH3", ["GND", "JET_TX_C", "JET_RX_C"],
   "Jetson UART: GND, TX to Jetson pin 10, RX from Jetson pin 8 (v1.2 pinout)")
 TP("JET_TX", "Test point Jetson TX")
 TP("JET_RX", "Test point Jetson RX")
@@ -243,18 +243,18 @@ for e in (1, 2):
          f"Encoder {e}, AMT102-V order B 5V A X G; takes the existing encoder cables (Dupont), no latch", "", "2.54 mm 1x5 header")
 
 # === RC receiver ==================================================================================
-group("RC receiver: 4 PWM channels on TIM1", "rc")
-for c in range(1, 5):
-    R("330", f"RC{c}_C", f"RC{c}", f"Series 330 ohm on RC{c}")
-    C("100pF", f"RC{c}", "GND", f"Filter on RC{c}")
-    R("100k", f"RC{c}_C", "GND", f"RC{c} pull-down, receiver unplugged = low")
+group("RC receiver: 6 PWM channels, 1 to 4 on TIM1, 5 on TIM5, 6 on EXTI14", "rc")
+for c in range(1, 7):       # channels 5 and 6 were added later: explicit references
+    R("330", f"RC{c}_C", f"RC{c}", f"Series 330 ohm on RC{c}", ref=f"R{77 + c}" if c > 4 else None)
+    C("100pF", f"RC{c}", "GND", f"Filter on RC{c}", ref=f"C{34 + c}" if c > 4 else None)
+    R("100k", f"RC{c}_C", "GND", f"RC{c} pull-down, receiver unplugged = low", ref=f"R{79 + c}" if c > 4 else None)
 rc = {}
-for c in range(4):
+for c in range(6):
     rc[str(3 * c + 1)] = f"RC{c + 1}_C"
     rc[str(3 * c + 2)] = "+5V_EXT"
     rc[str(3 * c + 3)] = "GND"
-part("J9", "Connector_Generic:Conn_01x12", "RC IN", FP["RC"], rc, False,
-     "RC receiver, 4 channels, S + - per row (v1.2 pinout)", "", "2.54 mm 3x4 header")
+part("J9", "Connector_Generic:Conn_01x18", "RC IN", FP["RC"], rc, False,
+     "RC receiver, 6 channels, S + - per row", "", "2.54 mm 3x6 header")
 
 # === Sonars =======================================================================================
 group("Sonars (HC-SR04): paired triggers from TIM15 through 5 V buffers, echoes on TIM8", "sonars")
@@ -274,20 +274,22 @@ for s in range(1, 5):
     J(f"J{9 + s}", f"SONAR{s}", "GH5", ["", "GND", f"US{s}_ECHO_C", f"US{s}_TRIG_C", "+5V_EXT"], f"HC-SR04 #{s}: not connected, GND, ECHO, TRIG, 5V")
 TP("US_TRIG_A", "Test point sonar 1/3 trigger, before the 5 V buffer", ref="TP11")
 TP("US_TRIG_B", "Test point sonar 2/4 trigger, before the 5 V buffer", ref="TP12")
+for s in range(1, 5):
+    TP(f"US{s}_ECHO", f"Test point sonar {s} echo, MCU side of the 1k", ref=f"TP{13 + s}")
 
 # === ToF ==========================================================================================
-group("ToF (VL53L4CD): I2C1 front, I2C3 rear, XSHUT and INT per sensor", "tof")
+group("ToF (VL53L4CD): I2C1 front, I2C3 rear, XSHUT per sensor, one shared INT line per pair", "tof")
 for bus in ("TOFF", "TOFR"):
     for sig in ("SCL", "SDA"):
         R("2k2", "+3V3_EXT", f"{bus}_{sig}", f"I2C pull-up {bus}_{sig}, on the sensor supply")
         R("100", f"{bus}_{sig}", f"{bus}_{sig}_C", f"Series 100 ohm on {bus}_{sig}: the cables run near the motors")
 for t in range(1, 5):
     bus = "TOFF" if t <= 2 else "TOFR"
-    R("10k", "+3V3_EXT", f"TOF{t}_INT", f"ToF {t} GPIO1 pull-up (open-drain output)")
+    R("10k", "+3V3_EXT", f"{bus}_INT", f"{bus}_INT pull-up, one of two in parallel: the GPIO1 outputs of a pair are open-drain and share the line")
     R("10k", "+3V3_EXT", f"TOF{t}_XSHUT", f"ToF {t} XSHUT pull-up to the sensor supply; drive the MCU pin open-drain, "
       "so XSHUT is never raised while the sensor supply is off (VL53L4CD power sequence)")
     R("330", f"TOF{t}_XSHUT", f"TOF{t}_XSHUT_C", f"Series 330 ohm on TOF{t}_XSHUT", ref=f"R{72 + t}")
-    R("330", f"TOF{t}_INT", f"TOF{t}_INT_C", f"Series 330 ohm on TOF{t}_INT", ref=f"R{76 + t}")
+    R("330", f"{bus}_INT", f"TOF{t}_INT_C", f"Series 330 ohm from ToF {t} GPIO1 to {bus}_INT", ref=f"R{76 + t}")
     J(f"J{13 + t}", f"TOF{t}", "GH6", ["+3V3_EXT", "GND", f"{bus}_SCL_C", f"{bus}_SDA_C", f"TOF{t}_INT_C", f"TOF{t}_XSHUT_C"],
       f"VL53L4CD #{t} ({'front' if t <= 2 else 'rear'}): 3V3, GND, SCL, SDA, INT, XSHUT, the pin order of the sensor module")
 
@@ -315,7 +317,7 @@ TP("CAN_TX", "Test point CAN TX", ref="TP8")
 TP("CAN_RX", "Test point CAN RX", ref="TP9")
 
 # === LEDs =========================================================================================
-group("LEDs: all sink current; PC13-PC15 together stay under 3 mA (2.3 mA worst case)", "leds")
+group("LEDs: all sink current; PC13-PC15 together stay under 3 mA (1.5 mA worst case)", "leds")
 R("3k3", "+5V", "LED_HB_A", "Heartbeat LED resistor, from 5 V, about 0.7 mA")
 part(nxt("D"), "Device:LED", "BLUE", FP["LED"], {"1": "LED_HB", "2": "LED_HB_A"}, True,
      "Heartbeat LED, PC13 open-drain", "C965807", "XL-1608UBC-04")
@@ -324,7 +326,7 @@ for i in range(1, 5):
     part(nxt("D"), "Device:LED", "RED", FP["LED"], {"1": f"LED_US{i}", "2": f"LED_US{i}_A"}, True,
          f"Sonar {i} LED", "C2286", "KT-0603R")
 for i in range(1, 5):
-    R("2k2", "+3V3", f"LED_TOF{i}_A", f"ToF {i} LED resistor, about 0.7 mA (ToF 3 and 4 are on PC14, PC15)")
+    R("2k2", "+3V3", f"LED_TOF{i}_A", f"ToF {i} LED resistor, about 0.7 mA (ToF 4 is on PC15)")
     part(nxt("D"), "Device:LED", "YELLOW", FP["LED"], {"1": f"LED_TOF{i}", "2": f"LED_TOF{i}_A"}, True,
          f"ToF {i} LED", "C965802", "XL-1608UYC-06")
 

@@ -16,6 +16,8 @@ The animated dashes show the direction of each signal and the LEDs blink. The SV
 
 ## Board
 
+**Layout in progress (2027-01-01)**: the board is being redesigned to 60 x 60 mm and 4 layers, with 6 RC channels. The schematic, the pin map and the part placement are updated; the KiCad PCB, the images and the manufacturing files below are still the previous 90 x 90 mm board and do not match the schematic. Do not order from them.
+
 90 x 90 mm, 2 layers, all the parts on the front. The layout is routed and passes KiCad's design rule check; no board has been built yet. The rulers on the four edges make a spare board useful on the bench.
 
 | Front, ruler in millimetres | Back, ruler in inches |
@@ -35,7 +37,7 @@ The animated dashes show the direction of each signal and the LEDs blink. The SV
 | Power panel | Two switches, two fuses, XT60E-F charging port | RUN / off / RECHARGE selector; POWER switch for the motors; 40 A fuse on the RUN output, 15 A recharge fuse; the port is female, with a protection cap. A voltmeter in the robot shows the 12 V output of the Jetson converter |
 | Charger | [ECO-WORTHY 12 V, 5 A or 10 A](https://it.eco-worthy.com/products/caricabatteria-ntelligente-automatico-da-5a-e-10a-12v-con-display-lcd-per-batterie-al-piombo-e-al-litio-lifepo4) | External, plugged into the XT60 port; use its lithium (LI) mode, 14.6 V |
 | Host | NVIDIA Jetson AGX Orin | 40-pin header UART, 3.3 V logic; the same UART reflashes the MCU through the ROM bootloader |
-| RC radio | Eachine TX6 and its PWM receiver | Manual override: the RC commands always win over the Jetson |
+| RC radio | Eachine TX6 and its PWM receiver, 6 channels | Manual override: the RC commands always win over the Jetson |
 | Sonars | 4x HC-SR04 | Obstacles that cameras and lidars miss (glass, mirrors); fired in pairs |
 | ToF sensors | 4x ST VL53L4CD | Hole detection at the corners; two I2C buses, front and rear |
 | CAN | CAN FD, TJA1051T/3 | Two daisy-chain connectors, 120 ohm termination by soldering R81 |
@@ -53,16 +55,16 @@ There is no level shifter on the inputs: every 5 V signal reaches a 5 V tolerant
 | Encoder 2 | TIM3, encoder mode | PB4 (A), PB5 (B), PD2 (index, TIM3_ETR) | J3 |
 | Sabertooth | USART1 | PC4 TX to S1, PA10 RX from S2 | J4: 5V, 0V, S1, S2, A1, A2 |
 | Jetson | USART2 (ROM bootloader port) | PA2 TX, PA3 RX | J5: GND, TX (to header pin 10), RX (from header pin 8) |
-| RC receiver | TIM1 capture | PC0, PA9, PC2, PA11 (CH1 to CH4) | J9, 4 rows S + - |
+| RC receiver | TIM1 capture (CH1 to CH4), TIM5 capture (CH5), EXTI (CH6) | PC0, PA9, PC2, PA11, PC12, PC14 | J9, 6 rows S + - |
 | E-stop monitor | GPIO/EXTI | PC10 (high = run, low = STOP) | J6: +5V, LOOP |
 | Sonar echoes | TIM8 capture, one timer for all four | PC6, PC7, PB9, PC9 | J10 to J13: not connected, GND, ECHO, TRIG, 5V |
 | Sonar triggers | TIM15 one-pulse, pairs 1/3 and 2/4 | PB14, PB15, through 5 V buffers | J10 to J13 |
-| ToF front | I2C1 | PA15 SCL, PB7 SDA | J14, J15: 3V3, GND, SDA, SCL, XSHUT, INT |
+| ToF front | I2C1 | PA15 SCL, PB7 SDA | J14, J15: 3V3, GND, SCL, SDA, INT, XSHUT |
 | ToF rear | I2C3 | PC8 SCL, PC11 SDA | J16, J17 |
 | ToF XSHUT 1 to 4 | GPIO, open-drain | PB0, PB1, PB2, PC5 | J14 to J17 |
-| ToF INT 1 to 4 | EXTI | PB11, PC12, PA0, PA1 | J14 to J17 |
+| ToF INT, one line per pair | EXTI | PB11 (front, ToF 1 and 2), PA0 (rear, ToF 3 and 4) | J14 to J17 |
 | CAN FD | FDCAN2 | PB12 RX, PB13 TX, PB10 silent mode | J7, J18: V+, CANH, CANL, GND; termination with R81 |
-| LEDs | GPIO, active low | PC13 (blue), PA4 to PA7 (red), PC1, PC3, PC14, PC15 (yellow) | |
+| LEDs | GPIO, active low | PC13 (blue), PA4 to PA7 (red), PC1, PC3, PA1, PC15 (yellow) | |
 | Debug | SWD + SWO | PA13, PA14, PB3, NRST | J8: 3V3, SWCLK, GND, SWDIO, NRST, SWO |
 | Boot and reset | | PB8 (BOOT0), NRST | BOOT and RESET buttons |
 

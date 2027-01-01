@@ -130,11 +130,11 @@ text(60, 616, "120 Ω termination: solder R81", "sub")
 for y, s in [(640, "CANH"), (662, "CANL")]:
     text(290, y, s, "pin", "end")
 # RC receiver
-a('<rect x="40" y="710" width="260" height="140" rx="8" class="box"/>')
+a('<rect x="40" y="710" width="260" height="146" rx="8" class="box"/>')
 text(60, 728, "RC receiver (Eachine TX6)", "title")
 text(60, 746, "PWM, powered from J9 +5V", "sub")
-for i in range(4):
-    text(290, 770 + 22 * i, f"CH{i + 1}", "pin", "end")
+for i in range(6):
+    text(290, 766 + 16 * i, f"CH{i + 1}", "pin", "end")
 # E-stop
 a('<rect x="40" y="880" width="260" height="60" rx="8" class="box"/>')
 text(60, 898, "E-stop switch", "title")
@@ -151,7 +151,8 @@ text(290, 922, "LOOP", "pin", "end")
 left = [(180, "PA2 USART2_TX"), (210, "PA3 USART2_RX"), (240, "GND"),
         (360, "3V3"), (395, "PA13 SWDIO"), (430, "PA14 SWCLK"), (465, "PB3 SWO"), (500, "NRST"), (530, "GND"),
         (640, "CANH"), (662, "CANL"),
-        (770, "PC0 TIM1_CH1"), (792, "PA9 TIM1_CH2"), (814, "PC2 TIM1_CH3"), (836, "PA11 TIM1_CH4"),
+        (766, "PC0 TIM1_CH1"), (782, "PA9 TIM1_CH2"), (798, "PC2 TIM1_CH3"), (814, "PA11 TIM1_CH4"),
+        (830, "PC12 TIM5_CH2"), (846, "PC14 EXTI14"),
         (900, "+5V (fused)"), (922, "LOOP · PC10 monitor")]
 for y, s in left:
     text(BX0 + 10, y, s, "bpin")
@@ -166,8 +167,8 @@ wire(f"M300,500 H{BX0}", C["dbg"], "flow")
 wire(f"M300,530 H{BX0}", C["gnd"])
 wire(f"M300,640 H{BX0}", C["can"], "flow bidir")
 wire(f"M300,662 H{BX0}", C["can"], "flow bidir")
-for i in range(4):
-    wire(f"M300,{770 + 22 * i} H{BX0}", C["rc"], "flow slow")
+for i in range(6):
+    wire(f"M300,{766 + 16 * i} H{BX0}", C["rc"], "flow slow")
 wire(f"M{BX0},900 H300", C["5v"])
 wire(f"M300,922 H{BX0}", C["estop"], "flow slow")
 for y, _ in left:
@@ -282,15 +283,13 @@ bottom = [   # ordered by first target, so that the wires do not cross
     ("PC9 ECHO4", C["sonar"], "in", [st(3, "ECHO")]),
     ("PA15 SCL1", C["i2c"], "out", [tt(0, "SCL"), tt(1, "SCL")]),
     ("PB7 SDA1", C["i2c"], "bi", [tt(0, "SDA"), tt(1, "SDA")]),
-    ("PB11 INT1", C["ctl"], "in", [tt(0, "INT")]),
+    ("PB11 INT1/2", C["ctl"], "in", [tt(0, "INT"), tt(1, "INT")]),
     ("PB0 XSHUT1", C["ctl"], "out", [tt(0, "XSH")]),
-    ("PC12 INT2", C["ctl"], "in", [tt(1, "INT")]),
     ("PB1 XSHUT2", C["ctl"], "out", [tt(1, "XSH")]),
     ("PC8 SCL3", C["i2c"], "out", [tt(2, "SCL"), tt(3, "SCL")]),
     ("PC11 SDA3", C["i2c"], "bi", [tt(2, "SDA"), tt(3, "SDA")]),
-    ("PA0 INT3", C["ctl"], "in", [tt(2, "INT")]),
+    ("PA0 INT3/4", C["ctl"], "in", [tt(2, "INT"), tt(3, "INT")]),
     ("PB2 XSHUT3", C["ctl"], "out", [tt(2, "XSH")]),
-    ("PA1 INT4", C["ctl"], "in", [tt(3, "INT")]),
     ("PC5 XSHUT4", C["ctl"], "out", [tt(3, "XSH")]),
 ]
 for k, (lab, col, d, targets) in enumerate(bottom):
@@ -303,6 +302,9 @@ for k, (lab, col, d, targets) in enumerate(bottom):
     if d == "in":   # sensor to board: draw from the first target up to the board
         tx, ty = targets[0]
         wire(f"M{tx},{ty} V{by} H{bx} V{BY1}", col, cls)
+        for tx2, ty2 in targets[1:]:
+            wire(f"M{tx2},{ty2} V{by} H{tx}", col, cls)
+            junction(tx, by, col)
     else:
         tx, ty = targets[0]
         wire(f"M{bx},{BY1} V{by} H{tx} V{ty}", col, cls)
@@ -321,7 +323,7 @@ leg = [
     (C["pwr"], "thick", "Battery / motor power"), (C["uart"], "flow", "UART to Jetson (3.3 V)"),
     (C["sabre"], "flow", "Packet Serial (Sabertooth)"), (C["enc"], "flow fast", "Encoder A/B/X, 5 V"),
     (C["dbg"], "flow", "SWD / SWO debug"), (C["3v3"], "", "3V3 target sense"),
-    (C["rc"], "flow slow", "RC PWM, TIM1 capture"), (C["estop"], "flow slow", "E-stop enable loop"),
+    (C["rc"], "flow slow", "RC PWM, 6 channels"), (C["estop"], "flow slow", "E-stop enable loop"),
     (C["sonar"], "flow", "Sonar trigger / echo"), (C["i2c"], "bidir", "ToF I2C (front, rear)"),
     (C["ctl"], "flow", "ToF XSHUT / INT"), (C["can"], "flow bidir", "CAN bus"),
 ]

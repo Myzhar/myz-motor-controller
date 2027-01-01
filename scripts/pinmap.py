@@ -19,6 +19,8 @@ PINMAP = {
  "PA9":  ("RC2",      "RC ch 2",                  "TIM1_CH2",   True),
  "PC2":  ("RC3",      "RC ch 3",                  "TIM1_CH3",   True),
  "PA11": ("RC4",      "RC ch 4",                  "TIM1_CH4",   True),
+ "PC12": ("RC5",      "RC ch 5",                  "TIM5_CH2",   True),
+ "PC14": ("RC6",      "RC ch 6, timed by EXTI14 (no timer on this pin)", None, True),
  "PC10": ("ESTOP",    "E-stop loop monitor, EXTI10: high = run, low = STOP", None, True),
  # Bumper
  "PC6":  ("US1_ECHO", "Sonar 1 echo",             "TIM8_CH1",   True),
@@ -35,10 +37,8 @@ PINMAP = {
  "PB1":  ("TOF2_XSHUT","ToF 2 XSHUT",             None,         False),
  "PB2":  ("TOF3_XSHUT","ToF 3 XSHUT",             None,         False),
  "PC5":  ("TOF4_XSHUT","ToF 4 XSHUT",             None,         False),
- "PB11": ("TOF1_INT", "ToF 1 GPIO1 interrupt, EXTI11", None,     False),
- "PC12": ("TOF2_INT", "ToF 2 GPIO1 interrupt, EXTI12", None,     False),
- "PA0":  ("TOF3_INT", "ToF 3 GPIO1 interrupt, EXTI0",  None,     False),
- "PA1":  ("TOF4_INT", "ToF 4 GPIO1 interrupt, EXTI1",  None,     False),
+ "PB11": ("TOFF_INT", "ToF 1 and 2 (front) GPIO1 interrupt, shared open-drain line, EXTI11", None, False),
+ "PA0":  ("TOFR_INT", "ToF 3 and 4 (rear) GPIO1 interrupt, shared open-drain line, EXTI0",   None, False),
  # LEDs
  "PC13": ("LED_HB",   "Heartbeat blue LED (open-drain, LED from 5 V)", None, True),
  "PA4":  ("LED_US1",  "Sonar 1 red LED",          None,         False),
@@ -47,7 +47,7 @@ PINMAP = {
  "PA7":  ("LED_US4",  "Sonar 4 red LED",          None,         False),
  "PC1":  ("LED_TOF1", "ToF 1 yellow LED",         None,         False),
  "PC3":  ("LED_TOF2", "ToF 2 yellow LED",         None,         False),
- "PC14": ("LED_TOF3", "ToF 3 yellow LED",         None,         False),
+ "PA1":  ("LED_TOF3", "ToF 3 yellow LED",         None,         False),
  "PC15": ("LED_TOF4", "ToF 4 yellow LED",         None,         False),
  # CAN mode
  "PB10": ("CAN_S",    "CAN transceiver S: low = normal, high = silent", None, False),

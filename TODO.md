@@ -34,7 +34,7 @@ The board is v2.0. The Motor IO Carrier v1.2 (WeAct module on a carrier) was a t
 | Power panel | RUN / off / RECHARGE selector, POWER switch (motors, Sabertooth and this board), 40 A fuse on the RUN output, 15 A recharge fuse, XT60E-F charging port (female, with cap); voltmeter on the DCDC-USB output | Already on the robot; RUN fuse to be reduced and a battery fuse to be added, see Phase 8 |
 | Host | NVIDIA Jetson AGX Orin | 40-pin header UART, 3.3 V logic through an SN74LVC4T245 buffer |
 | Debugger | ST-LINK/V2 (original) | SWD + SWO |
-| RC radio | Eachine TX6 (2.4 GHz, 6 channels, pistol grip) and its PWM receiver (4 to 14 V) | Manual override: RC commands beat the Jetson setpoints. CH1 to CH4 on J9 |
+| RC radio | Eachine TX6 (2.4 GHz, 6 channels, pistol grip) and its PWM receiver (4 to 14 V) | Manual override: RC commands beat the Jetson setpoints. All 6 channels on J9 |
 | Sonars | 4x HC-SR04 | 5 V, trigger at least 10 us, measurement cycle over 60 ms |
 | ToF sensors | 4x ST VL53L4CD (modules with a 6-pin header: VIN, GND, SCL, SDA, INT, LPn) | 1 to 1200 mm, up to 100 Hz, one default I2C address: XSHUT per sensor |
 | Level shifting | None on the inputs | 5 V signals go to 5 V tolerant (FT) pins through series resistors. Sonar triggers go out through two SN74LV1T34 at 5 V |
@@ -70,11 +70,13 @@ Layout and order:
 - [x] Silkscreen: board name and revision, "CERN-OHL-P v2", repository URL, pin map, test point map, rulers
 - [x] DRC: no error (2026-12-27); STEP export for Onshape
 - [x] Layout, DRC, STEP and JLCPCB files repeated after the connector change below (2027-01-01)
+- [x] New placement, 60 x 60 mm, approved by Walter (2027-01-01)
+- [ ] Route the 60 x 60 mm board on 4 layers, then repeat DRC, images, STEP and JLCPCB files
 - [ ] 3D review of the STEP model (after the connector change)
 - [x] JLCPCB files: Gerbers, BOM, CPL (`scripts/export_fab.py`)
 - [ ] After the connector change: real JLCPCB quote for 5 boards, 2 of them assembled; confirm the part rotations in the placement preview; check the STM32G474RET6 stock at JLCPCB first
 - [ ] Order the boards (needs explicit approval), after the firmware tests on the WeAct board (Phase 1b)
-- [ ] Order the hand-soldered parts: JST PA headers (1x 6-pin Sabertooth, 1x 2-pin E-stop), pin headers (2x 1x5 encoders, 1x6 SWD, 3x4 RC). The JST GH headers are surface mount: JLCPCB places them on the 2 assembled boards, the other 3 need them by hand
+- [ ] Order the hand-soldered parts: JST PA headers (1x 6-pin Sabertooth, 1x 2-pin E-stop), pin headers (2x 1x5 encoders, 1x6 SWD, 3x6 RC). The JST GH headers are surface mount: JLCPCB places them on the 2 assembled boards, the other 3 need them by hand
 - [ ] Cables: ready-made ones from AliExpress, no custom cables from LCSC (decided 2027-01-01). Needed: Sabertooth (PA, 6 wires: 5V, 0V, S1, S2, A1, A2), E-stop (PA, 2 wires, NC switch between the two pins), 4 sonars (GH 5, free wires at the sonar end, pin 1 not used: cut its wire), Jetson (GH 3), 4 ToF (GH 6), CAN (GH 4), RC. Before buying, check in the listing:
   - the real series: "PH 2.0" is not PA (same pitch, no latch, does not fit), and "1.25 mm" alone is often Molex PicoBlade (MX1.25), not GH. Look for "PA 2.0 with lock" (PAP-0nV-S) and "GH 1.25 with lock" (GHR-0nV-S)
   - wire size: 22 or 24 AWG and short for the Sabertooth supply, because the sensor feed has less than 0.1 V of margin in the worst case; 26 AWG for the GH cables
@@ -199,7 +201,7 @@ Setup tasks:
 
 The WeAct STM32G473CEU6 module, wired by hand to the real sensors, the Sabertooth and the Jetson. Same core, flash and peripherals as the STM32G474 (which adds the HRTIM, not used here).
 
-- [ ] Bench pin map for the 48-pin package, kept apart from the v2.0 one: PC0, PC1, PC2, PC3, PC5, PC7, PC8, PC9, PC12 and PD2 do not exist there, so RC 1 and 3, sonar echoes 2 and 4, the encoder 2 index, ToF I2C3 SCL, ToF INT 2, ToF XSHUT 4 and two yellow LEDs must move
+- [ ] Bench pin map for the 48-pin package, kept apart from the v2.0 one: PC0, PC1, PC2, PC3, PC5, PC7, PC8, PC9, PC12 and PD2 do not exist there, so RC 1, 3 and 5, sonar echoes 2 and 4, the encoder 2 index, ToF I2C3 SCL, ToF XSHUT 4 and two yellow LEDs must move
 - [ ] Check that solder bridges SB3 (PA9-PB6), SB5 (PA10-PB4), SB6 (PB6-CC1) and SB7 (PB4-CC2) are open
 - [ ] 5 V signals only on FT pins and through series resistors; encoders powered through a Schottky diode (PB4 and PB6 have a 5.0 V limit)
 - [ ] PA11 and PA12 are wired to the module's USB-C: do not use USB while they carry RC 4 and encoder 1 B
@@ -303,8 +305,8 @@ The ST-LINK/V2 does not power the board: power it from the Sabertooth while flas
 ## Phase 6b: RC override (Eachine TX6)
 
 - [ ] Bind the TX6 receiver, check its PWM levels and frame rate on the scope
-- [ ] Assign the channels: CH1 steering wheel, CH2 throttle trigger, CH3 takeover switch, CH4 spare or RC kill switch; channel roles as parameters
-- [ ] Pulse capture: TIM1 CH1 to CH4 in input capture on both edges at 1 MHz; a channel is valid with pulses of 800 to 2200 us, the last one less than 100 ms old
+- [ ] Assign the channels: CH1 steering wheel, CH2 throttle trigger, CH3 takeover switch, CH4 to CH6 spare or RC kill switch; channel roles as parameters
+- [ ] Pulse capture: TIM1 CH1 to CH4 in input capture on both edges at 1 MHz; a channel is valid with pulses of 800 to 2200 us, the last one less than 100 ms old. CH5: TIM5 CH2 (PC12), same settings. CH6: PC14 has no timer, EXTI14 on both edges with a timestamp from a free-running timer
 - [ ] Optional: serial receiver (SBUS with RX inversion, iBUS) on row 1 through LPUART1_RX on PC0
 - [ ] Arbitration: RC valid + takeover switch on = RC mode, Jetson setpoints ignored, arcade mix of steering and throttle to the two tracks
 - [ ] RC link lost in RC mode = stop (no automatic fallback to the Jetson); takeover off + explicit enable from the Jetson gives control back
@@ -318,7 +320,7 @@ The ST-LINK/V2 does not power the board: power it from the Sabertooth while flas
 - [ ] Sonar echoes: TIM8 CH1 to CH4, both edges, prescaler 169 (1 us tick), 16-bit unsigned subtraction for the wrap; timeout after 38 ms = no echo
 - [ ] ToF start-up: all XSHUT low (open-drain outputs), release one sensor at a time and give it its own I2C address
 - [ ] Remove the protective film from each ToF sensor: it changes the readings
-- [ ] ToF ranging: continuous mode, data-ready interrupts on the four INT lines; "no return" counts as a hole
+- [ ] ToF ranging: continuous mode, data-ready interrupts on two shared lines (front PB11, rear PA0): active low, ask both sensors of the pair, read the line again after clearing, poll the pair if it stays low; "no return" counts as a hole
 - [ ] I2C robustness: timeouts and bus recovery (9 clock pulses), sensor re-init after a fault
 - [ ] Bumper policy on the MCU: obstacle or hole in the direction of travel stops or limits the motors without the Jetson; thresholds as parameters; an explicit override from the Jetson or the RC
 - [ ] Red and yellow LEDs follow the sonar and ToF states
@@ -421,6 +423,11 @@ The ST-LINK/V2 does not power the board: power it from the Sabertooth while flas
 | 2027-01-01 | E-stop switch: latching mushroom button on the panel, NC contact on J6; the POWER switch is the backup | Decided by Walter. It stops the motors with the battery connected, so the braking energy has somewhere to go, and the board stays on |
 | 2027-01-01 | Encoder connectors J2, J3: 2.54 mm pin headers instead of JST GH 5-pin | Decided by Walter; the existing Dupont cables plug in with no splice. Accepted cost: no latch and no key |
 | 2027-01-01 | Sonars on JST GH 5-pin, pin 1 open and pin 2 GND | Decided by Walter; placed by JLCPCB, latch, and no other function uses 5 pins. The pin order protects the 5 V feed even if a CAN plug is forced in |
+| 2027-01-01 | Board 60 x 60 mm, 4 layers, instead of 90 x 90 mm, 2 layers | Decided by Walter; the GH connectors leave room. Small price difference; the rulers go, except the metric one on the back |
+| 2027-01-01 | RC receiver with 6 channels, on PC12 (TIM5) and PC14 (EXTI) for the two new ones | Decided by Walter; the TX6 receiver has 6 independent channels |
+| 2027-01-01 | ToF interrupts shared: one line for the front pair, one for the rear pair | Frees two pins and keeps the hardware interrupt on all four sensors, as ST recommends; GPIO1 is open-drain |
+| 2027-01-01 | RESET and BOOT: Omron B3U-1000P instead of TS5215A | Smaller, they fit side by side above the MCU |
+| 2027-01-01 | Test points for the four sonar echoes; all the test points on the back | Asked by Walter; the front has no room |
 
 ## Open questions
 

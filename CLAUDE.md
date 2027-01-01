@@ -9,14 +9,14 @@ The main design is the **MyzharBot Motor and Sensor Control v2.0**: one board wi
 
 - reads 2x CUI AMT102-V encoders and drives a Sabertooth 2x32 over Packet Serial, with telemetry;
 - talks to a Jetson AGX Orin over UART;
-- takes an RC receiver (Eachine TX6, 4 PWM channels) with priority over the Jetson;
+- takes an RC receiver (Eachine TX6, 6 PWM channels) with priority over the Jetson;
 - reads the bumper: 4x HC-SR04 sonars and 4x VL53L4CD ToF sensors (hole detection);
 - has CAN FD, a hardware E-stop, 9 status LEDs.
 
 It merges two earlier designs: the Motor IO Carrier v1.2 (WeAct STM32G473CEU6 module on a carrier) and the
 ultrasonic bumper board redesign. **v1.2 was a transition design and will not be built**: the owner goes directly to v2.0. The WeAct module alone, without the carrier, is the firmware test bench.
 
-Status: v2.0 pin map and schematic are done and checked. PCB layout is routed and passes DRC (`check_pcb.py`), not built. **Firmware is not written.**
+Status: v2.0 pin map and schematic are done and checked. The PCB is being redesigned to 60 x 60 mm on 4 layers (2027-01-01): `placement.json` and `gen_pcb.py` hold the approved placement; the KiCad PCB, images and `manufacturing/` are still the old 90 x 90 mm board until the new one is routed. **Firmware is not written.**
 
 ## Working rules (the owner's, apply them every time)
 
@@ -83,7 +83,7 @@ All the checks must print `RESULT: PASS`. Then update `hardware/motor-sensor-con
 - **E-stop monitor resistor (R10) stays at 10k or more**: PC10 is an output in the ROM bootloader and could re-enable the motors through 1k.
 - **3.3 V regulator**: LDL1117S33R, SOT-223. Not the AP2112K (too hot in SOT-23-5), not the AMS1117 (needs a tantalum output capacitor).
 - **Hardware E-stop**: NC switch in a 5 V loop to Sabertooth A1/A2 (DIP switch 6 OFF enables its emergency stops); PC10 only monitors. Sabertooth connector J4 has 6 pins.
-- **Pins**: encoders on TIM4 and TIM3 (frees PB3 for SWO), RC on TIM1, the 4 sonar echoes on one timer (TIM8), triggers in pairs 1/3 and 2/4 from TIM15 one-pulse through SN74LV1T34 buffers, Sabertooth on USART1, Jetson on USART2, ToF on I2C1 (front) and I2C3 (rear) with XSHUT and INT per sensor, CAN FD on FDCAN2 (PB12/PB13) with a TJA1051T/3.
+- **Pins**: encoders on TIM4 and TIM3 (frees PB3 for SWO), RC 1 to 4 on TIM1, RC 5 on PC12 (TIM5), RC 6 on PC14 (EXTI, no timer), the 4 sonar echoes on one timer (TIM8), triggers in pairs 1/3 and 2/4 from TIM15 one-pulse through SN74LV1T34 buffers, Sabertooth on USART1, Jetson on USART2, ToF on I2C1 (front) and I2C3 (rear) with XSHUT per sensor and one shared INT line per pair (front PB11, rear PA0), CAN FD on FDCAN2 (PB12/PB13) with a TJA1051T/3.
 - **Connectors**: JST headers with a latch, all top entry. PA (2.0 mm, hand soldered) for Sabertooth 6, E-stop 2; GH (1.25 mm, placed by JLCPCB) for Jetson 3, CAN 4, sonars 5, ToF 6. The encoders (J2, J3) are the exception: 2.54 mm 1x5 pin headers, hand soldered, because the owner reuses the existing Dupont cables (decided 2027-01-01); no latch, no key. No two functions share a JST plug, so a CAN plug with 24 V on pin 1 fits only the CAN connectors. Sonar pin order: not connected, GND, ECHO, TRIG, 5V; keep it, so a CAN plug forced in meets an open pin or GND with its V+, never 5 V. ToF pin order is the sensor module's: 3V3, GND, SCL, SDA, INT, XSHUT.
 - **CAN connectors**: V+, CANH, CANL, GND (ODrive and Pixhawk order). V+ (`CAN_V+`) only joins J7 to J18, 30 V and 1 A maximum: never connect it to anything else on the board. Termination: 120 ohm (R55) in series with R81, a 0R pad that is **not fitted** (`fitted=False` in `design.py`).
 - **Removed**: LOG UART, AUX connector, the 74LVC125 RC buffer and jumper JP1 of v1.2.

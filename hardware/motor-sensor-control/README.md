@@ -37,6 +37,8 @@ The scripts live in the repo's top-level [scripts](../../scripts) folder. Regene
 
 ## Board preview
 
+**Layout in progress (2027-01-01)**: the board is being redesigned to 60 x 60 mm and 4 layers, with 6 RC channels. The schematic, the pin map and the part placement are updated; the KiCad PCB, the images and the manufacturing files below are still the previous 90 x 90 mm board and do not match the schematic. Do not order from them.
+
 90 x 90 mm, 2 layers, all the parts on the front. The small parts of each connector sit together in straight rows, turned the same way. The layout is routed and passes KiCad's design rule check; no board has been built yet. The rulers on the four edges make a spare board useful on the bench. The images come from `scripts/render_pcb.py`.
 
 | Front, ruler in millimetres | Back, ruler in inches |
@@ -56,7 +58,7 @@ flowchart LR
   subgraph MCU[STM32G474RET6, LQFP64]
   end
   ENC[2x AMT102-V<br/>TIM4, TIM3 encoder + index] --> MCU
-  RC[RC receiver 4 ch<br/>TIM1 capture] --> MCU
+  RC[RC receiver 6 ch<br/>TIM1, TIM5, EXTI] --> MCU
   ESTOP[E-stop switch, NC] -->|5 V enable loop| A12[Sabertooth A1/A2<br/>hardware stop]
   ESTOP -->|monitor| MCU
   MCU <-->|USART1| SAB[Sabertooth 2x32]
@@ -99,6 +101,7 @@ All 52 I/O are used. `scripts/pinmap.py` is the source of truth; `scripts/verify
 | Encoder 1 A / B / index | PB6 / PA12 / PA8 | TIM4 CH1 / CH2 / ETR | yes |
 | Encoder 2 A / B / index | PB4 / PB5 / PD2 | TIM3 CH1 / CH2 / ETR | yes |
 | RC ch 1-4 | PC0 / PA9 / PC2 / PA11 | TIM1 CH1-CH4 | yes |
+| RC ch 5 / 6 | PC12 / PC14 | TIM5 CH2 / EXTI14 (no timer on PC14) | yes |
 | Sabertooth S1 / S2 | PC4 (TX) / PA10 (RX) | USART1 | RX yes |
 | Jetson UART TX / RX | PA2 / PA3 | USART2 | no (3.3 V link) |
 | CAN RX / TX | PB12 / PB13 | FDCAN2, to a TJA1051T/3 | n/a |
@@ -113,7 +116,7 @@ All 52 I/O are used. `scripts/pinmap.py` is the source of truth; `scripts/verify
 | ToF front I2C SCL / SDA | PA15 / PB7 | I2C1 | n/a |
 | ToF rear I2C SCL / SDA | PC8 / PC11 | I2C3 | n/a |
 | ToF XSHUT 1-4 | PB0 / PB1 / PB2 / PC5 | GPIO out | n/a |
-| ToF INT 1-4 (GPIO1) | PB11 / PC12 / PA0 / PA1 | EXTI11 / 12 / 0 / 1 | n/a |
+| ToF INT (GPIO1), front pair / rear pair | PB11 / PA0 | EXTI11 / EXTI0, shared open-drain lines | n/a |
 
 ToF 1-2 are the front pair on I2C1, ToF 3-4 the rear pair on I2C3.
 
@@ -123,7 +126,7 @@ ToF 1-2 are the front pair on I2C1, ToF 3-4 the rear pair on I2C3.
 |---|---|---|
 | Heartbeat, blue | PC13 | Open-drain, LED anode on 5 V (blue Vf is close to 3 V) |
 | Sonar LEDs, red 1-4 | PA4 / PA5 / PA6 / PA7 | Active low from 3.3 V |
-| ToF LEDs, yellow 1-4 | PC1 / PC3 / PC14 / PC15 | Active low from 3.3 V |
+| ToF LEDs, yellow 1-4 | PC1 / PC3 / PA1 / PC15 | Active low from 3.3 V |
 | SWDIO / SWCLK / SWO | PA13 / PA14 / PB3 | SWO is always available: JP1 from v1.2 goes away |
 | BOOT0 | PB8 | 10k pull-down; BOOT button (SW2) to 3.3 V through 330 Ω |
 | NRST | PG10 | RESET button (SW1) to GND, 100 nF, debug header |
@@ -137,7 +140,8 @@ ToF 1-2 are the front pair on I2C1, ToF 3-4 the rear pair on I2C3.
 - The bumper design read the 4 echoes on 4 timers (TIM4, TIM2, TIM3, TIM15), because of the 48-pin package. Here TIM8 reads all 4: each channel has its own capture register and captures both edges, so overlapping pulses are timed independently.
 - Triggers stay in pairs (sonars 1/3 and 2/4, the old firmware's alternating pairs), generated in hardware by TIM15 one-pulse mode.
 - The AUX connector and the LOG UART are removed; SWO and the Jetson UART cover logging.
-- CAN FD added on FDCAN2 (PB12/PB13), which moves ToF INT 1 and 2 to PB11 and PC12.
+- CAN FD added on FDCAN2 (PB12/PB13), which moves the front ToF interrupt to PB11.
+- RC channels 5 and 6 added (2027-01-01): the four ToF INT lines became two, one per pair, which frees PC12 and PA1; the ToF 3 LED moves from PC14 to PA1. PC12 and PC14 are FT pins (DS12712), so the two channels use the same input circuit as the others.
 
 ## Design rules and caveats
 
@@ -145,9 +149,9 @@ ToF 1-2 are the front pair on I2C1, ToF 3-4 the rear pair on I2C3.
 - **Sonar timing**: TIM8 at 170 MHz with prescaler 169 gives a 1 µs tick. The 16-bit counter wraps every 65.5 ms, longer than the HC-SR04's 38 ms "no echo" pulse, so a 16-bit unsigned subtraction handles the wrap. This also removes the old firmware's 9.86 µs tick (1.4% range error).
 - **Trigger buffers**: two SN74LV1T34 (LCSC C100024), powered at 5 V, drive the triggers at 5 V levels from 3.3 V inputs. The HC-SR04 often works with 3.3 V triggers, but nothing guarantees it.
 - **Echo inputs**: 5 V echo straight into 5 V tolerant pins, through a 1k series resistor, with a 10k pull-down on the connector side so an unplugged sensor reads low. The bumper design's 4 echo buffers are not needed on these pins.
-- **ToF interrupts**: VL53L4CD GPIO1 is an open-drain output; 10k pull-up to 3.3 V on each INT line, as ST recommends. One line per sensor, so no wired-OR decoding is needed. Each XSHUT has a 10k pull-up too, so it never floats. The I2C, INT and XSHUT pull-ups go to the fused sensor supply, and the firmware drives XSHUT open-drain: ST requires XSHUT to rise only when the sensor supply is on.
+- **ToF interrupts**: VL53L4CD GPIO1 is an open-drain output; the two sensors of a pair share one line, each through 330 Ω, with two 10k pull-ups to 3.3 V in parallel. The firmware must keep the default active-low polarity, ask both sensors of the pair when the line goes low, and read the line again after clearing: if the other sensor still holds it low there is no new edge. A sensor that holds the line low forever takes the interrupt from its partner too: fall back to polling that pair. Each XSHUT has a 10k pull-up too, so it never floats. The I2C, INT and XSHUT pull-ups go to the fused sensor supply, and the firmware drives XSHUT open-drain: ST requires XSHUT to rise only when the sensor supply is on.
 - **I2C**: 2.2k pull-ups to the sensor 3.3 V and 100 Ω series resistors on each bus, because the cables run near the motors; the firmware needs I2C bus recovery (timeout, then 9 clock pulses). The ToF connectors carry fused 3.3 V, so the sensor boards must accept a 3.3 V supply.
-- **LEDs**: all sink current. PC13-PC15 must never source current (DS12712: they sit behind a 3 mA power switch), so the whole LED bank is active low. The three LEDs on PC13-PC15 (blue, yellow 3 and 4) sink 2.3 mA in total in the worst case (3.3k for the blue one, 2.2k for all four yellow ones); the red LEDs run at about 2 mA.
+- **LEDs**: all sink current. PC13-PC15 must never source current (DS12712: they sit behind a 3 mA power switch), so the whole LED bank is active low. The two LEDs on PC13 and PC15 (blue, yellow 4) sink about 1.5 mA in total in the worst case (3.3k for the blue one, 2.2k for all four yellow ones); the red LEDs run at about 2 mA.
 - **No SBUS / iBUS**: RC1 on PC0 can also be LPUART1_RX, so a serial receiver stays possible on RC1 as a firmware option.
 - **UCPD dead battery**: a high level on PA9 or PA10 at reset enables the Type-C pull-downs on PB4 and PB6 (encoder A inputs). The firmware must call `HAL_PWREx_DisableUCPDDeadBattery()` first thing in `main()`. The encoders drive push-pull, so this only matters during boot.
 - **Firmware update without a probe**: USART2 on PA2/PA3 is one of the system bootloader ports. Hold BOOT, press and release RESET, release BOOT: the ROM bootloader then waits on USART2 and the Jetson reflashes the MCU over the normal UART cable (stm32flash). A firmware command (planned, not implemented yet) can also jump to the ROM bootloader when the Jetson asks, so a working board can be updated without touching it; the buttons cover a broken firmware. This keeps the option bytes at their defaults (nSWBOOT0 = 1, BOOT0 taken from PB8). The ROM bootloader also listens on USART1 (PA9/PA10) and USART3 (PC10/PC11); the Sabertooth only answers requests and the RC PWM on PA9 is not a 0x7F sync byte, so a wrong port lock is unlikely, but the first bring-up should confirm it. In the bootloader PC10 is an output (USART3 TX, AN2606), so the E-stop monitor resistor (R10) must stay at 10k or more: it limits what PC10 can put on an open E-stop loop to about 0.6 V. PB13 (CAN TX) gets a pull-down there, so a 2.2k pull-up (R68) keeps the CAN bus recessive. Known risk: the ROM bootloader also enables USB on PA11/PA12 (RC4 and encoder 1 B here), and ST forum users report that activity on those pins can stop the UART bootloader from answering on G4 parts, with no official fix. If USART2 does not answer, unplug the RC receiver and encoder 1 while flashing, or flash over SWD.
@@ -189,17 +193,17 @@ KiCad's ERC reports 0 errors and 0 warnings on all the sheets (2027-01-01, after
 |---|---|---|---|
 | J2, J3 | Encoders | 2.54 mm 1x5 | B, 5V, A, X, GND (v1.2 pinout, AMT102-V order). Plain pin header for the existing encoder cables (Dupont): no latch and no key |
 | J4 | Sabertooth | JST PA 6 | 5V (4.85 to 5.15 V, BEC, powers the board), 0V, S1, S2, A1, A2 |
-| J5 | Jetson | JST GH 3 | GND, TX, RX (v1.2 pinout) |
+| J5 | UART to the Jetson | JST GH 3 | GND, TX, RX (v1.2 pinout) |
 | J6 | E-stop | JST PA 2 | +5V (fused), LOOP: NC switch in series with the Sabertooth enable |
 | J7, J18 | CAN | JST GH 4 | V+ (passed through only), CANH, CANL, GND; in parallel, to daisy-chain the bus. Same order as ODrive and Pixhawk |
 | R81 | CAN termination | 0603 pad, not fitted | Soldered = 120 Ω across CANH/CANL (only on the boards at the two ends of the bus) |
 | J8 | SWD | 2.54 mm 1x6 | 3V3 (VTref), SWCLK, GND, SWDIO, NRST, SWO, for the ST-LINK/V2 |
-| J9 | RC ch 1-4 | 2.54 mm 3x4 | S, +5V, GND per row (v1.2 pinout) |
+| J9 | RC ch 1-6 | 2.54 mm 3x6 | S, +5V, GND per row |
 | J10-J13 | Sonars 1-4 | JST GH 5 | not connected, GND, ECHO, TRIG, 5V: pins 2 to 5 are the HC-SR04 pins in reverse, for a cable with no crossed wires |
 | J14-J17 | ToF 1-4 | JST GH 6 | 3V3, GND, SCL, SDA, INT, XSHUT: the order of the VL53L4CD module (VIN, GND, SCL, SDA, INT, LPn), for a straight-through cable |
-| SW1 | RESET | SMD tactile switch | NRST to GND |
-| SW2 | BOOT | SMD tactile switch | BOOT0 to 3.3 V through 330 Ω |
-| TP1-TP13 | Test pads | | +5V, +3V3, GND, SAB_S1, SAB_S2, JET_TX, JET_RX, CAN_TX, CAN_RX, ESTOP, US_TRIG_A, US_TRIG_B, GND (in this order; signals on the MCU side, 3.3 V; also listed on the back of the board) |
+| SW1 | RESET | SMD tactile switch, Omron B3U-1000P | NRST to GND |
+| SW2 | BOOT | SMD tactile switch, Omron B3U-1000P | BOOT0 to 3.3 V through 330 Ω |
+| TP1-TP17 | Test pads, on the back | | +5V, +3V3, GND, SAB_S1, SAB_S2, JET_TX, JET_RX, CAN_TX, CAN_RX, ESTOP, US_TRIG_A, US_TRIG_B, GND, US1_ECHO to US4_ECHO (in this order; signals on the MCU side; each name is printed beside its pad). The sonar echoes swing to 5 V |
 
 All the JST headers are top entry and have a latch. PA (2.0 mm pitch, 3 A with 22 AWG) is used for the Sabertooth and the E-stop and is soldered by hand; GH (1.25 mm pitch, 1 A with 26 AWG) carries the signal cables and is placed by JLCPCB. No two functions share a JST plug: a CAN plug, which may have 24 V on pin 1, fits only J7 and J18. The sonars have 5 pins for 4 wires for this reason. A CAN plug forced into a sonar header would put its V+ (up to 24 V) on pin 1, which is open, or on pin 2, GND, never on the 5 V feed. Pin 1 is at the marked corner of each header.
 

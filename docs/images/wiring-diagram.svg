@@ -91,13 +91,15 @@
 <text x="60" y="620" class="sub" text-anchor="start" >120 Ω termination: solder R81</text>
 <text x="290" y="644" class="pin" text-anchor="end" >CANH</text>
 <text x="290" y="666" class="pin" text-anchor="end" >CANL</text>
-<rect x="40" y="710" width="260" height="140" rx="8" class="box"/>
+<rect x="40" y="710" width="260" height="146" rx="8" class="box"/>
 <text x="60" y="732" class="title" text-anchor="start" >RC receiver (Eachine TX6)</text>
 <text x="60" y="750" class="sub" text-anchor="start" >PWM, powered from J9 +5V</text>
-<text x="290" y="774" class="pin" text-anchor="end" >CH1</text>
-<text x="290" y="796" class="pin" text-anchor="end" >CH2</text>
-<text x="290" y="818" class="pin" text-anchor="end" >CH3</text>
-<text x="290" y="840" class="pin" text-anchor="end" >CH4</text>
+<text x="290" y="770" class="pin" text-anchor="end" >CH1</text>
+<text x="290" y="786" class="pin" text-anchor="end" >CH2</text>
+<text x="290" y="802" class="pin" text-anchor="end" >CH3</text>
+<text x="290" y="818" class="pin" text-anchor="end" >CH4</text>
+<text x="290" y="834" class="pin" text-anchor="end" >CH5</text>
+<text x="290" y="850" class="pin" text-anchor="end" >CH6</text>
 <rect x="40" y="880" width="260" height="60" rx="8" class="box"/>
 <text x="60" y="902" class="title" text-anchor="start" >E-stop switch</text>
 <text x="60" y="920" class="sub" text-anchor="start" >NC, external, on J6</text>
@@ -119,10 +121,12 @@
 <text x="490" y="534" class="bpin" text-anchor="start" >GND</text>
 <text x="490" y="644" class="bpin" text-anchor="start" >CANH</text>
 <text x="490" y="666" class="bpin" text-anchor="start" >CANL</text>
-<text x="490" y="774" class="bpin" text-anchor="start" >PC0 TIM1_CH1</text>
-<text x="490" y="796" class="bpin" text-anchor="start" >PA9 TIM1_CH2</text>
-<text x="490" y="818" class="bpin" text-anchor="start" >PC2 TIM1_CH3</text>
-<text x="490" y="840" class="bpin" text-anchor="start" >PA11 TIM1_CH4</text>
+<text x="490" y="770" class="bpin" text-anchor="start" >PC0 TIM1_CH1</text>
+<text x="490" y="786" class="bpin" text-anchor="start" >PA9 TIM1_CH2</text>
+<text x="490" y="802" class="bpin" text-anchor="start" >PC2 TIM1_CH3</text>
+<text x="490" y="818" class="bpin" text-anchor="start" >PA11 TIM1_CH4</text>
+<text x="490" y="834" class="bpin" text-anchor="start" >PC12 TIM5_CH2</text>
+<text x="490" y="850" class="bpin" text-anchor="start" >PC14 EXTI14</text>
 <text x="490" y="904" class="bpin" text-anchor="start" >+5V (fused)</text>
 <text x="490" y="926" class="bpin" text-anchor="start" >LOOP · PC10 monitor</text>
 <path d="M480,180 H300" class="w flow" stroke="#1f77b4" />
@@ -136,10 +140,12 @@
 <path d="M300,530 H480" class="w " stroke="#444444" />
 <path d="M300,640 H480" class="w flow bidir" stroke="#1a9e77" />
 <path d="M300,662 H480" class="w flow bidir" stroke="#1a9e77" />
-<path d="M300,770 H480" class="w flow slow" stroke="#17becf" />
-<path d="M300,792 H480" class="w flow slow" stroke="#17becf" />
+<path d="M300,766 H480" class="w flow slow" stroke="#17becf" />
+<path d="M300,782 H480" class="w flow slow" stroke="#17becf" />
+<path d="M300,798 H480" class="w flow slow" stroke="#17becf" />
 <path d="M300,814 H480" class="w flow slow" stroke="#17becf" />
-<path d="M300,836 H480" class="w flow slow" stroke="#17becf" />
+<path d="M300,830 H480" class="w flow slow" stroke="#17becf" />
+<path d="M300,846 H480" class="w flow slow" stroke="#17becf" />
 <path d="M480,900 H300" class="w " stroke="#d62728" />
 <path d="M300,922 H480" class="w flow slow" stroke="#e6550d" />
 <circle cx="300" cy="180" r="3.5" fill="#333" class="dot"/>
@@ -164,14 +170,18 @@
 <circle cx="480" cy="640" r="3.5" fill="#333" class="dot"/>
 <circle cx="300" cy="662" r="3.5" fill="#333" class="dot"/>
 <circle cx="480" cy="662" r="3.5" fill="#333" class="dot"/>
-<circle cx="300" cy="770" r="3.5" fill="#333" class="dot"/>
-<circle cx="480" cy="770" r="3.5" fill="#333" class="dot"/>
-<circle cx="300" cy="792" r="3.5" fill="#333" class="dot"/>
-<circle cx="480" cy="792" r="3.5" fill="#333" class="dot"/>
+<circle cx="300" cy="766" r="3.5" fill="#333" class="dot"/>
+<circle cx="480" cy="766" r="3.5" fill="#333" class="dot"/>
+<circle cx="300" cy="782" r="3.5" fill="#333" class="dot"/>
+<circle cx="480" cy="782" r="3.5" fill="#333" class="dot"/>
+<circle cx="300" cy="798" r="3.5" fill="#333" class="dot"/>
+<circle cx="480" cy="798" r="3.5" fill="#333" class="dot"/>
 <circle cx="300" cy="814" r="3.5" fill="#333" class="dot"/>
 <circle cx="480" cy="814" r="3.5" fill="#333" class="dot"/>
-<circle cx="300" cy="836" r="3.5" fill="#333" class="dot"/>
-<circle cx="480" cy="836" r="3.5" fill="#333" class="dot"/>
+<circle cx="300" cy="830" r="3.5" fill="#333" class="dot"/>
+<circle cx="480" cy="830" r="3.5" fill="#333" class="dot"/>
+<circle cx="300" cy="846" r="3.5" fill="#333" class="dot"/>
+<circle cx="480" cy="846" r="3.5" fill="#333" class="dot"/>
 <circle cx="300" cy="900" r="3.5" fill="#333" class="dot"/>
 <circle cx="480" cy="900" r="3.5" fill="#333" class="dot"/>
 <circle cx="300" cy="922" r="3.5" fill="#333" class="dot"/>
@@ -355,94 +365,92 @@
 <text x="1477" y="1180" class="sub" text-anchor="middle" >VL53L4CD</text>
 <text x="1477" y="1198" class="title" text-anchor="middle" >#4 rear</text>
 <text x="654" y="952" class="vpin" transform="rotate(-90 654 952)">PB14 TRIG A</text>
-<path d="M650,960 V1102.5 H514 V1130" class="w flow" stroke="#bcbd22" />
-<path d="M514,1102.5 H778 V1130" class="w flow" stroke="#bcbd22" />
-<circle cx="514" cy="1102.5" r="5" fill="#bcbd22" class="dot"/>
+<path d="M650,960 V1087.5 H514 V1130" class="w flow" stroke="#bcbd22" />
+<path d="M514,1087.5 H778 V1130" class="w flow" stroke="#bcbd22" />
+<circle cx="514" cy="1087.5" r="5" fill="#bcbd22" class="dot"/>
 <circle cx="650" cy="960" r="3.5" fill="#333" class="dot"/>
 <circle cx="514" cy="1130" r="3.5" fill="#333" class="dot"/>
 <circle cx="778" cy="1130" r="3.5" fill="#333" class="dot"/>
 <text x="673" y="952" class="vpin" transform="rotate(-90 673 952)">PC6 ECHO1</text>
-<path d="M546,1130 V1095.0 H669 V960" class="w flow slow" stroke="#bcbd22" />
+<path d="M546,1130 V1080.0 H669 V960" class="w flow slow" stroke="#bcbd22" />
 <circle cx="669" cy="960" r="3.5" fill="#333" class="dot"/>
 <circle cx="546" cy="1130" r="3.5" fill="#333" class="dot"/>
 <text x="692" y="952" class="vpin" transform="rotate(-90 692 952)">PB15 TRIG B</text>
-<path d="M688,960 V1087.5 H646 V1130" class="w flow" stroke="#bcbd22" />
-<path d="M646,1087.5 H910 V1130" class="w flow" stroke="#bcbd22" />
-<circle cx="646" cy="1087.5" r="5" fill="#bcbd22" class="dot"/>
+<path d="M688,960 V1072.5 H646 V1130" class="w flow" stroke="#bcbd22" />
+<path d="M646,1072.5 H910 V1130" class="w flow" stroke="#bcbd22" />
+<circle cx="646" cy="1072.5" r="5" fill="#bcbd22" class="dot"/>
 <circle cx="688" cy="960" r="3.5" fill="#333" class="dot"/>
 <circle cx="646" cy="1130" r="3.5" fill="#333" class="dot"/>
 <circle cx="910" cy="1130" r="3.5" fill="#333" class="dot"/>
 <text x="711" y="952" class="vpin" transform="rotate(-90 711 952)">PC7 ECHO2</text>
-<path d="M678,1130 V1080.0 H707 V960" class="w flow slow" stroke="#bcbd22" />
+<path d="M678,1130 V1065.0 H707 V960" class="w flow slow" stroke="#bcbd22" />
 <circle cx="707" cy="960" r="3.5" fill="#333" class="dot"/>
 <circle cx="678" cy="1130" r="3.5" fill="#333" class="dot"/>
 <text x="730" y="952" class="vpin" transform="rotate(-90 730 952)">PB9 ECHO3</text>
-<path d="M810,1130 V1072.5 H726 V960" class="w flow slow" stroke="#bcbd22" />
+<path d="M810,1130 V1057.5 H726 V960" class="w flow slow" stroke="#bcbd22" />
 <circle cx="726" cy="960" r="3.5" fill="#333" class="dot"/>
 <circle cx="810" cy="1130" r="3.5" fill="#333" class="dot"/>
 <text x="749" y="952" class="vpin" transform="rotate(-90 749 952)">PC9 ECHO4</text>
-<path d="M942,1130 V1065.0 H745 V960" class="w flow slow" stroke="#bcbd22" />
+<path d="M942,1130 V1050.0 H745 V960" class="w flow slow" stroke="#bcbd22" />
 <circle cx="745" cy="960" r="3.5" fill="#333" class="dot"/>
 <circle cx="942" cy="1130" r="3.5" fill="#333" class="dot"/>
 <text x="768" y="952" class="vpin" transform="rotate(-90 768 952)">PA15 SCL1</text>
-<path d="M764,960 V1057.5 H1070 V1130" class="w flow" stroke="#7f3fbf" />
-<path d="M1070,1057.5 H1202 V1130" class="w flow" stroke="#7f3fbf" />
-<circle cx="1070" cy="1057.5" r="5" fill="#7f3fbf" class="dot"/>
+<path d="M764,960 V1042.5 H1070 V1130" class="w flow" stroke="#7f3fbf" />
+<path d="M1070,1042.5 H1202 V1130" class="w flow" stroke="#7f3fbf" />
+<circle cx="1070" cy="1042.5" r="5" fill="#7f3fbf" class="dot"/>
 <circle cx="764" cy="960" r="3.5" fill="#333" class="dot"/>
 <circle cx="1070" cy="1130" r="3.5" fill="#333" class="dot"/>
 <circle cx="1202" cy="1130" r="3.5" fill="#333" class="dot"/>
 <text x="787" y="952" class="vpin" transform="rotate(-90 787 952)">PB7 SDA1</text>
-<path d="M783,960 V1050.0 H1090 V1130" class="w bidir" stroke="#7f3fbf" />
-<path d="M1090,1050.0 H1222 V1130" class="w bidir" stroke="#7f3fbf" />
-<circle cx="1090" cy="1050.0" r="5" fill="#7f3fbf" class="dot"/>
+<path d="M783,960 V1035.0 H1090 V1130" class="w bidir" stroke="#7f3fbf" />
+<path d="M1090,1035.0 H1222 V1130" class="w bidir" stroke="#7f3fbf" />
+<circle cx="1090" cy="1035.0" r="5" fill="#7f3fbf" class="dot"/>
 <circle cx="783" cy="960" r="3.5" fill="#333" class="dot"/>
 <circle cx="1090" cy="1130" r="3.5" fill="#333" class="dot"/>
 <circle cx="1222" cy="1130" r="3.5" fill="#333" class="dot"/>
-<text x="806" y="952" class="vpin" transform="rotate(-90 806 952)">PB11 INT1</text>
-<path d="M1110,1130 V1042.5 H802 V960" class="w flow" stroke="#8a8a8a" />
+<text x="806" y="952" class="vpin" transform="rotate(-90 806 952)">PB11 INT1/2</text>
+<path d="M1110,1130 V1027.5 H802 V960" class="w flow" stroke="#8a8a8a" />
+<path d="M1242,1130 V1027.5 H1110" class="w flow" stroke="#8a8a8a" />
+<circle cx="1110" cy="1027.5" r="5" fill="#8a8a8a" class="dot"/>
 <circle cx="802" cy="960" r="3.5" fill="#333" class="dot"/>
 <circle cx="1110" cy="1130" r="3.5" fill="#333" class="dot"/>
+<circle cx="1242" cy="1130" r="3.5" fill="#333" class="dot"/>
 <text x="825" y="952" class="vpin" transform="rotate(-90 825 952)">PB0 XSHUT1</text>
-<path d="M821,960 V1035.0 H1130 V1130" class="w flow" stroke="#8a8a8a" />
+<path d="M821,960 V1020.0 H1130 V1130" class="w flow" stroke="#8a8a8a" />
 <circle cx="821" cy="960" r="3.5" fill="#333" class="dot"/>
 <circle cx="1130" cy="1130" r="3.5" fill="#333" class="dot"/>
-<text x="844" y="952" class="vpin" transform="rotate(-90 844 952)">PC12 INT2</text>
-<path d="M1242,1130 V1027.5 H840 V960" class="w flow" stroke="#8a8a8a" />
+<text x="844" y="952" class="vpin" transform="rotate(-90 844 952)">PB1 XSHUT2</text>
+<path d="M840,960 V1012.5 H1262 V1130" class="w flow" stroke="#8a8a8a" />
 <circle cx="840" cy="960" r="3.5" fill="#333" class="dot"/>
-<circle cx="1242" cy="1130" r="3.5" fill="#333" class="dot"/>
-<text x="863" y="952" class="vpin" transform="rotate(-90 863 952)">PB1 XSHUT2</text>
-<path d="M859,960 V1020.0 H1262 V1130" class="w flow" stroke="#8a8a8a" />
-<circle cx="859" cy="960" r="3.5" fill="#333" class="dot"/>
 <circle cx="1262" cy="1130" r="3.5" fill="#333" class="dot"/>
-<text x="882" y="952" class="vpin" transform="rotate(-90 882 952)">PC8 SCL3</text>
-<path d="M878,960 V1012.5 H1334 V1130" class="w flow" stroke="#7f3fbf" />
-<path d="M1334,1012.5 H1466 V1130" class="w flow" stroke="#7f3fbf" />
-<circle cx="1334" cy="1012.5" r="5" fill="#7f3fbf" class="dot"/>
-<circle cx="878" cy="960" r="3.5" fill="#333" class="dot"/>
+<text x="863" y="952" class="vpin" transform="rotate(-90 863 952)">PC8 SCL3</text>
+<path d="M859,960 V1005.0 H1334 V1130" class="w flow" stroke="#7f3fbf" />
+<path d="M1334,1005.0 H1466 V1130" class="w flow" stroke="#7f3fbf" />
+<circle cx="1334" cy="1005.0" r="5" fill="#7f3fbf" class="dot"/>
+<circle cx="859" cy="960" r="3.5" fill="#333" class="dot"/>
 <circle cx="1334" cy="1130" r="3.5" fill="#333" class="dot"/>
 <circle cx="1466" cy="1130" r="3.5" fill="#333" class="dot"/>
-<text x="901" y="952" class="vpin" transform="rotate(-90 901 952)">PC11 SDA3</text>
-<path d="M897,960 V1005.0 H1354 V1130" class="w bidir" stroke="#7f3fbf" />
-<path d="M1354,1005.0 H1486 V1130" class="w bidir" stroke="#7f3fbf" />
-<circle cx="1354" cy="1005.0" r="5" fill="#7f3fbf" class="dot"/>
-<circle cx="897" cy="960" r="3.5" fill="#333" class="dot"/>
+<text x="882" y="952" class="vpin" transform="rotate(-90 882 952)">PC11 SDA3</text>
+<path d="M878,960 V997.5 H1354 V1130" class="w bidir" stroke="#7f3fbf" />
+<path d="M1354,997.5 H1486 V1130" class="w bidir" stroke="#7f3fbf" />
+<circle cx="1354" cy="997.5" r="5" fill="#7f3fbf" class="dot"/>
+<circle cx="878" cy="960" r="3.5" fill="#333" class="dot"/>
 <circle cx="1354" cy="1130" r="3.5" fill="#333" class="dot"/>
 <circle cx="1486" cy="1130" r="3.5" fill="#333" class="dot"/>
-<text x="920" y="952" class="vpin" transform="rotate(-90 920 952)">PA0 INT3</text>
-<path d="M1374,1130 V997.5 H916 V960" class="w flow" stroke="#8a8a8a" />
-<circle cx="916" cy="960" r="3.5" fill="#333" class="dot"/>
+<text x="901" y="952" class="vpin" transform="rotate(-90 901 952)">PA0 INT3/4</text>
+<path d="M1374,1130 V990.0 H897 V960" class="w flow" stroke="#8a8a8a" />
+<path d="M1506,1130 V990.0 H1374" class="w flow" stroke="#8a8a8a" />
+<circle cx="1374" cy="990.0" r="5" fill="#8a8a8a" class="dot"/>
+<circle cx="897" cy="960" r="3.5" fill="#333" class="dot"/>
 <circle cx="1374" cy="1130" r="3.5" fill="#333" class="dot"/>
-<text x="939" y="952" class="vpin" transform="rotate(-90 939 952)">PB2 XSHUT3</text>
-<path d="M935,960 V990.0 H1394 V1130" class="w flow" stroke="#8a8a8a" />
-<circle cx="935" cy="960" r="3.5" fill="#333" class="dot"/>
-<circle cx="1394" cy="1130" r="3.5" fill="#333" class="dot"/>
-<text x="958" y="952" class="vpin" transform="rotate(-90 958 952)">PA1 INT4</text>
-<path d="M1506,1130 V982.5 H954 V960" class="w flow" stroke="#8a8a8a" />
-<circle cx="954" cy="960" r="3.5" fill="#333" class="dot"/>
 <circle cx="1506" cy="1130" r="3.5" fill="#333" class="dot"/>
-<text x="977" y="952" class="vpin" transform="rotate(-90 977 952)">PC5 XSHUT4</text>
-<path d="M973,960 V975.0 H1526 V1130" class="w flow" stroke="#8a8a8a" />
-<circle cx="973" cy="960" r="3.5" fill="#333" class="dot"/>
+<text x="920" y="952" class="vpin" transform="rotate(-90 920 952)">PB2 XSHUT3</text>
+<path d="M916,960 V982.5 H1394 V1130" class="w flow" stroke="#8a8a8a" />
+<circle cx="916" cy="960" r="3.5" fill="#333" class="dot"/>
+<circle cx="1394" cy="1130" r="3.5" fill="#333" class="dot"/>
+<text x="939" y="952" class="vpin" transform="rotate(-90 939 952)">PC5 XSHUT4</text>
+<path d="M935,960 V975.0 H1526 V1130" class="w flow" stroke="#8a8a8a" />
+<circle cx="935" cy="960" r="3.5" fill="#333" class="dot"/>
 <circle cx="1526" cy="1130" r="3.5" fill="#333" class="dot"/>
 <rect x="40" y="980" width="400" height="200" rx="6" fill="#fafafa" stroke="#bbb"/>
 <text x="55" y="1001" class="title" text-anchor="start" >Legend</text>
@@ -463,7 +471,7 @@
 <path d="M250,1094 H284" class="w " stroke="#e377c2" />
 <text x="292" y="1098" class="sub" text-anchor="start" >3V3 target sense</text>
 <path d="M55,1118 H89" class="w flow slow" stroke="#17becf" />
-<text x="97" y="1122" class="sub" text-anchor="start" >RC PWM, TIM1 capture</text>
+<text x="97" y="1122" class="sub" text-anchor="start" >RC PWM, 6 channels</text>
 <path d="M250,1118 H284" class="w flow slow" stroke="#e6550d" />
 <text x="292" y="1122" class="sub" text-anchor="start" >E-stop enable loop</text>
 <path d="M55,1142 H89" class="w flow" stroke="#bcbd22" />
