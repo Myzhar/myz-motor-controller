@@ -74,7 +74,7 @@ Layout and order:
 - [x] JLCPCB files: Gerbers, BOM, CPL (`scripts/export_fab.py`)
 - [ ] After the connector change: real JLCPCB quote for 5 boards, 2 of them assembled; confirm the part rotations in the placement preview; check the STM32G474RET6 stock at JLCPCB first
 - [ ] Order the boards (needs explicit approval), after the firmware tests on the WeAct board (Phase 1b)
-- [ ] Order the hand-soldered parts: JST PA headers (1x 6-pin Sabertooth, 1x 2-pin E-stop, 4x 4-pin sonars), pin headers (1x6 SWD, 3x4 RC, 1x2 jumper + shunt). The JST GH headers are surface mount: JLCPCB places them on the 2 assembled boards, the other 3 need them by hand
+- [ ] Order the hand-soldered parts: JST PA headers (1x 6-pin Sabertooth, 1x 2-pin E-stop, 4x 4-pin sonars), pin headers (1x6 SWD, 3x4 RC). The JST GH headers are surface mount: JLCPCB places them on the 2 assembled boards, the other 3 need them by hand
 - [ ] Cables: the cables saved in the LCSC cart were for v1.2, with JST XH plugs: only the RC one still fits. New ones: Sabertooth (PA, 6 wires: 5V, 0V, S1, S2, A1, A2), E-stop (PA, 2 wires, NC switch between the two pins), 4 sonars (PA, 4 wires), 2 encoders, Jetson, 4 ToF and CAN (GH)
 - [ ] Encoder-side mating connectors (AMT102 header, 2.54 mm): 2 x Molex 50-57-9405 housing + Molex 16-02-0086 terminals, or a ready-made AMT cable. J2/J3 use the AMT102 order (B, 5V, A, X, G), so the cable is wired straight through
 - [ ] 4x VL53L4CD modules, 24 x 10 mm, header order VIN, GND, SCL, SDA, INT, LPn (or own satellite boards later), 4x HC-SR04
@@ -95,7 +95,8 @@ XH holds by friction only; GH and PA have a latch, needed on a tracked robot. To
 | J10 to J13 sonars | XH 4 | PA 4 | Unchanged (5V, TRIG, ECHO, GND) |
 | J14 to J17 ToF | XH 6 | GH 6 | New: 1 3V3 (VIN), 2 GND, 3 SCL, 4 SDA, 5 INT, 6 XSHUT (LPn): same order as the VL53L4CD module, straight-through cable. It was 3V3, GND, SDA, SCL, XSHUT, INT |
 | J7, J18 CAN | XH 3 | GH 4 | New: 1 V+, 2 CAN_H, 3 CAN_L, 4 GND (same order as ODrive and Pixhawk) |
-| J8 SWD, J9 RC, JP1 | 2.54 mm headers | No change | Unchanged |
+| J8 SWD, J9 RC | 2.54 mm headers | No change | Unchanged |
+| JP1 CAN termination | 2.54 mm 1x2 header and jumper | R81, 0R 0603 pad, not fitted | In series with the 120 ohm resistor R55, which stays fitted |
 
 No two functions share a plug. Above all, a CAN plug fits only J7 and J18: with 12 or 24 V on its pin 1, a sonar connector of the same type would put that voltage on the 5 V sensor feed (sonars, RC, encoders, E-stop loop).
 
@@ -136,6 +137,8 @@ Design:
 - [ ] Update the design notes, root README, `docs/DATASHEETS.md` (GH and PA datasheets), wiring diagram, `CLAUDE.md` and the project page on myzhar.tech
 - [ ] Cables: GH contacts are very small, buy pre-crimped wires or finished cables. PA needs its own contacts and tool; use SPHD-001T-P0.5 with 22 AWG for the Sabertooth supply
 - [ ] Check that the encoder-side Molex contacts accept 26 AWG wire, the largest that fits GH
+- [ ] CAN termination: replace JP1 with R81 in `scripts/design.py`, open by default; fit a 0R or bridge the pads with solder to enable it. Mark it as not fitted: it must stay out of the JLCPCB BOM and placement files of `scripts/export_fab.py`, and read "not fitted" in the full parts list
+- [ ] `scripts/gen_pcb.py`: the JP1 label and the front logo are placed from JP1, move both to R81. Silkscreen: "CAN TERM 120R" and "solder = on". `scripts/gen_wiring_diagram.py`: replace the JP1 text
 
 ToF module, check on a real one before routing (the seller gives no schematic):
 
@@ -315,7 +318,7 @@ The ST-LINK/V2 does not power the board: power it from the Sabertooth while flas
 ## Phase 6d: CAN FD (optional)
 
 - [ ] FDCAN2 on PB12/PB13, PB10 low for normal mode; bit timing from the 170 MHz clock. Classic CAN or CAN FD selectable, with both bit rates as parameters (data phase up to 5 Mbit/s): one classic-only node forces the whole bus to classic frames
-- [ ] Decide what goes on the bus (no user yet); JP1 (termination) only on the two end nodes
+- [ ] Decide what goes on the bus (no user yet). Termination (R81) closed only on the two end nodes: with two nodes on the bus, this board is always one of them. Power off, the bus must read about 60 ohm between CAN_H and CAN_L
 
 ## Phase 7: ROS 2 integration
 
@@ -388,7 +391,7 @@ The ST-LINK/V2 does not power the board: power it from the Sabertooth while flas
 | 2026-12-26 | Pins: encoders on TIM4/TIM3 (indexes on ETR), RC on TIM1, 4 sonar echoes on TIM8, paired triggers on TIM15, Sabertooth on USART1, Jetson on USART2 | Frees PB3 for SWO (no jumper), puts every 5 V input on an FT pin (no RC buffer), keeps the Jetson on a ROM bootloader port |
 | 2026-12-26 | RESET and BOOT buttons instead of Jetson-driven NRST and BOOT0 | Decided by Walter; the 3-pin Jetson cable stays |
 | 2026-12-26 | Board powered by the Sabertooth 5 V; main fuse 1.1 A rated 16 V or more | Enough for the 400 to 450 mA load; the fuse covers the fault where the 5 V fails towards battery voltage |
-| 2026-12-26 | CAN FD with jumper termination added; LOG UART and AUX connector removed | CAN for future nodes; SWO and the Jetson link cover logging |
+| 2026-12-26 | CAN FD with ~~jumper~~ termination added (jumper superseded on 2027-01-01); LOG UART and AUX connector removed | CAN for future nodes; SWO and the Jetson link cover logging |
 | 2026-12-26 | Hardware E-stop: NC switch in a 5 V loop to Sabertooth A1/A2, MCU only monitors | A hung MCU must not prevent a stop; the Sabertooth manual provides it in serial mode with DIP 6 OFF |
 | 2026-12-26 | Regulator LDL1117S33R (SOT-223) | The AP2112K runs too hot in SOT-23-5; the AMS1117 needs a tantalum output capacitor |
 | 2026-12-26 | Fused 5 V and 3.3 V feeds for everything that leaves the board; ToF pull-ups on the fused 3.3 V | A shorted cable should not take the MCU down; XSHUT must not rise before the sensor supply |
@@ -402,6 +405,7 @@ The ST-LINK/V2 does not power the board: power it from the Sabertooth while flas
 | 2027-01-01 | Sonars on JST PA 4-pin instead of GH 4-pin | A CAN plug must not fit a sonar connector: 12 or 24 V on its pin 1 would reach the 5 V sensor feed and the E-stop loop |
 | 2027-01-01 | ToF connectors in the order of the VL53L4CD module: 3V3, GND, SCL, SDA, INT, XSHUT | Decided by Walter; straight-through cables |
 | 2027-01-01 | Top entry for all the GH and PA headers | Decided by Walter; same cable direction as XH, smaller layout change, the rulers stay on the edges |
+| 2027-01-01 | CAN termination enabled by an unfitted 0R pad (R81) instead of jumper JP1 | Decided by Walter; a jumper cap can fall off with the vibration of the tracks, and the setting rarely changes |
 | 2027-01-01 | CAN pin 1 is V+, a pass-through between J7 and J18 only; no 5 V output, no JP2 | The board must connect to any CAN bus, whatever its supply voltage. After a diode the 5 V would be about 4.2 V in the worst case (estimate), too low for a 5 V transceiver |
 
 ## Open questions
