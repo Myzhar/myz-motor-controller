@@ -1,6 +1,6 @@
 # Datasheets and manuals
 
-The PDFs of the project, with what each one was checked for. Updated on 2026-12-28.
+The PDFs of the project, with what each one was checked for. Updated on 2027-01-01.
 
 ## Datasheets (`datasheets/`)
 
@@ -33,6 +33,7 @@ The PDFs of the project, with what each one was checked for. Updated on 2026-12-
 | [LED-yellow-XL-1608UYC-06-C965802.pdf](datasheets/LED-yellow-XL-1608UYC-06-C965802.pdf) | ToF LEDs | Forward voltage 1.8-2.4 V at 20 mA |
 | [LED-blue-XL-1608UBC-04-C965807.pdf](datasheets/LED-blue-XL-1608UBC-04-C965807.pdf) | Heartbeat LED | Forward voltage 2.7-3.4 V at 20 mA |
 | [LED-green-XL-1608UGC-04-C965804.pdf](datasheets/LED-green-XL-1608UGC-04-C965804.pdf) | Power LED | Forward voltage 2.6-3.4 V at 20 mA |
+| [Micromotors-E192-gearmotor-datasheet.pdf](datasheets/Micromotors-E192-gearmotor-datasheet.pdf) | Robot motors, E192.12.18 and E192.12.25 | Ratios 18.33 and 25; no load 218 and 160 rpm; at maximum torque (60 and 90 Ncm) 1.65 and 1.75 A; typical values, +/- 10 %. No stall current |
 | [ECO-WORTHY-battery-12V-30Ah-LiFePO4.pdf](datasheets/ECO-WORTHY-battery-12V-30Ah-LiFePO4.pdf) | Robot battery (in Italian) | 12.8 V, 30 Ah; charge cut-off 14.6 V, discharge cut-off 10 V; 30 A maximum discharge, 15 A recommended charge; 25 mohm; BMS, no low temperature charge protection |
 
 ## Manuals and application notes (`manuals/`)
