@@ -21508,7 +21508,7 @@
   (gr_text "SCL" (at 113.625 113.18 90) (layer "F.SilkS") (tstamp 979512c7-d5ee-4243-a3ff-c24f502e96c7)
     (effects (font (size 0.8 0.648) (thickness 0.128)) (justify left))
   )
-  (gr_text "RTN" (at 106.52 85.95) (layer "F.SilkS") (tstamp 9891cb60-3b24-44c1-894f-d124e19da0b6)
+  (gr_text "LOOP" (at 106.52 85.95) (layer "F.SilkS") (tstamp 9891cb60-3b24-44c1-894f-d124e19da0b6)
     (effects (font (size 0.8 0.648) (thickness 0.128)) (justify left))
   )
   (gr_text "S" (at 153.15 113.769999) (layer "F.SilkS") (tstamp 98bc2337-b7e8-4427-918d-512ed913d2fa)

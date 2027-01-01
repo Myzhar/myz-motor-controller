@@ -196,7 +196,7 @@ def logo(x, y, scale, layer):
 
 SITE = "https://myzhar.tech"
 ENC, TOF, SON = "B 5V A X G", "3V3 G SCL SDA INT XSH", "NC G ECH TRG 5V"
-PIN_NAMES = {"J2": ENC, "J3": ENC, "J4": "5V G S1 S2 A1 A2", "J5": "G TX RX", "J6": "5V RTN", "J7": "V+ H L G", "J18": "V+ H L G",
+PIN_NAMES = {"J2": ENC, "J3": ENC, "J4": "5V G S1 S2 A1 A2", "J5": "G TX RX", "J6": "5V LOOP", "J7": "V+ H L G", "J18": "V+ H L G",
              "J8": "3V3 CLK G DIO RST SWO", **{f"J{i}": SON for i in range(10, 14)}, **{f"J{i}": TOF for i in range(14, 18)}}
 NAMES = {"J2": "ENC1", "J3": "ENC2", "J4": "SABERTOOTH", "J5": "UART", "J6": "E-STOP", "J7": "CAN", "J18": "CAN", "J8": "SWD", "J9": "RC",
          **{f"J{9 + i}": f"SONAR{i}" for i in range(1, 5)}, **{f"J{13 + i}": f"TOF{i}" for i in range(1, 5)}}
