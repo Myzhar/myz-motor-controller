@@ -39,7 +39,7 @@ The animated dashes show the direction of each signal and the LEDs blink. The SV
 | Sonars | 4x HC-SR04 | Obstacles that cameras and lidars miss (glass, mirrors); fired in pairs |
 | ToF sensors | 4x ST VL53L4CD | Hole detection at the corners; two I2C buses, front and rear |
 | CAN | CAN FD, TJA1051T/3 | Two daisy-chain connectors, 120 ohm termination by soldering R81 |
-| E-stop | Normally-closed switch | In a 5 V loop to the Sabertooth A1/A2 enable inputs: open = motors off, with or without the MCU |
+| E-stop | Latching mushroom button on the panel, NC contact | In a 5 V loop to the Sabertooth A1/A2 enable inputs: open = motors off, with or without the MCU |
 | Debugger | ST-LINK/V2 | SWD + SWO on a 2.54 mm 1x6 header |
 | LEDs | 1 blue, 4 red, 4 yellow, 1 green | Heartbeat, one per sonar, one per ToF, power |
 

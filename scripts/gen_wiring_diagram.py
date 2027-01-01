@@ -137,9 +137,14 @@ for i in range(4):
     text(290, 770 + 22 * i, f"CH{i + 1}", "pin", "end")
 # E-stop
 a('<rect x="40" y="880" width="260" height="60" rx="8" class="box"/>')
-text(60, 898, "E-stop, NC", "title")
-text(60, 916, "open = motors off", "sub")
-text(60, 930, "(hardware, no MCU)", "sub")
+text(60, 898, "E-stop switch", "title")
+text(60, 916, "NC, external, on J6", "sub")
+text(60, 930, "press = motors off", "sub")
+# the switch itself, drawn released: the bar closes the two contacts, the button pushes it away from them
+a(f'<path d="M262,900 H228 M258,922 H228" stroke="{C["estop"]}" stroke-width="2" fill="none"/>')
+a('<circle cx="228" cy="900" r="3" fill="#333"/><circle cx="228" cy="922" r="3" fill="#333"/>')
+a('<path d="M232,894 V928 M232,911 H206" stroke="#333" stroke-width="2.5" fill="none"/>')
+a('<path d="M206,899 V923 A12,12 0 0 1 206,899 Z" fill="#d62728" stroke="#333" stroke-width="1.5"/>')
 text(290, 900, "+5V", "pin", "end")
 text(290, 922, "LOOP", "pin", "end")
 

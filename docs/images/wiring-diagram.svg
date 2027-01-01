@@ -99,9 +99,13 @@
 <text x="290" y="818" class="pin" text-anchor="end" >CH3</text>
 <text x="290" y="840" class="pin" text-anchor="end" >CH4</text>
 <rect x="40" y="880" width="260" height="60" rx="8" class="box"/>
-<text x="60" y="902" class="title" text-anchor="start" >E-stop, NC</text>
-<text x="60" y="920" class="sub" text-anchor="start" >open = motors off</text>
-<text x="60" y="934" class="sub" text-anchor="start" >(hardware, no MCU)</text>
+<text x="60" y="902" class="title" text-anchor="start" >E-stop switch</text>
+<text x="60" y="920" class="sub" text-anchor="start" >NC, external, on J6</text>
+<text x="60" y="934" class="sub" text-anchor="start" >press = motors off</text>
+<path d="M262,900 H228 M258,922 H228" stroke="#e6550d" stroke-width="2" fill="none"/>
+<circle cx="228" cy="900" r="3" fill="#333"/><circle cx="228" cy="922" r="3" fill="#333"/>
+<path d="M232,894 V928 M232,911 H206" stroke="#333" stroke-width="2.5" fill="none"/>
+<path d="M206,899 V923 A12,12 0 0 1 206,899 Z" fill="#d62728" stroke="#333" stroke-width="1.5"/>
 <text x="290" y="904" class="pin" text-anchor="end" >+5V</text>
 <text x="290" y="926" class="pin" text-anchor="end" >LOOP</text>
 <text x="490" y="184" class="bpin" text-anchor="start" >PA2 USART2_TX</text>

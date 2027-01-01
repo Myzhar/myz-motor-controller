@@ -82,7 +82,11 @@ Layout and order:
 - [ ] When the cables arrive: check every one with a multimeter, pin by pin from pin 1, before it touches the board
 - [ ] Encoder-side mating connectors (AMT102 header, 2.54 mm): 2 x Molex 50-57-9405 housing + Molex 16-02-0086 terminals, or a ready-made AMT cable. J2/J3 use the AMT102 order (B, 5V, A, X, G), so the cable is wired straight through
 - [ ] 4x VL53L4CD modules, 24 x 10 mm, header order VIN, GND, SCL, SDA, INT, LPn (or own satellite boards later), 4x HC-SR04
-- [ ] E-stop: normally-closed switch
+- [ ] E-stop: 16 mm panel mushroom button, 1NO1NC, 3 terminals (COM, NO, NC). Wire COM to J6 pin 1 (+5V) and NC to J6 pin 2 (LOOP); leave NO empty and insulated. Before buying, check in the listing:
+  - latching ("self-locking"): it stays pressed until it is twisted or pulled. A momentary one closes the loop again when released
+  - depth behind the panel, terminals included, and diameter of the mushroom head
+  - contacts: the loop carries about 2.5 mA at 5 V, so gold-plated contacts are preferred
+- [ ] When the button arrives: find COM and NC with a multimeter (closed when released, open when pressed), the terminals may not be marked
 - [ ] Prepare a 12 V bench supply with current limit for the first motor tests. Braking sends energy back to the supply: the Sabertooth manual asks for a clamp resistor on P1 or P2 and DIP switch 3 ON. Set switch 3 OFF again for the battery
 - [ ] Update ST-LINK/V2 firmware with STM32CubeProgrammer
 
@@ -414,6 +418,7 @@ The ST-LINK/V2 does not power the board: power it from the Sabertooth while flas
 | 2027-01-01 | CAN termination enabled by an unfitted 0R pad (R81) instead of jumper JP1 | Decided by Walter; a jumper cap can fall off with the vibration of the tracks, and the setting rarely changes |
 | 2027-01-01 | CAN pin 1 is V+, a pass-through between J7 and J18 only; no 5 V output, no JP2 | The board must connect to any CAN bus, whatever its supply voltage. After a diode the 5 V would be about 4.2 V in the worst case (estimate), too low for a 5 V transceiver |
 | 2027-01-01 | Ready-made cables from AliExpress instead of custom cables from LCSC | Decided by Walter; cheaper, and GH and PA plugs exist already crimped |
+| 2027-01-01 | E-stop switch: latching mushroom button on the panel, NC contact on J6; the POWER switch is the backup | Decided by Walter. It stops the motors with the battery connected, so the braking energy has somewhere to go, and the board stays on |
 
 ## Open questions
 
